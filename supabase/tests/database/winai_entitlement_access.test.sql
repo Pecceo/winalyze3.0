@@ -1,6 +1,6 @@
 begin;
 
-select plan(31);
+select plan(32);
 
 select is(
   (
@@ -18,12 +18,20 @@ insert into public.countries (id, name, code)
 values (-2147483000, 'WinAI entitlement probe', 'XA')
 on conflict (id) do nothing;
 
--- Auth-schema triggers are not represented in the public-schema baseline dump.
--- Install the production signup handler only inside this rolled-back test
--- transaction so its metadata boundary is exercised on a clean local replay.
-create trigger winai_entitlement_probe_on_auth_user_created
-  after insert on auth.users
-  for each row execute function public.handle_new_user();
+select is(
+  (
+    select count(*)::integer
+    from pg_trigger t
+    where t.tgrelid = 'auth.users'::regclass
+      and t.tgname = 'on_auth_user_created'
+      and not t.tgisinternal
+      and t.tgenabled = 'O'
+      and t.tgfoid = 'public.handle_new_user()'::regprocedure
+      and pg_get_triggerdef(t.oid, true) = 'CREATE TRIGGER on_auth_user_created AFTER INSERT ON auth.users FOR EACH ROW EXECUTE FUNCTION handle_new_user()'
+  ),
+  1,
+  'the replay installs exactly one enabled production signup trigger before signup is tested'
+);
 
 insert into auth.users (id, email, raw_user_meta_data)
 values (

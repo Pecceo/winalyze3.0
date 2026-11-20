@@ -1,0 +1,119 @@
+{
+  "schema_version": 1,
+  "purpose": "Test-only environmental state required to replay historical production migrations in isolated CI copies.",
+  "production_database_modified": false,
+  "permanent_migrations_modified": false,
+  "preconditions": [
+    {
+      "filename": "20260822_auth_signup_trigger_replay.sql",
+      "sha256": "ebcc98304c911671642f68ec29d2f35a6afd14cc0e6e0ddbc52d23348977750e",
+      "scope": "temporary-ci-replay-only",
+      "apply_modes": ["history-only", "full-active"],
+      "temporary_migration_version": "20260822165714",
+      "temporary_migration_name": "environmental_auth_signup_trigger_reconstruction",
+      "provenance": {
+        "project_ref": "qxzlnjjzvljtdyewyjhb",
+        "observed_at_utc": "2026-11-19",
+        "source": "Production trigger definition verified read-only and matched to supabase/migrations_legacy/local-pre-production-baseline/20251110_0001_create_profiles_table.sql.",
+        "historical_creation_sql_recovered": true,
+        "classification": "CI-only replay reconstruction. Version is ordered after the 20260822165712 public-schema baseline and 20260822165713 seed_reference_plans migration for replay; it does not claim the trigger was created at this historical timestamp.",
+        "dependency": "The public-schema baseline contains public.handle_new_user() but omits the auth.users trigger; signup behavior tests require the production trigger to exist independently of the test body."
+      }
+    },
+    {
+      "filename": "20261004_shadow_roles_minimal_reconstruction.sql",
+      "sha256": "af1af1526b15b05f752ccad747bb162f9a0a897cd20e5b4872225d4bdd529df8",
+      "scope": "temporary-ci-replay-only",
+      "apply_modes": ["history-only"],
+      "temporary_migration_version": "20261004132639",
+      "temporary_migration_name": "environmental_shadow_roles_minimal_reconstruction",
+      "provenance": {
+        "project_ref": "qxzlnjjzvljtdyewyjhb",
+        "observed_at_utc": "2026-11-19",
+        "source": "Read-only pg_roles and pg_auth_members inspection of production project 2025/2026.",
+        "historical_creation_sql_recovered": false,
+        "classification": "Minimal reconstruction for replay; not a full membership snapshot and not recovered original role-creation SQL.",
+        "observed_roles": [
+          "winai_shadow_owner",
+          "winai_shadow_reader",
+          "winai_shadow_writer",
+          "winai_shadow_settlement"
+        ],
+        "observed_attributes": "As observed on 2026-11-19: NOLOGIN, NOSUPERUSER, NOCREATEDB, NOCREATEROLE, NOREPLICATION, NOBYPASSRLS, INHERIT; grant winai_shadow_owner to postgres. The observed INHERIT values do not establish the roles' attributes on 2026-10-04.",
+        "dependency": "20261004132641_corners_brain_b_cb3_shadow_persistence_v2.sql requires these roles; LOCAL_ONLY_PENDING migration 20261004132640 is intentionally excluded from production history."
+      }
+    },
+    {
+      "filename": "20261008_shadow_schema_minimal_reconstruction.sql",
+      "sha256": "005ce29f618b0f8648eb6856abd288e572bded8ec7194e55259159644d7fd0a9",
+      "scope": "temporary-ci-replay-only",
+      "apply_modes": ["history-only"],
+      "temporary_migration_version": "20261008192940",
+      "temporary_migration_name": "environmental_shadow_schema_minimal_reconstruction",
+      "provenance": {
+        "project_ref": "qxzlnjjzvljtdyewyjhb",
+        "observed_at_utc": "2026-11-19",
+        "source": "Read-only check confirms the shadow schema exists in production; production logs confirm migration 20261008192941 created dependent objects in it.",
+        "historical_creation_sql_recovered": false,
+        "classification": "Minimal schema reconstruction for history-only replay; not recovered original DDL.",
+        "dependency": "20261008192941_b7d6_v2_prepare_private_event_inbox.sql requires schema shadow; LOCAL_ONLY_PENDING bootstrap 20261008192940 is excluded from production history."
+      }
+    },
+    {
+      "filename": "20261020_dashboard_live_standings_tables.sql",
+      "sha256": "1abf2bc441fef897803a52ff09e18c6cac054ff16dcbf8a935228b16ab8e9623",
+      "scope": "temporary-ci-replay-only",
+      "apply_modes": ["history-only", "full-active"],
+      "temporary_migration_version": "20261020200407",
+      "temporary_migration_name": "environmental_live_standings_dashboard_state",
+      "provenance": {
+        "project_ref": "qxzlnjjzvljtdyewyjhb",
+        "event_timestamp_utc": "2026-10-20T20:04:07.698Z",
+        "source": "Supabase Postgres logs, source=dashboard; original event contains the complete transaction and COMMIT.",
+        "original_statement_sha256": "1abf2bc441fef897803a52ff09e18c6cac054ff16dcbf8a935228b16ab8e9623",
+        "normalization": "CRLF normalized to LF and one terminal LF; verified exact normalized content against the log event.",
+        "dependency": "Migration 20261020201101_winalyze_promote_live_and_standings_test_models.sql renames these two tables.",
+        "scope_note": "Historical schema precondition only; does not implement or enable the excluded LIVE feature."
+      }
+    },
+    {
+      "filename": "20261028_app18_canary_prematch_minimal.sql",
+      "sha256": "4c2a1edadb44bc22018b94a89ce1ea5fc07cc9d01291554084fe39de7ec661ff",
+      "scope": "temporary-ci-replay-only",
+      "apply_modes": ["history-only", "full-active"],
+      "temporary_migration_version": "20261028172322",
+      "temporary_migration_name": "environmental_app18_canary_prematch_minimal",
+      "provenance": {
+        "project_ref": "qxzlnjjzvljtdyewyjhb",
+        "observed_backup_at_utc": "2026-10-28T17:23:23.585717Z",
+        "source": "Read-only app18.canary_baseline_backup record for fixture 19713532; reviewer independently recalculated the stored snapshot MD5 and confirmed it matches the recorded MD5.",
+        "source_snapshot_md5": "37efdc0822ae1cd72a066327fadae045",
+        "source_snapshot_state": {
+          "fixture_id": 19713532,
+          "kickoff_utc": "2026-10-28T17:30:00Z",
+          "status": "NS"
+        },
+        "scope_note": "Only the authenticated ID, kickoff, and prematch status are seeded. The source snapshot also contains 49 lineups and 49 player-stat rows; full backup reproduction is not claimed and the source MD5 is not an expected local checksum.",
+        "dependency": "20261028172323_app18_stage3_canary_parma_udinese_capture_only_20261028.sql guards on this fixture and creates a local logical backup."
+      }
+    },
+    {
+      "filename": "20261111_shb06_writer_role_minimal_reconstruction.sql",
+      "sha256": "00bfdfc852a185fa323717eb5da8af3a6a04e4b52dd8743227d3502bddd16d2a",
+      "scope": "temporary-ci-replay-only",
+      "apply_modes": ["history-only", "full-active"],
+      "temporary_migration_version": "20261111080242",
+      "temporary_migration_name": "environmental_shb06_writer_role_minimal_reconstruction",
+      "provenance": {
+        "project_ref": "qxzlnjjzvljtdyewyjhb",
+        "observed_at_utc": "2026-11-19",
+        "source": "Read-only pg_roles and pg_auth_members inspection of production project 2025/2026; Postgres log search from 2026-11-04 through 2026-11-11 found grants and ALTER ROLE on 2026-11-05 but no original CREATE ROLE.",
+        "historical_creation_sql_recovered": false,
+        "classification": "Minimal role reconstruction for isolated CI replay; not recovered original SQL and not a complete historical role-membership snapshot.",
+        "observed_attributes": "LOGIN, NOINHERIT, NOSUPERUSER, NOCREATEDB, NOCREATEROLE, NOREPLICATION, NOBYPASSRLS observed 2026-11-19; not established as identical on 2026-11-11.",
+        "replay_adjustment": "NOLOGIN is a deliberate CI-only security restriction even though the role was LOGIN when ALTER ROLE was logged on 2026-11-05 and is LOGIN today. Production membership (writer role granted to postgres with ADMIN OPTION) is omitted because neither the historical migration nor the replay requires it.",
+        "dependency": "APPLIED_SQL_MATCH migration 20261111080243_shb06_3z8_prudent_paper_private_writer.sql requires the role and grants it table policies/privileges but does not create it."
+      }
+    }
+  ]
+}

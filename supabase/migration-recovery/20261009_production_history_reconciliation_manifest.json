@@ -269,6 +269,907 @@
       "reconstruction": "UTF-8 statement elements in ordinal order; missing terminal semicolons added; elements separated by two LF bytes",
       "file_sha256": "e7f01d15688c0f409f3217c234bc78e506329fbb0ba2594f69eaa867b9a3e188",
       "file_bytes": 462
+    },
+    {
+      "version": "20261009224424",
+      "name": "b7d6_worker_batch_canary_and_frozen_restore_point_20261010",
+      "filename": "supabase/migrations/20261009224424_b7d6_worker_batch_canary_and_frozen_restore_point_20261010.sql",
+      "source": "production supabase_migrations.schema_migrations.statements",
+      "original_git_file_verified": false,
+      "statement_count": 1,
+      "statement_sha256": [
+        "b22d6846fc2a8e343f0f7bba5562d35679b3e89ac7859a2dd7b014c27ce76410"
+      ],
+      "normalized_statement_sha256": [
+        "3f595ad7d1969c1affa1d14a2f2266126203ffc51b23ce45259b1384093a7f31"
+      ],
+      "reconstruction": "Single production ledger statement preserved verbatim; one terminal LF added to the file.",
+      "file_sha256": "2200cd62cce5c4e942ae572423f083b53e2cba46b455172ab1ea9c7de0adbca2",
+      "file_bytes": 2580
+    },
+    {
+      "version": "20261009224507",
+      "name": "b7d6_20261010_controlled_worker_batch_scale_500_to_1500",
+      "filename": "supabase/migrations/20261009224507_b7d6_20261010_controlled_worker_batch_scale_500_to_1500.sql",
+      "source": "production supabase_migrations.schema_migrations.statements",
+      "original_git_file_verified": false,
+      "statement_count": 1,
+      "statement_sha256": [
+        "56110a7511337e6780e2998f08ab99079eded9be91991d91c4d4e2ecb2df3964"
+      ],
+      "normalized_statement_sha256": [
+        "279d32c669e1b0a77fcca5d0850393d4d897159415a22af65b0865052d542104"
+      ],
+      "reconstruction": "Single production ledger statement preserved verbatim; one terminal LF added to the file.",
+      "file_sha256": "e38901e642f272580e5151ef0fd79baa2eabfbb13fadd22f085980b0531ccfd0",
+      "file_bytes": 1798
+    },
+    {
+      "version": "20261009224719",
+      "name": "b7d6_20261010_remove_staging_worker_after_two_live_passes",
+      "filename": "supabase/migrations/20261009224719_b7d6_20261010_remove_staging_worker_after_two_live_passes.sql",
+      "source": "production supabase_migrations.schema_migrations.statements",
+      "original_git_file_verified": false,
+      "statement_count": 1,
+      "statement_sha256": [
+        "7162a51d533faacd7bcca45709a6647e1b21da47274d52d283bfe99e8f113a64"
+      ],
+      "normalized_statement_sha256": [
+        "d01a6e233e090a04f858235b09fbcb23a7ea5c9a8f01a0a694223fbcf98bd6fb"
+      ],
+      "reconstruction": "Single production ledger statement preserved verbatim; one terminal LF added to the file.",
+      "file_sha256": "bcd17eb0fd55fd2fe1198f87cd46ba7cba04cdd6c505f046885c8411c74f7fc2",
+      "file_bytes": 809
+    },
+    {
+      "version": "20261009224744",
+      "name": "b7d6_20261010_stage_second_batch_scale_3000",
+      "filename": "supabase/migrations/20261009224744_b7d6_20261010_stage_second_batch_scale_3000.sql",
+      "source": "production supabase_migrations.schema_migrations.statements",
+      "original_git_file_verified": false,
+      "statement_count": 1,
+      "statement_sha256": [
+        "d90c8d8cf565d88a1eeb7f16df535fa5571b008fcd4a994011ff02d08e20337c"
+      ],
+      "normalized_statement_sha256": [
+        "2598c5ad3b7f8596e60879237998a2176c6749f5844dc0122fef54a1cdfbaa66"
+      ],
+      "reconstruction": "Single production ledger statement preserved verbatim; one terminal LF added to the file.",
+      "file_sha256": "951e5ee0ba69a3792efced7514ae1bf2f1162ae98be5ef22348ec7390ee24686",
+      "file_bytes": 1643
+    },
+    {
+      "version": "20261009224816",
+      "name": "b7d6_20261010_controlled_worker_batch_scale_1500_to_3000",
+      "filename": "supabase/migrations/20261009224816_b7d6_20261010_controlled_worker_batch_scale_1500_to_3000.sql",
+      "source": "production supabase_migrations.schema_migrations.statements",
+      "original_git_file_verified": false,
+      "statement_count": 1,
+      "statement_sha256": [
+        "f66c09b4c31cd8a6030f15fe1aa33b7fb80cd3685c952fa67af7aa457f4f2b96"
+      ],
+      "normalized_statement_sha256": [
+        "b8288d38e0aa3062f61bd39e7c9849c6488e226adf360c49a311059b761e16bc"
+      ],
+      "reconstruction": "Single production ledger statement preserved verbatim; one terminal LF added to the file.",
+      "file_sha256": "f248e88c7f2416267a7aec286000e38af43bdcabefe0b535543fc3059fd63124",
+      "file_bytes": 1480
+    },
+    {
+      "version": "20261009224933",
+      "name": "b7d6_20261010_cleanup_3000_test_function_after_live_success",
+      "filename": "supabase/migrations/20261009224933_b7d6_20261010_cleanup_3000_test_function_after_live_success.sql",
+      "source": "production supabase_migrations.schema_migrations.statements",
+      "original_git_file_verified": false,
+      "statement_count": 1,
+      "statement_sha256": [
+        "334011ac77f6bb2e48c1037a584ad7ec49868f2b1f65b0e158c7d939ae22858b"
+      ],
+      "normalized_statement_sha256": [
+        "805608aac102fa1a6d968a9e735f3bd44b2ffd818e283ccdad438b1e11d4a763"
+      ],
+      "reconstruction": "Single production ledger statement preserved verbatim; one terminal LF added to the file.",
+      "file_sha256": "3cd76ae2591ccadd827742e4622ad32a8970d24f2a57e9d30bf092a1bde95cee",
+      "file_bytes": 816
+    },
+    {
+      "version": "20261013155424",
+      "name": "color_ops_readonly_audit_registry",
+      "filename": "supabase/migrations/20261013155424_color_ops_readonly_audit_registry.sql",
+      "source": "production supabase_migrations.schema_migrations.statements",
+      "original_git_file_verified": false,
+      "statement_count": 1,
+      "statement_sha256": [
+        "179802f6f56a8d4e6cba2b748b11584c0daf243a2f31e8dabc1215d2c53e30a9"
+      ],
+      "normalized_statement_sha256": [
+        "179802f6f56a8d4e6cba2b748b11584c0daf243a2f31e8dabc1215d2c53e30a9"
+      ],
+      "reconstruction": "Single production ledger statement preserved verbatim; one terminal LF added to the file.",
+      "file_sha256": "e12e669cd2aa72b43103e3bd7fd42cc851621510289e7b2138661301afb2b8e2",
+      "file_bytes": 722
+    },
+    {
+      "version": "20261013160113",
+      "name": "color_ops_non_destructive_collector",
+      "filename": "supabase/migrations/20261013160113_color_ops_non_destructive_collector.sql",
+      "source": "production supabase_migrations.schema_migrations.statements",
+      "original_git_file_verified": false,
+      "statement_count": 1,
+      "statement_sha256": [
+        "417da7f327fe148222bcfffe3604f4856ee3f9f121cfbc01aad59892193e0b4d"
+      ],
+      "normalized_statement_sha256": [
+        "417da7f327fe148222bcfffe3604f4856ee3f9f121cfbc01aad59892193e0b4d"
+      ],
+      "reconstruction": "Single production ledger statement preserved verbatim; one terminal LF added to the file.",
+      "file_sha256": "72ca31591dddf0459c0061912ae0b17ff1c8d44332c865ae0f4708b86bd93d02",
+      "file_bytes": 3147
+    },
+    {
+      "version": "20261013160437",
+      "name": "color_ops_private_queue_and_worker_config",
+      "filename": "supabase/migrations/20261013160437_color_ops_private_queue_and_worker_config.sql",
+      "source": "production supabase_migrations.schema_migrations.statements",
+      "original_git_file_verified": false,
+      "statement_count": 1,
+      "statement_sha256": [
+        "f52e746112f8c84f42840d89b774d3c4e6920e5e2dc61b2db50e2bcf80b8ddd2"
+      ],
+      "normalized_statement_sha256": [
+        "f52e746112f8c84f42840d89b774d3c4e6920e5e2dc61b2db50e2bcf80b8ddd2"
+      ],
+      "reconstruction": "Single production ledger statement preserved verbatim; one terminal LF added to the file.",
+      "file_sha256": "59aeed6636379ad0c5e56c4d4cb70800d60381bcd021657ff253be3bb30db9eb",
+      "file_bytes": 754
+    },
+    {
+      "version": "20261013160658",
+      "name": "color_ops_remove_unused_empty_queue",
+      "filename": "supabase/migrations/20261013160658_color_ops_remove_unused_empty_queue.sql",
+      "source": "production supabase_migrations.schema_migrations.statements",
+      "original_git_file_verified": false,
+      "statement_count": 1,
+      "statement_sha256": [
+        "ac891d11902d97bebc954f2143d2657206b77ff285ac320b45e4ae46d262bb90"
+      ],
+      "normalized_statement_sha256": [
+        "ac891d11902d97bebc954f2143d2657206b77ff285ac320b45e4ae46d262bb90"
+      ],
+      "reconstruction": "Single production ledger statement preserved verbatim; one terminal LF added to the file.",
+      "file_sha256": "a2d3411e5faaeaeb70fd9440d54bc1ed03baf6541f941b34337aaa885cc61ac2",
+      "file_bytes": 402
+    },
+    {
+      "version": "20261013160946",
+      "name": "color_ops_private_missing_real_teams_view",
+      "filename": "supabase/migrations/20261013160946_color_ops_private_missing_real_teams_view.sql",
+      "source": "production supabase_migrations.schema_migrations.statements",
+      "original_git_file_verified": false,
+      "statement_count": 1,
+      "statement_sha256": [
+        "4bff6f2dc052fb17e1c5cadf2d985df3ecc4673da01f1afdaf8650059dd3b40e"
+      ],
+      "normalized_statement_sha256": [
+        "4bff6f2dc052fb17e1c5cadf2d985df3ecc4673da01f1afdaf8650059dd3b40e"
+      ],
+      "reconstruction": "Single production ledger statement preserved verbatim; one terminal LF added to the file.",
+      "file_sha256": "4e697299304925276f7f15443970d59339923cb6961370daa9f40ecd5cbbcb4a",
+      "file_bytes": 753
+    },
+    {
+      "version": "20261013162203",
+      "name": "color_ops_manual_color_evidence",
+      "filename": "supabase/migrations/20261013162203_color_ops_manual_color_evidence.sql",
+      "source": "production supabase_migrations.schema_migrations.statements",
+      "original_git_file_verified": false,
+      "statement_count": 1,
+      "statement_sha256": [
+        "1a0cf6dcc51c23f23be2807c0de49962f3686bba509885a43338e838655677cc"
+      ],
+      "normalized_statement_sha256": [
+        "1a0cf6dcc51c23f23be2807c0de49962f3686bba509885a43338e838655677cc"
+      ],
+      "reconstruction": "Single production ledger statement preserved verbatim; one terminal LF added to the file.",
+      "file_sha256": "19bd99e0a188df6ead6288d4d9c62c2b92575e76ac66d8836fc6ab886821164a",
+      "file_bytes": 184
+    },
+    {
+      "version": "20261020201101",
+      "name": "winalyze_promote_live_and_standings_test_models",
+      "filename": "supabase/migrations/20261020201101_winalyze_promote_live_and_standings_test_models.sql",
+      "source": "production supabase_migrations.schema_migrations.statements",
+      "original_git_file_verified": false,
+      "statement_count": 1,
+      "statement_sha256": [
+        "e3983ed7faba15d755ba41ae7c1e4d60cfb195bd1571ef817cda577cbad3cd20"
+      ],
+      "normalized_statement_sha256": [
+        "e3983ed7faba15d755ba41ae7c1e4d60cfb195bd1571ef817cda577cbad3cd20"
+      ],
+      "reconstruction": "Single production ledger statement preserved verbatim; one terminal LF added to the file.",
+      "file_sha256": "cc74def0268432539572feee15e192efa86ca52de5b81df5ad1f6a0db0400cd2",
+      "file_bytes": 2809
+    },
+    {
+      "version": "20261020202044",
+      "name": "winalyze_standings_multistage_single_table_and_drop_temporary_tables",
+      "filename": "supabase/migrations/20261020202044_winalyze_standings_multistage_single_table_and_drop_temporary_tables.sql",
+      "source": "production supabase_migrations.schema_migrations.statements",
+      "original_git_file_verified": false,
+      "statement_count": 1,
+      "statement_sha256": [
+        "52c57d07717d28cfe46c4c1ecc728e4af229a7a77ec23cdb19b7887348ffb7b3"
+      ],
+      "normalized_statement_sha256": [
+        "52c57d07717d28cfe46c4c1ecc728e4af229a7a77ec23cdb19b7887348ffb7b3"
+      ],
+      "reconstruction": "Single production ledger statement preserved verbatim; one terminal LF added to the file.",
+      "file_sha256": "ceee704b8844bb54cca49c3631a41f1111434ce01f4399f29fe0fb1ff991c702",
+      "file_bytes": 2330
+    },
+    {
+      "version": "20261020203504",
+      "name": "winalyze_live_payload_on_existing_fixtures",
+      "filename": "supabase/migrations/20261020203504_winalyze_live_payload_on_existing_fixtures.sql",
+      "source": "production supabase_migrations.schema_migrations.statements",
+      "original_git_file_verified": false,
+      "statement_count": 1,
+      "statement_sha256": [
+        "3bf886d8d4208ded967b37ac02ec2a6b31ce64c436cb490087ddd80e0c03fbf9"
+      ],
+      "normalized_statement_sha256": [
+        "3bf886d8d4208ded967b37ac02ec2a6b31ce64c436cb490087ddd80e0c03fbf9"
+      ],
+      "reconstruction": "Single production ledger statement preserved verbatim; one terminal LF added to the file.",
+      "file_sha256": "e32759dd69186cf5004af98b785884e968df50b765d353255c8663a629790e2d",
+      "file_bytes": 267
+    },
+    {
+      "version": "20261020204123",
+      "name": "winalyze_provider_standings_writer_role_owned_v1",
+      "filename": "supabase/migrations/20261020204123_winalyze_provider_standings_writer_role_owned_v1.sql",
+      "source": "production supabase_migrations.schema_migrations.statements",
+      "original_git_file_verified": false,
+      "statement_count": 1,
+      "statement_sha256": [
+        "bc697e292ce6e014b4b7244c795a8fb3350ac8e4dd00a7a6c40673ca5886c9af"
+      ],
+      "normalized_statement_sha256": [
+        "bc697e292ce6e014b4b7244c795a8fb3350ac8e4dd00a7a6c40673ca5886c9af"
+      ],
+      "reconstruction": "Single production ledger statement preserved verbatim; one terminal LF added to the file.",
+      "file_sha256": "88c6d54d5636b9c9fe2537619a6770cb5be77d1651e303968e019d13bf0c2642",
+      "file_bytes": 6300
+    },
+    {
+      "version": "20261020204150",
+      "name": "winalyze_standings_grant_n8n_postgres_executor",
+      "filename": "supabase/migrations/20261020204150_winalyze_standings_grant_n8n_postgres_executor.sql",
+      "source": "production supabase_migrations.schema_migrations.statements",
+      "original_git_file_verified": false,
+      "statement_count": 1,
+      "statement_sha256": [
+        "d9c04b32b5cd279fed8de5ca53c9c2a8ac6f52fe271a9341a54c283868880c24"
+      ],
+      "normalized_statement_sha256": [
+        "d9c04b32b5cd279fed8de5ca53c9c2a8ac6f52fe271a9341a54c283868880c24"
+      ],
+      "reconstruction": "Single production ledger statement preserved verbatim; one terminal LF added to the file.",
+      "file_sha256": "cf1e50c75421f9817502b09445f015d744c9a3290f36c0995e4477eee332c8be",
+      "file_bytes": 132
+    },
+    {
+      "version": "20261020204248",
+      "name": "winalyze_live_direct_writer_role_owned_v1",
+      "filename": "supabase/migrations/20261020204248_winalyze_live_direct_writer_role_owned_v1.sql",
+      "source": "production supabase_migrations.schema_migrations.statements",
+      "original_git_file_verified": false,
+      "statement_count": 1,
+      "statement_sha256": [
+        "28fb766bfc3f592f0092cf261cb9c02f3c86bb426c8a5c7f2fe418204f41444e"
+      ],
+      "normalized_statement_sha256": [
+        "28fb766bfc3f592f0092cf261cb9c02f3c86bb426c8a5c7f2fe418204f41444e"
+      ],
+      "reconstruction": "Single production ledger statement preserved verbatim; one terminal LF added to the file.",
+      "file_sha256": "6de0350ca9b935b61285a8ca66375f532137807bc6347024bd73aa50fb7f89cb",
+      "file_bytes": 9657
+    },
+    {
+      "version": "20261020204847",
+      "name": "winalyze_live_skip_unrecognized_lineup_type_v1",
+      "filename": "supabase/migrations/20261020204847_winalyze_live_skip_unrecognized_lineup_type_v1.sql",
+      "source": "production supabase_migrations.schema_migrations.statements",
+      "original_git_file_verified": false,
+      "statement_count": 1,
+      "statement_sha256": [
+        "1b6d74a75b907d58482081adaf1ad97d27e21a39751eb847aa944d33b41e560f"
+      ],
+      "normalized_statement_sha256": [
+        "1b6d74a75b907d58482081adaf1ad97d27e21a39751eb847aa944d33b41e560f"
+      ],
+      "reconstruction": "Single production ledger statement preserved verbatim; one terminal LF added to the file.",
+      "file_sha256": "97d65bfc695daa487a5686d04a70285cc861ea710b8bfc77e1c8430b7538c7f6",
+      "file_bytes": 451
+    },
+    {
+      "version": "20261021114646",
+      "name": "winalyze_remove_legacy_fixture_standings_recalculation",
+      "filename": "supabase/migrations/20261021114646_winalyze_remove_legacy_fixture_standings_recalculation.sql",
+      "source": "production supabase_migrations.schema_migrations.statements",
+      "original_git_file_verified": false,
+      "statement_count": 1,
+      "statement_sha256": [
+        "291c1edd26adc8898bc1e556a2641ad02c5da65e2bf1b5ceba905c2c1657b840"
+      ],
+      "normalized_statement_sha256": [
+        "291c1edd26adc8898bc1e556a2641ad02c5da65e2bf1b5ceba905c2c1657b840"
+      ],
+      "reconstruction": "Single production ledger statement preserved verbatim; one terminal LF added to the file.",
+      "file_sha256": "e31b935d9cfd07579029ec6c923de4f915e4a02d0765516d9049b1919aecb183",
+      "file_bytes": 395
+    },
+    {
+      "version": "20261021114853",
+      "name": "winalyze_live_authoritative_two_polls_events_reconciliation_and_extra_minute_fix",
+      "filename": "supabase/migrations/20261021114853_winalyze_live_authoritative_two_polls_events_reconciliation_and_extra_minute_fix.sql",
+      "source": "production supabase_migrations.schema_migrations.statements",
+      "original_git_file_verified": false,
+      "statement_count": 1,
+      "statement_sha256": [
+        "63385296979ff72edd85976599c2761eb887a809a1485c7b130c372ef9944352"
+      ],
+      "normalized_statement_sha256": [
+        "63385296979ff72edd85976599c2761eb887a809a1485c7b130c372ef9944352"
+      ],
+      "reconstruction": "Single production ledger statement preserved verbatim; one terminal LF added to the file.",
+      "file_sha256": "b9db1cb1e7304678b421038d9b7880f95b3a587207e094637441f3ed16e44e4c",
+      "file_bytes": 2963
+    },
+    {
+      "version": "20261021115554",
+      "name": "winalyze_reconcile_revoked_player_goals_from_verified_event_score",
+      "filename": "supabase/migrations/20261021115554_winalyze_reconcile_revoked_player_goals_from_verified_event_score.sql",
+      "source": "production supabase_migrations.schema_migrations.statements",
+      "original_git_file_verified": false,
+      "statement_count": 1,
+      "statement_sha256": [
+        "0296559196434c124278c9c3106f1bbb7bb4bcf4fc3bf1d48e9bf78ecdec9fa2"
+      ],
+      "normalized_statement_sha256": [
+        "0296559196434c124278c9c3106f1bbb7bb4bcf4fc3bf1d48e9bf78ecdec9fa2"
+      ],
+      "reconstruction": "Single production ledger statement preserved verbatim; one terminal LF added to the file.",
+      "file_sha256": "4aaa934807fa52a6517275d2cd035fd596be07ea4f35e47d205768928a3b3791",
+      "file_bytes": 3639
+    },
+    {
+      "version": "20261027195930",
+      "name": "retire_legacy_ai_backtest_and_bt2_experiments_20261027",
+      "filename": "supabase/migrations/20261027195930_retire_legacy_ai_backtest_and_bt2_experiments_20261027.sql",
+      "source": "production supabase_migrations.schema_migrations.statements",
+      "original_git_file_verified": false,
+      "statement_count": 1,
+      "statement_sha256": [
+        "8a69976a469a1e963bab0ce9cfbc5a1efa6a1033628e88885f8877160e54c131"
+      ],
+      "normalized_statement_sha256": [
+        "8a69976a469a1e963bab0ce9cfbc5a1efa6a1033628e88885f8877160e54c131"
+      ],
+      "reconstruction": "Single production ledger statement preserved verbatim; one terminal LF added to the file.",
+      "file_sha256": "f07381f6a76432e587b0fa1d65c3162a1e409a8282c7c92c475da217c3c97214",
+      "file_bytes": 1281
+    },
+    {
+      "version": "20261027203236",
+      "name": "retire_legacy_betting_views_and_unused_tables_20261027",
+      "filename": "supabase/migrations/20261027203236_retire_legacy_betting_views_and_unused_tables_20261027.sql",
+      "source": "production supabase_migrations.schema_migrations.statements",
+      "original_git_file_verified": false,
+      "statement_count": 1,
+      "statement_sha256": [
+        "afeaed0782d9d4965ffc8a1b894aa0190767ac2132a14b75a3b111fa208dc19b"
+      ],
+      "normalized_statement_sha256": [
+        "afeaed0782d9d4965ffc8a1b894aa0190767ac2132a14b75a3b111fa208dc19b"
+      ],
+      "reconstruction": "Single production ledger statement preserved verbatim; one terminal LF added to the file.",
+      "file_sha256": "e07fe6a56932103fdc971f71d39e3ce251e62ce11b2034cb35e26676baade971",
+      "file_bytes": 1448
+    },
+    {
+      "version": "20261028170310",
+      "name": "app18_stage1_core_dark_20261028",
+      "filename": "supabase/migrations/20261028170310_app18_stage1_core_dark_20261028.sql",
+      "source": "production supabase_migrations.schema_migrations.statements",
+      "original_git_file_verified": false,
+      "statement_count": 1,
+      "statement_sha256": [
+        "d4a370a3607a48012375a93eab847818dff7043fce67891c511966eb1a6f6617"
+      ],
+      "normalized_statement_sha256": [
+        "d4a370a3607a48012375a93eab847818dff7043fce67891c511966eb1a6f6617"
+      ],
+      "reconstruction": "Single production ledger statement preserved verbatim; one terminal LF added to the file.",
+      "file_sha256": "19ec266538bff9f8794b3f88f10d45fe5efac81a6302f755b58f2b33a6c2e172",
+      "file_bytes": 9868
+    },
+    {
+      "version": "20261028170647",
+      "name": "app18_stage1_auth_api_owner_validated_20261028",
+      "filename": "supabase/migrations/20261028170647_app18_stage1_auth_api_owner_validated_20261028.sql",
+      "source": "production supabase_migrations.schema_migrations.statements",
+      "original_git_file_verified": false,
+      "statement_count": 1,
+      "statement_sha256": [
+        "97114d2290256d77d870d0c38e42981b8e6e80c4325e52fdaad012ed2dabc042"
+      ],
+      "normalized_statement_sha256": [
+        "97114d2290256d77d870d0c38e42981b8e6e80c4325e52fdaad012ed2dabc042"
+      ],
+      "reconstruction": "Single production ledger statement preserved verbatim; one terminal LF added to the file.",
+      "file_sha256": "f4bc0123a6994c13d4dc6a882b81a503777df3edbd5cafefc8c39259e4abaf91",
+      "file_bytes": 5083
+    },
+    {
+      "version": "20261028170850",
+      "name": "app18_stage1_optimize_auth_policies_20261028",
+      "filename": "supabase/migrations/20261028170850_app18_stage1_optimize_auth_policies_20261028.sql",
+      "source": "production supabase_migrations.schema_migrations.statements",
+      "original_git_file_verified": false,
+      "statement_count": 1,
+      "statement_sha256": [
+        "34d13bc2ae88847f2c8d1d4d044c1f8448accee0ce4f9209415583780cfdfaa0"
+      ],
+      "normalized_statement_sha256": [
+        "34d13bc2ae88847f2c8d1d4d044c1f8448accee0ce4f9209415583780cfdfaa0"
+      ],
+      "reconstruction": "Single production ledger statement preserved verbatim; one terminal LF added to the file.",
+      "file_sha256": "a4d50d15511082205ba871241a28138be7e974a59afc74e29a845087f0dac4a5",
+      "file_bytes": 492
+    },
+    {
+      "version": "20261028171410",
+      "name": "app18_stage2_live_guard_dormant_20261028",
+      "filename": "supabase/migrations/20261028171410_app18_stage2_live_guard_dormant_20261028.sql",
+      "source": "production supabase_migrations.schema_migrations.statements",
+      "original_git_file_verified": false,
+      "statement_count": 1,
+      "statement_sha256": [
+        "ce41722b78af22d11d78a3fd6fe7d92ce9b1488050859801c86e0ff48ed0ee5c"
+      ],
+      "normalized_statement_sha256": [
+        "ce41722b78af22d11d78a3fd6fe7d92ce9b1488050859801c86e0ff48ed0ee5c"
+      ],
+      "reconstruction": "Single production ledger statement preserved verbatim; one terminal LF added to the file.",
+      "file_sha256": "c2150102352cfd209584228dc7889643a091ee94a4fc162940dd0bbc28cd80db",
+      "file_bytes": 4912
+    },
+    {
+      "version": "20261028171452",
+      "name": "app18_stage2_calendar_complete_dormant_20261028",
+      "filename": "supabase/migrations/20261028171452_app18_stage2_calendar_complete_dormant_20261028.sql",
+      "source": "production supabase_migrations.schema_migrations.statements",
+      "original_git_file_verified": false,
+      "statement_count": 1,
+      "statement_sha256": [
+        "4583c6133fe59d5682b77af6e8e31546ea2f683b0b5a707f04c490a3ede4e955"
+      ],
+      "normalized_statement_sha256": [
+        "4583c6133fe59d5682b77af6e8e31546ea2f683b0b5a707f04c490a3ede4e955"
+      ],
+      "reconstruction": "Single production ledger statement preserved verbatim; one terminal LF added to the file.",
+      "file_sha256": "cadd4b8b00713e3d7aee7a503e752efde182a5a48c1bba67ef628c3379072653",
+      "file_bytes": 8297
+    },
+    {
+      "version": "20261028171522",
+      "name": "app18_stage2_lineups_guard_dormant_20261028",
+      "filename": "supabase/migrations/20261028171522_app18_stage2_lineups_guard_dormant_20261028.sql",
+      "source": "production supabase_migrations.schema_migrations.statements",
+      "original_git_file_verified": false,
+      "statement_count": 1,
+      "statement_sha256": [
+        "7f69156c53457aa8a6daf9efac0fe51475879403416a70102ed0cb9dbaca9f65"
+      ],
+      "normalized_statement_sha256": [
+        "7f69156c53457aa8a6daf9efac0fe51475879403416a70102ed0cb9dbaca9f65"
+      ],
+      "reconstruction": "Single production ledger statement preserved verbatim; one terminal LF added to the file.",
+      "file_sha256": "105f2e82580d66d52a51b9376c2f41b494e276c0861cccfc1bc272343847cd67",
+      "file_bytes": 5605
+    },
+    {
+      "version": "20261028172323",
+      "name": "app18_stage3_canary_parma_udinese_capture_only_20261028",
+      "filename": "supabase/migrations/20261028172323_app18_stage3_canary_parma_udinese_capture_only_20261028.sql",
+      "source": "production supabase_migrations.schema_migrations.statements",
+      "original_git_file_verified": false,
+      "statement_count": 1,
+      "statement_sha256": [
+        "d6721fd71c2ed8984a671c3d281f678a693bc83629ffc79e034fdf7aacc8e424"
+      ],
+      "normalized_statement_sha256": [
+        "d6721fd71c2ed8984a671c3d281f678a693bc83629ffc79e034fdf7aacc8e424"
+      ],
+      "reconstruction": "Single production ledger statement preserved verbatim; one terminal LF added to the file.",
+      "file_sha256": "cf3bb965780f911574105bdb6da871303ef4158e8c87979b8bc87fb8bc7b4551",
+      "file_bytes": 2820
+    },
+    {
+      "version": "20261028183336",
+      "name": "app18_stage4_live20_fast_leased_helpers_dormant_20261028",
+      "filename": "supabase/migrations/20261028183336_app18_stage4_live20_fast_leased_helpers_dormant_20261028.sql",
+      "source": "production supabase_migrations.schema_migrations.statements",
+      "original_git_file_verified": false,
+      "statement_count": 1,
+      "statement_sha256": [
+        "02534bf8f46f191e4e7e0075341d7fb63cf5c804c91857fc87249260bfc2ee3b"
+      ],
+      "normalized_statement_sha256": [
+        "02534bf8f46f191e4e7e0075341d7fb63cf5c804c91857fc87249260bfc2ee3b"
+      ],
+      "reconstruction": "Single production ledger statement preserved verbatim; one terminal LF added to the file.",
+      "file_sha256": "2a543c323a8973824de0d584c30d801e8dddf3ac53d498e05eb40c895ceb9681",
+      "file_bytes": 4451
+    },
+    {
+      "version": "20261028190712",
+      "name": "app18_v10_split_metadata_dark_20261028",
+      "filename": "supabase/migrations/20261028190712_app18_v10_split_metadata_dark_20261028.sql",
+      "source": "production supabase_migrations.schema_migrations.statements",
+      "original_git_file_verified": false,
+      "statement_count": 1,
+      "statement_sha256": [
+        "d0d2b1c474792a59b29ee9e2494eb26d8f1355dce944acd813166dc9caf0a0aa"
+      ],
+      "normalized_statement_sha256": [
+        "d0d2b1c474792a59b29ee9e2494eb26d8f1355dce944acd813166dc9caf0a0aa"
+      ],
+      "reconstruction": "Single production ledger statement preserved verbatim; one terminal LF added to the file.",
+      "file_sha256": "af0f9360f58b2885a55e3db59bae1b95753ac7a448cf587f11a56352389b21e3",
+      "file_bytes": 1011
+    },
+    {
+      "version": "20261028190812",
+      "name": "app18_v10_fast_functions_dormant_20261028",
+      "filename": "supabase/migrations/20261028190812_app18_v10_fast_functions_dormant_20261028.sql",
+      "source": "production supabase_migrations.schema_migrations.statements",
+      "original_git_file_verified": false,
+      "statement_count": 1,
+      "statement_sha256": [
+        "42b618aa99d788a5f5f083116e1a5d2e8d61279fc546053be71057007ba2206f"
+      ],
+      "normalized_statement_sha256": [
+        "42b618aa99d788a5f5f083116e1a5d2e8d61279fc546053be71057007ba2206f"
+      ],
+      "reconstruction": "Single production ledger statement preserved verbatim; one terminal LF added to the file.",
+      "file_sha256": "3eb8444d005d713f01dd2fe151464781e2c766c77ff4c46959bdd75a97a3c292",
+      "file_bytes": 9880
+    },
+    {
+      "version": "20261028190827",
+      "name": "app18_v10_deep_function_dormant_20261028",
+      "filename": "supabase/migrations/20261028190827_app18_v10_deep_function_dormant_20261028.sql",
+      "source": "production supabase_migrations.schema_migrations.statements",
+      "original_git_file_verified": false,
+      "statement_count": 1,
+      "statement_sha256": [
+        "f562b28be7bea8a0f700a3c2f962f7bf0ce9cadb03cc9b7e4d6591bf2980d851"
+      ],
+      "normalized_statement_sha256": [
+        "f562b28be7bea8a0f700a3c2f962f7bf0ce9cadb03cc9b7e4d6591bf2980d851"
+      ],
+      "reconstruction": "Single production ledger statement preserved verbatim; one terminal LF added to the file.",
+      "file_sha256": "1ffa0e5d29efc0bb947886dbcd3109f815c3626903adeb239267666b68376659",
+      "file_bytes": 3463
+    },
+    {
+      "version": "20261028191220",
+      "name": "app18_v10_deep_watermark_fk_low_impact",
+      "filename": "supabase/migrations/20261028191220_app18_v10_deep_watermark_fk_low_impact.sql",
+      "source": "production supabase_migrations.schema_migrations.statements",
+      "original_git_file_verified": false,
+      "statement_count": 1,
+      "statement_sha256": [
+        "200792b4b1e0205f08faac0b5454677eaff9b30d2776395b3f52845a226eb1cc"
+      ],
+      "normalized_statement_sha256": [
+        "200792b4b1e0205f08faac0b5454677eaff9b30d2776395b3f52845a226eb1cc"
+      ],
+      "reconstruction": "Single production ledger statement preserved verbatim; one terminal LF added to the file.",
+      "file_sha256": "3cea72710602aa1d7e20f780500e3964f7d7caf9caa0ff9565133efced3d09d1",
+      "file_bytes": 263
+    },
+    {
+      "version": "20261028191238",
+      "name": "app18_v10_missing_goals_fk_low_impact",
+      "filename": "supabase/migrations/20261028191238_app18_v10_missing_goals_fk_low_impact.sql",
+      "source": "production supabase_migrations.schema_migrations.statements",
+      "original_git_file_verified": false,
+      "statement_count": 1,
+      "statement_sha256": [
+        "37a6548503f37cf88d7b259781bae6c379168b3ca1273f7e91acc4192e66f908"
+      ],
+      "normalized_statement_sha256": [
+        "37a6548503f37cf88d7b259781bae6c379168b3ca1273f7e91acc4192e66f908"
+      ],
+      "reconstruction": "Single production ledger statement preserved verbatim; one terminal LF added to the file.",
+      "file_sha256": "8b5e99e3d7d8eeb795fe6364fd3b51a742ea02c3c27ab3d67757d98221f949e3",
+      "file_bytes": 261
+    },
+    {
+      "version": "20261028191248",
+      "name": "app18_v10_validate_new_fks",
+      "filename": "supabase/migrations/20261028191248_app18_v10_validate_new_fks.sql",
+      "source": "production supabase_migrations.schema_migrations.statements",
+      "original_git_file_verified": false,
+      "statement_count": 1,
+      "statement_sha256": [
+        "a305dcb6ac561c7dfc567889a4862cf94e06296705d039903938db0c3dac8b75"
+      ],
+      "normalized_statement_sha256": [
+        "a305dcb6ac561c7dfc567889a4862cf94e06296705d039903938db0c3dac8b75"
+      ],
+      "reconstruction": "Single production ledger statement preserved verbatim; one terminal LF added to the file.",
+      "file_sha256": "a22097b7f2c7d1ca3ad9b829693efacded10358caf9e5ed62a3d1634aedc2846",
+      "file_bytes": 273
+    },
+    {
+      "version": "20261028193654",
+      "name": "app18_quality_refresh_insert_only_helper_20261028",
+      "filename": "supabase/migrations/20261028193654_app18_quality_refresh_insert_only_helper_20261028.sql",
+      "source": "production supabase_migrations.schema_migrations.statements",
+      "original_git_file_verified": false,
+      "statement_count": 1,
+      "statement_sha256": [
+        "8b63c157e0d6718d4705bf2dbaa4c92d5f973be79f6b2b1b1d99a9650d91a9a4"
+      ],
+      "normalized_statement_sha256": [
+        "8b63c157e0d6718d4705bf2dbaa4c92d5f973be79f6b2b1b1d99a9650d91a9a4"
+      ],
+      "reconstruction": "Single production ledger statement preserved verbatim; one terminal LF added to the file.",
+      "file_sha256": "2506a6e34ebff8b4277f1a180b83d7dbd98d7135a3f10aabb3f32a9328f272b4",
+      "file_bytes": 499
+    },
+    {
+      "version": "20261028193756",
+      "name": "app18_quality_refresh_only_actual_inserts_v2_20261028",
+      "filename": "supabase/migrations/20261028193756_app18_quality_refresh_only_actual_inserts_v2_20261028.sql",
+      "source": "production supabase_migrations.schema_migrations.statements",
+      "original_git_file_verified": false,
+      "statement_count": 1,
+      "statement_sha256": [
+        "45d90f2d1de40e14ef2e4ac6a6d46fc9f250ce9816b41f6533b7b0a94a86d007"
+      ],
+      "normalized_statement_sha256": [
+        "45d90f2d1de40e14ef2e4ac6a6d46fc9f250ce9816b41f6533b7b0a94a86d007"
+      ],
+      "reconstruction": "Single production ledger statement preserved verbatim; one terminal LF added to the file.",
+      "file_sha256": "0136738b98a9919fc437f2b0a1d42847fdb1cf4b47f4ad72c30de662d370b5c1",
+      "file_bytes": 362
+    },
+    {
+      "version": "20261028193920",
+      "name": "app18_capture_automatic_live_window_no_broadcast_20261028",
+      "filename": "supabase/migrations/20261028193920_app18_capture_automatic_live_window_no_broadcast_20261028.sql",
+      "source": "production supabase_migrations.schema_migrations.statements",
+      "original_git_file_verified": false,
+      "statement_count": 1,
+      "statement_sha256": [
+        "f1bb4a1a7be65a0833a08c3bdba336cb522ff9210f1b91063472d92a16098269"
+      ],
+      "normalized_statement_sha256": [
+        "f1bb4a1a7be65a0833a08c3bdba336cb522ff9210f1b91063472d92a16098269"
+      ],
+      "reconstruction": "Single production ledger statement preserved verbatim; one terminal LF added to the file.",
+      "file_sha256": "1ec55a48bc3a1df89ee886f37f7b9ea69828d0249cadebe549d7417a58a4b700",
+      "file_bytes": 2563
+    },
+    {
+      "version": "20261028194508",
+      "name": "app18_quality_incremental_fixture_helper_20261028",
+      "filename": "supabase/migrations/20261028194508_app18_quality_incremental_fixture_helper_20261028.sql",
+      "source": "production supabase_migrations.schema_migrations.statements",
+      "original_git_file_verified": false,
+      "statement_count": 1,
+      "statement_sha256": [
+        "a37b9d1ccc56896e3bde1d4fca94c13ad136bdbd322dae8a3230ef925ba72fd2"
+      ],
+      "normalized_statement_sha256": [
+        "a37b9d1ccc56896e3bde1d4fca94c13ad136bdbd322dae8a3230ef925ba72fd2"
+      ],
+      "reconstruction": "Single production ledger statement preserved verbatim; one terminal LF added to the file.",
+      "file_sha256": "798176747a77f8843c994589f43f2e5d6a13cc93c302f786d315bb0253f430c2",
+      "file_bytes": 1346
+    },
+    {
+      "version": "20261028194539",
+      "name": "app18_quality_incremental_update_handlers_20261028",
+      "filename": "supabase/migrations/20261028194539_app18_quality_incremental_update_handlers_20261028.sql",
+      "source": "production supabase_migrations.schema_migrations.statements",
+      "original_git_file_verified": false,
+      "statement_count": 1,
+      "statement_sha256": [
+        "12e80960c999f714a80ff231024f75ec53a45d56ed646a5f03e561660bc0a5ca"
+      ],
+      "normalized_statement_sha256": [
+        "12e80960c999f714a80ff231024f75ec53a45d56ed646a5f03e561660bc0a5ca"
+      ],
+      "reconstruction": "Single production ledger statement preserved verbatim; one terminal LF added to the file.",
+      "file_sha256": "a3b465c489afe741d5f4633f63b944d26952781f2e21142f547a95d3cabe8317",
+      "file_bytes": 1732
+    },
+    {
+      "version": "20261028194546",
+      "name": "app18_quality_stats_on_updates_20261028",
+      "filename": "supabase/migrations/20261028194546_app18_quality_stats_on_updates_20261028.sql",
+      "source": "production supabase_migrations.schema_migrations.statements",
+      "original_git_file_verified": false,
+      "statement_count": 1,
+      "statement_sha256": [
+        "5b0134fcfb97cfca6474e227db70eb66ffb294d62942d9d27f33cb5d2480aa4b"
+      ],
+      "normalized_statement_sha256": [
+        "5b0134fcfb97cfca6474e227db70eb66ffb294d62942d9d27f33cb5d2480aa4b"
+      ],
+      "reconstruction": "Single production ledger statement preserved verbatim; one terminal LF added to the file.",
+      "file_sha256": "51fa154135cbb1544f17c8d6d140a3925339f480e27b5facb37ebe3588134e07",
+      "file_bytes": 314
+    },
+    {
+      "version": "20261028194552",
+      "name": "app18_quality_refresh_terminal_transition_20261028",
+      "filename": "supabase/migrations/20261028194552_app18_quality_refresh_terminal_transition_20261028.sql",
+      "source": "production supabase_migrations.schema_migrations.statements",
+      "original_git_file_verified": false,
+      "statement_count": 1,
+      "statement_sha256": [
+        "d3d5885043aa7a3121346a040f6c98f454bf561ddf314df300a70c115f80beaf"
+      ],
+      "normalized_statement_sha256": [
+        "d3d5885043aa7a3121346a040f6c98f454bf561ddf314df300a70c115f80beaf"
+      ],
+      "reconstruction": "Single production ledger statement preserved verbatim; one terminal LF added to the file.",
+      "file_sha256": "4665ffa62174728525f12e155381fc126f7de67177b83747dc7f00339f0a3c1a",
+      "file_bytes": 307
+    },
+    {
+      "version": "20261028200624",
+      "name": "app18_e2e_diagnostic_broadcast_limited_until_20261030",
+      "filename": "supabase/migrations/20261028200624_app18_e2e_diagnostic_broadcast_limited_until_20261030.sql",
+      "source": "production supabase_migrations.schema_migrations.statements",
+      "original_git_file_verified": false,
+      "statement_count": 1,
+      "statement_sha256": [
+        "cb33c5cca559f1d9c271d616bcd53ee1220a691cbd45ce3fd14e2659f92d3150"
+      ],
+      "normalized_statement_sha256": [
+        "cb33c5cca559f1d9c271d616bcd53ee1220a691cbd45ce3fd14e2659f92d3150"
+      ],
+      "reconstruction": "Single production ledger statement preserved verbatim; one terminal LF added to the file.",
+      "file_sha256": "7fc1cd370f4eaf3b7a5ab4828b826b92c7b309d6a3aa061795f4fd72778b8964",
+      "file_bytes": 2636
+    },
+    {
+      "version": "20261028200641",
+      "name": "app18_e2e_diagnostic_rpc_volatile_owner_fix",
+      "filename": "supabase/migrations/20261028200641_app18_e2e_diagnostic_rpc_volatile_owner_fix.sql",
+      "source": "production supabase_migrations.schema_migrations.statements",
+      "original_git_file_verified": false,
+      "statement_count": 1,
+      "statement_sha256": [
+        "85f66d235e2ee98a516162046932c01ac362e31d38e94e0572b3dde34972c856"
+      ],
+      "normalized_statement_sha256": [
+        "85f66d235e2ee98a516162046932c01ac362e31d38e94e0572b3dde34972c856"
+      ],
+      "reconstruction": "Single production ledger statement preserved verbatim; one terminal LF added to the file.",
+      "file_sha256": "b9129771e6f3efca1cec037c6e8793b30a00d4f480d7ceb2b51f2bf8012e6ebc",
+      "file_bytes": 118
+    },
+    {
+      "version": "20261028201349",
+      "name": "app18_e2e_diagnostic_auth_claim_compat_20261028",
+      "filename": "supabase/migrations/20261028201349_app18_e2e_diagnostic_auth_claim_compat_20261028.sql",
+      "source": "production supabase_migrations.schema_migrations.statements",
+      "original_git_file_verified": false,
+      "statement_count": 1,
+      "statement_sha256": [
+        "31c5aaacc9cd9fd8fad60b0d87faa34d5bce10cc0fc0e25139127a7dec95e1e3"
+      ],
+      "normalized_statement_sha256": [
+        "31c5aaacc9cd9fd8fad60b0d87faa34d5bce10cc0fc0e25139127a7dec95e1e3"
+      ],
+      "reconstruction": "Single production ledger statement preserved verbatim; one terminal LF added to the file.",
+      "file_sha256": "09e23ca53d3e456f3a1ad92bab9cfbf4387d643dbcd74bf8788f29935e4645f1",
+      "file_bytes": 1558
+    },
+    {
+      "version": "20261028202616",
+      "name": "app18_remove_temporary_e2e_diagnostic_after_success_20261028",
+      "filename": "supabase/migrations/20261028202616_app18_remove_temporary_e2e_diagnostic_after_success_20261028.sql",
+      "source": "production supabase_migrations.schema_migrations.statements",
+      "original_git_file_verified": false,
+      "statement_count": 1,
+      "statement_sha256": [
+        "5da8e111bc545723c8362d2c59cfac5695f140c299dcd886a101719a7aa5d92e"
+      ],
+      "normalized_statement_sha256": [
+        "5da8e111bc545723c8362d2c59cfac5695f140c299dcd886a101719a7aa5d92e"
+      ],
+      "reconstruction": "Single production ledger statement preserved verbatim; one terminal LF added to the file.",
+      "file_sha256": "518930cc42db04cb6edd3004142fe7283861c7f9a6fa60ffc26e0cc456139984",
+      "file_bytes": 227
+    },
+    {
+      "version": "20261104194747",
+      "name": "winai_shots_sot_paper_storage_20261104",
+      "filename": "supabase/migrations/20261104194747_winai_shots_sot_paper_storage_20261104.sql",
+      "source": "production supabase_migrations.schema_migrations.statements",
+      "original_git_file_verified": false,
+      "statement_count": 1,
+      "statement_sha256": [
+        "f65e88134441995450267699ebd25005cd432a2b2b9dbd4cbeb8938a0a37321f"
+      ],
+      "normalized_statement_sha256": [
+        "5081f35b4732660682e610d97e13f6d7d5ccc185e89e55a9ef2a461e8f0ea02c"
+      ],
+      "reconstruction": "Single production ledger statement preserved verbatim; one terminal LF added to the file.",
+      "file_sha256": "768aae9b8df6ea7070fd9bdb47aefb69becea6eecccb669762b2c032a1e74c2c",
+      "file_bytes": 5329
+    },
+    {
+      "version": "20261104194904",
+      "name": "winai_shots_sot_paper_safety_checks_20261104",
+      "filename": "supabase/migrations/20261104194904_winai_shots_sot_paper_safety_checks_20261104.sql",
+      "source": "production supabase_migrations.schema_migrations.statements",
+      "original_git_file_verified": false,
+      "statement_count": 1,
+      "statement_sha256": [
+        "6865abd6e374fd8fe4111a0113a8b923cf109df0aae559119f8a7c56a637f70d"
+      ],
+      "normalized_statement_sha256": [
+        "0ce01a05e8d8896fc5846762f624ac58f4c5fe897d43e42df03382162401676a"
+      ],
+      "reconstruction": "Single production ledger statement preserved verbatim; one terminal LF added to the file.",
+      "file_sha256": "dc97f1a69e017e0779045f393e2dc8bb5928ad25dce0adaa80cbb9db7c926839",
+      "file_bytes": 560
+    },
+    {
+      "version": "20261111080243",
+      "name": "shb06_3z8_prudent_paper_private_writer",
+      "filename": "supabase/migrations/20261111080243_shb06_3z8_prudent_paper_private_writer.sql",
+      "source": "production supabase_migrations.schema_migrations.statements",
+      "original_git_file_verified": false,
+      "statement_count": 1,
+      "statement_sha256": [
+        "bd84c0144e91243203c364ecb6d45e1d95a791c68de57c4b1bbe84456dc7efe2"
+      ],
+      "normalized_statement_sha256": [
+        "a4730c80be2d6c155f78ebfe0be5e5385001ec7127a1e418256c72f2c12baa03"
+      ],
+      "reconstruction": "Single production ledger statement preserved verbatim; one terminal LF added to the file.",
+      "file_sha256": "b2a90da3c338e280d8e06d4cf9e8912d577ef94007cd5292f27c336ab8d379f8",
+      "file_bytes": 6189
+    },
+    {
+      "version": "20261119165237",
+      "name": "add_sniper_insert_notify_trigger_with_explicit_execute",
+      "filename": "supabase/migrations/20261119165237_add_sniper_insert_notify_trigger_with_explicit_execute.sql",
+      "source": "production supabase_migrations.schema_migrations.statements",
+      "original_git_file_verified": false,
+      "statement_count": 1,
+      "statement_sha256": [
+        "4624cb81139b654b3eb441e77d6bd99e73f8e1e0bc963fbbc4a20c104f642955"
+      ],
+      "normalized_statement_sha256": [
+        "4624cb81139b654b3eb441e77d6bd99e73f8e1e0bc963fbbc4a20c104f642955"
+      ],
+      "reconstruction": "Single production ledger statement preserved verbatim; one terminal LF added to the file.",
+      "file_sha256": "b3808fcd161115a9083057e3b5915f6af104be6dd74b1f19e20511feab4dadd3",
+      "file_bytes": 630
     }
   ],
   "archived_origin_master_local_only": {
@@ -6125,14 +7026,24 @@
         "1dcff524d388b3150b80bd88c35df00d067001c5c522541a7bacffa6e68c39a9"
       ]
     },
-    {
+        {
       "version": "20261008210741",
       "name": "compare_v2_claim_selection_set_based_certification",
       "filename": "supabase/migrations/20261008210741_compare_v2_claim_selection_set_based_certification.sql",
-      "status": "LOCAL_ONLY_PENDING_OUT_OF_ORDER",
-      "source": "origin/master certified Compare V2 migration",
+      "status": "APPLIED_SQL_MATCH",
+      "source": "Existing origin/master migration; current production ledger SQL verified 2026-11-19.",
       "file_sha256": "79a2209ef2018ada8ca7f1cb7fdbc0b8c32fc9d4e3782d0b5c5d9255147214c1",
-      "sql_equivalence": null
+      "sql_equivalence": true,
+      "remote_statement_sha256": [
+        "e6f07d43b5c21db0fbb9a31feac2dc599787763393dd5acbfad80e247eb02ad5",
+        "4f250e1b8d888d20b63be0b729f70e08c12d5ae0be899424a3bc3126d88535fb",
+        "c4926232d98a55e3c011562d7c1223a131b1029c93606497b9b2efe5c2e4487e",
+        "4892b8980f84711c99c3f95bf9fd4f8dc4d10a44e9e7138b835bf374dc838776",
+        "ada7b04c3ed1c3119df69ac9e2e1927dffc20f0514acfd32b8b46a4dc418b8d0",
+        "9505cacb7c710ed17125fcc6cb3669e8ddca6c8cd8af6a31f6b3cd64604c3098"
+      ],
+      "normalized_sql_sha256": "0e7ce6f209767159af08ab394a26c0142e61873f8cae47327b4c770f22b69267",
+      "source_note": "Six ledger statements reconstructed in ordinal order match the local SQL file after removing its final LF; the historical snapshot remains unchanged."
     },
     {
       "version": "20261009063446",
@@ -6307,6 +7218,791 @@
         "file_sha256": "ac7d27cce032a6fa4dec4dcddc4538a267389b3ba62ed0a81ba9b77daf382bea",
         "sql_equivalence": false,
         "remote_statement_sha256": []
+    },
+    {
+      "version": "20261009224424",
+      "name": "b7d6_worker_batch_canary_and_frozen_restore_point_20261010",
+      "filename": "supabase/migrations/20261009224424_b7d6_worker_batch_canary_and_frozen_restore_point_20261010.sql",
+      "status": "APPLIED_SQL_MATCH",
+      "source": "production supabase_migrations.schema_migrations.statements; recovered 2026-11-19",
+      "file_sha256": "2200cd62cce5c4e942ae572423f083b53e2cba46b455172ab1ea9c7de0adbca2",
+      "sql_equivalence": true,
+      "remote_statement_sha256": [
+        "b22d6846fc2a8e343f0f7bba5562d35679b3e89ac7859a2dd7b014c27ce76410"
+      ],
+      "normalized_sql_sha256": "3f595ad7d1969c1affa1d14a2f2266126203ffc51b23ce45259b1384093a7f31",
+      "reconstruction": "Raw production ledger statement preserved verbatim; one terminal LF added to the file."
+    },
+    {
+      "version": "20261009224507",
+      "name": "b7d6_20261010_controlled_worker_batch_scale_500_to_1500",
+      "filename": "supabase/migrations/20261009224507_b7d6_20261010_controlled_worker_batch_scale_500_to_1500.sql",
+      "status": "APPLIED_SQL_MATCH",
+      "source": "production supabase_migrations.schema_migrations.statements; recovered 2026-11-19",
+      "file_sha256": "e38901e642f272580e5151ef0fd79baa2eabfbb13fadd22f085980b0531ccfd0",
+      "sql_equivalence": true,
+      "remote_statement_sha256": [
+        "56110a7511337e6780e2998f08ab99079eded9be91991d91c4d4e2ecb2df3964"
+      ],
+      "normalized_sql_sha256": "279d32c669e1b0a77fcca5d0850393d4d897159415a22af65b0865052d542104",
+      "reconstruction": "Raw production ledger statement preserved verbatim; one terminal LF added to the file."
+    },
+    {
+      "version": "20261009224719",
+      "name": "b7d6_20261010_remove_staging_worker_after_two_live_passes",
+      "filename": "supabase/migrations/20261009224719_b7d6_20261010_remove_staging_worker_after_two_live_passes.sql",
+      "status": "APPLIED_SQL_MATCH",
+      "source": "production supabase_migrations.schema_migrations.statements; recovered 2026-11-19",
+      "file_sha256": "bcd17eb0fd55fd2fe1198f87cd46ba7cba04cdd6c505f046885c8411c74f7fc2",
+      "sql_equivalence": true,
+      "remote_statement_sha256": [
+        "7162a51d533faacd7bcca45709a6647e1b21da47274d52d283bfe99e8f113a64"
+      ],
+      "normalized_sql_sha256": "d01a6e233e090a04f858235b09fbcb23a7ea5c9a8f01a0a694223fbcf98bd6fb",
+      "reconstruction": "Raw production ledger statement preserved verbatim; one terminal LF added to the file."
+    },
+    {
+      "version": "20261009224744",
+      "name": "b7d6_20261010_stage_second_batch_scale_3000",
+      "filename": "supabase/migrations/20261009224744_b7d6_20261010_stage_second_batch_scale_3000.sql",
+      "status": "APPLIED_SQL_MATCH",
+      "source": "production supabase_migrations.schema_migrations.statements; recovered 2026-11-19",
+      "file_sha256": "951e5ee0ba69a3792efced7514ae1bf2f1162ae98be5ef22348ec7390ee24686",
+      "sql_equivalence": true,
+      "remote_statement_sha256": [
+        "d90c8d8cf565d88a1eeb7f16df535fa5571b008fcd4a994011ff02d08e20337c"
+      ],
+      "normalized_sql_sha256": "2598c5ad3b7f8596e60879237998a2176c6749f5844dc0122fef54a1cdfbaa66",
+      "reconstruction": "Raw production ledger statement preserved verbatim; one terminal LF added to the file."
+    },
+    {
+      "version": "20261009224816",
+      "name": "b7d6_20261010_controlled_worker_batch_scale_1500_to_3000",
+      "filename": "supabase/migrations/20261009224816_b7d6_20261010_controlled_worker_batch_scale_1500_to_3000.sql",
+      "status": "APPLIED_SQL_MATCH",
+      "source": "production supabase_migrations.schema_migrations.statements; recovered 2026-11-19",
+      "file_sha256": "f248e88c7f2416267a7aec286000e38af43bdcabefe0b535543fc3059fd63124",
+      "sql_equivalence": true,
+      "remote_statement_sha256": [
+        "f66c09b4c31cd8a6030f15fe1aa33b7fb80cd3685c952fa67af7aa457f4f2b96"
+      ],
+      "normalized_sql_sha256": "b8288d38e0aa3062f61bd39e7c9849c6488e226adf360c49a311059b761e16bc",
+      "reconstruction": "Raw production ledger statement preserved verbatim; one terminal LF added to the file."
+    },
+    {
+      "version": "20261009224933",
+      "name": "b7d6_20261010_cleanup_3000_test_function_after_live_success",
+      "filename": "supabase/migrations/20261009224933_b7d6_20261010_cleanup_3000_test_function_after_live_success.sql",
+      "status": "APPLIED_SQL_MATCH",
+      "source": "production supabase_migrations.schema_migrations.statements; recovered 2026-11-19",
+      "file_sha256": "3cd76ae2591ccadd827742e4622ad32a8970d24f2a57e9d30bf092a1bde95cee",
+      "sql_equivalence": true,
+      "remote_statement_sha256": [
+        "334011ac77f6bb2e48c1037a584ad7ec49868f2b1f65b0e158c7d939ae22858b"
+      ],
+      "normalized_sql_sha256": "805608aac102fa1a6d968a9e735f3bd44b2ffd818e283ccdad438b1e11d4a763",
+      "reconstruction": "Raw production ledger statement preserved verbatim; one terminal LF added to the file."
+    },
+    {
+      "version": "20261013155424",
+      "name": "color_ops_readonly_audit_registry",
+      "filename": "supabase/migrations/20261013155424_color_ops_readonly_audit_registry.sql",
+      "status": "APPLIED_SQL_MATCH",
+      "source": "production supabase_migrations.schema_migrations.statements; recovered 2026-11-19",
+      "file_sha256": "e12e669cd2aa72b43103e3bd7fd42cc851621510289e7b2138661301afb2b8e2",
+      "sql_equivalence": true,
+      "remote_statement_sha256": [
+        "179802f6f56a8d4e6cba2b748b11584c0daf243a2f31e8dabc1215d2c53e30a9"
+      ],
+      "normalized_sql_sha256": "179802f6f56a8d4e6cba2b748b11584c0daf243a2f31e8dabc1215d2c53e30a9",
+      "reconstruction": "Raw production ledger statement preserved verbatim; one terminal LF added to the file."
+    },
+    {
+      "version": "20261013160113",
+      "name": "color_ops_non_destructive_collector",
+      "filename": "supabase/migrations/20261013160113_color_ops_non_destructive_collector.sql",
+      "status": "APPLIED_SQL_MATCH",
+      "source": "production supabase_migrations.schema_migrations.statements; recovered 2026-11-19",
+      "file_sha256": "72ca31591dddf0459c0061912ae0b17ff1c8d44332c865ae0f4708b86bd93d02",
+      "sql_equivalence": true,
+      "remote_statement_sha256": [
+        "417da7f327fe148222bcfffe3604f4856ee3f9f121cfbc01aad59892193e0b4d"
+      ],
+      "normalized_sql_sha256": "417da7f327fe148222bcfffe3604f4856ee3f9f121cfbc01aad59892193e0b4d",
+      "reconstruction": "Raw production ledger statement preserved verbatim; one terminal LF added to the file."
+    },
+    {
+      "version": "20261013160437",
+      "name": "color_ops_private_queue_and_worker_config",
+      "filename": "supabase/migrations/20261013160437_color_ops_private_queue_and_worker_config.sql",
+      "status": "APPLIED_SQL_MATCH",
+      "source": "production supabase_migrations.schema_migrations.statements; recovered 2026-11-19",
+      "file_sha256": "59aeed6636379ad0c5e56c4d4cb70800d60381bcd021657ff253be3bb30db9eb",
+      "sql_equivalence": true,
+      "remote_statement_sha256": [
+        "f52e746112f8c84f42840d89b774d3c4e6920e5e2dc61b2db50e2bcf80b8ddd2"
+      ],
+      "normalized_sql_sha256": "f52e746112f8c84f42840d89b774d3c4e6920e5e2dc61b2db50e2bcf80b8ddd2",
+      "reconstruction": "Raw production ledger statement preserved verbatim; one terminal LF added to the file."
+    },
+    {
+      "version": "20261013160658",
+      "name": "color_ops_remove_unused_empty_queue",
+      "filename": "supabase/migrations/20261013160658_color_ops_remove_unused_empty_queue.sql",
+      "status": "APPLIED_SQL_MATCH",
+      "source": "production supabase_migrations.schema_migrations.statements; recovered 2026-11-19",
+      "file_sha256": "a2d3411e5faaeaeb70fd9440d54bc1ed03baf6541f941b34337aaa885cc61ac2",
+      "sql_equivalence": true,
+      "remote_statement_sha256": [
+        "ac891d11902d97bebc954f2143d2657206b77ff285ac320b45e4ae46d262bb90"
+      ],
+      "normalized_sql_sha256": "ac891d11902d97bebc954f2143d2657206b77ff285ac320b45e4ae46d262bb90",
+      "reconstruction": "Raw production ledger statement preserved verbatim; one terminal LF added to the file."
+    },
+    {
+      "version": "20261013160946",
+      "name": "color_ops_private_missing_real_teams_view",
+      "filename": "supabase/migrations/20261013160946_color_ops_private_missing_real_teams_view.sql",
+      "status": "APPLIED_SQL_MATCH",
+      "source": "production supabase_migrations.schema_migrations.statements; recovered 2026-11-19",
+      "file_sha256": "4e697299304925276f7f15443970d59339923cb6961370daa9f40ecd5cbbcb4a",
+      "sql_equivalence": true,
+      "remote_statement_sha256": [
+        "4bff6f2dc052fb17e1c5cadf2d985df3ecc4673da01f1afdaf8650059dd3b40e"
+      ],
+      "normalized_sql_sha256": "4bff6f2dc052fb17e1c5cadf2d985df3ecc4673da01f1afdaf8650059dd3b40e",
+      "reconstruction": "Raw production ledger statement preserved verbatim; one terminal LF added to the file."
+    },
+    {
+      "version": "20261013162203",
+      "name": "color_ops_manual_color_evidence",
+      "filename": "supabase/migrations/20261013162203_color_ops_manual_color_evidence.sql",
+      "status": "APPLIED_SQL_MATCH",
+      "source": "production supabase_migrations.schema_migrations.statements; recovered 2026-11-19",
+      "file_sha256": "19bd99e0a188df6ead6288d4d9c62c2b92575e76ac66d8836fc6ab886821164a",
+      "sql_equivalence": true,
+      "remote_statement_sha256": [
+        "1a0cf6dcc51c23f23be2807c0de49962f3686bba509885a43338e838655677cc"
+      ],
+      "normalized_sql_sha256": "1a0cf6dcc51c23f23be2807c0de49962f3686bba509885a43338e838655677cc",
+      "reconstruction": "Raw production ledger statement preserved verbatim; one terminal LF added to the file."
+    },
+    {
+      "version": "20261020201101",
+      "name": "winalyze_promote_live_and_standings_test_models",
+      "filename": "supabase/migrations/20261020201101_winalyze_promote_live_and_standings_test_models.sql",
+      "status": "APPLIED_SQL_MATCH",
+      "source": "production supabase_migrations.schema_migrations.statements; recovered 2026-11-19",
+      "file_sha256": "cc74def0268432539572feee15e192efa86ca52de5b81df5ad1f6a0db0400cd2",
+      "sql_equivalence": true,
+      "remote_statement_sha256": [
+        "e3983ed7faba15d755ba41ae7c1e4d60cfb195bd1571ef817cda577cbad3cd20"
+      ],
+      "normalized_sql_sha256": "e3983ed7faba15d755ba41ae7c1e4d60cfb195bd1571ef817cda577cbad3cd20",
+      "reconstruction": "Raw production ledger statement preserved verbatim; one terminal LF added to the file."
+    },
+    {
+      "version": "20261020202044",
+      "name": "winalyze_standings_multistage_single_table_and_drop_temporary_tables",
+      "filename": "supabase/migrations/20261020202044_winalyze_standings_multistage_single_table_and_drop_temporary_tables.sql",
+      "status": "APPLIED_SQL_MATCH",
+      "source": "production supabase_migrations.schema_migrations.statements; recovered 2026-11-19",
+      "file_sha256": "ceee704b8844bb54cca49c3631a41f1111434ce01f4399f29fe0fb1ff991c702",
+      "sql_equivalence": true,
+      "remote_statement_sha256": [
+        "52c57d07717d28cfe46c4c1ecc728e4af229a7a77ec23cdb19b7887348ffb7b3"
+      ],
+      "normalized_sql_sha256": "52c57d07717d28cfe46c4c1ecc728e4af229a7a77ec23cdb19b7887348ffb7b3",
+      "reconstruction": "Raw production ledger statement preserved verbatim; one terminal LF added to the file."
+    },
+    {
+      "version": "20261020203504",
+      "name": "winalyze_live_payload_on_existing_fixtures",
+      "filename": "supabase/migrations/20261020203504_winalyze_live_payload_on_existing_fixtures.sql",
+      "status": "APPLIED_SQL_MATCH",
+      "source": "production supabase_migrations.schema_migrations.statements; recovered 2026-11-19",
+      "file_sha256": "e32759dd69186cf5004af98b785884e968df50b765d353255c8663a629790e2d",
+      "sql_equivalence": true,
+      "remote_statement_sha256": [
+        "3bf886d8d4208ded967b37ac02ec2a6b31ce64c436cb490087ddd80e0c03fbf9"
+      ],
+      "normalized_sql_sha256": "3bf886d8d4208ded967b37ac02ec2a6b31ce64c436cb490087ddd80e0c03fbf9",
+      "reconstruction": "Raw production ledger statement preserved verbatim; one terminal LF added to the file."
+    },
+    {
+      "version": "20261020204123",
+      "name": "winalyze_provider_standings_writer_role_owned_v1",
+      "filename": "supabase/migrations/20261020204123_winalyze_provider_standings_writer_role_owned_v1.sql",
+      "status": "APPLIED_SQL_MATCH",
+      "source": "production supabase_migrations.schema_migrations.statements; recovered 2026-11-19",
+      "file_sha256": "88c6d54d5636b9c9fe2537619a6770cb5be77d1651e303968e019d13bf0c2642",
+      "sql_equivalence": true,
+      "remote_statement_sha256": [
+        "bc697e292ce6e014b4b7244c795a8fb3350ac8e4dd00a7a6c40673ca5886c9af"
+      ],
+      "normalized_sql_sha256": "bc697e292ce6e014b4b7244c795a8fb3350ac8e4dd00a7a6c40673ca5886c9af",
+      "reconstruction": "Raw production ledger statement preserved verbatim; one terminal LF added to the file."
+    },
+    {
+      "version": "20261020204150",
+      "name": "winalyze_standings_grant_n8n_postgres_executor",
+      "filename": "supabase/migrations/20261020204150_winalyze_standings_grant_n8n_postgres_executor.sql",
+      "status": "APPLIED_SQL_MATCH",
+      "source": "production supabase_migrations.schema_migrations.statements; recovered 2026-11-19",
+      "file_sha256": "cf1e50c75421f9817502b09445f015d744c9a3290f36c0995e4477eee332c8be",
+      "sql_equivalence": true,
+      "remote_statement_sha256": [
+        "d9c04b32b5cd279fed8de5ca53c9c2a8ac6f52fe271a9341a54c283868880c24"
+      ],
+      "normalized_sql_sha256": "d9c04b32b5cd279fed8de5ca53c9c2a8ac6f52fe271a9341a54c283868880c24",
+      "reconstruction": "Raw production ledger statement preserved verbatim; one terminal LF added to the file."
+    },
+    {
+      "version": "20261020204248",
+      "name": "winalyze_live_direct_writer_role_owned_v1",
+      "filename": "supabase/migrations/20261020204248_winalyze_live_direct_writer_role_owned_v1.sql",
+      "status": "APPLIED_SQL_MATCH",
+      "source": "production supabase_migrations.schema_migrations.statements; recovered 2026-11-19",
+      "file_sha256": "6de0350ca9b935b61285a8ca66375f532137807bc6347024bd73aa50fb7f89cb",
+      "sql_equivalence": true,
+      "remote_statement_sha256": [
+        "28fb766bfc3f592f0092cf261cb9c02f3c86bb426c8a5c7f2fe418204f41444e"
+      ],
+      "normalized_sql_sha256": "28fb766bfc3f592f0092cf261cb9c02f3c86bb426c8a5c7f2fe418204f41444e",
+      "reconstruction": "Raw production ledger statement preserved verbatim; one terminal LF added to the file."
+    },
+    {
+      "version": "20261020204847",
+      "name": "winalyze_live_skip_unrecognized_lineup_type_v1",
+      "filename": "supabase/migrations/20261020204847_winalyze_live_skip_unrecognized_lineup_type_v1.sql",
+      "status": "APPLIED_SQL_MATCH",
+      "source": "production supabase_migrations.schema_migrations.statements; recovered 2026-11-19",
+      "file_sha256": "97d65bfc695daa487a5686d04a70285cc861ea710b8bfc77e1c8430b7538c7f6",
+      "sql_equivalence": true,
+      "remote_statement_sha256": [
+        "1b6d74a75b907d58482081adaf1ad97d27e21a39751eb847aa944d33b41e560f"
+      ],
+      "normalized_sql_sha256": "1b6d74a75b907d58482081adaf1ad97d27e21a39751eb847aa944d33b41e560f",
+      "reconstruction": "Raw production ledger statement preserved verbatim; one terminal LF added to the file."
+    },
+    {
+      "version": "20261021114646",
+      "name": "winalyze_remove_legacy_fixture_standings_recalculation",
+      "filename": "supabase/migrations/20261021114646_winalyze_remove_legacy_fixture_standings_recalculation.sql",
+      "status": "APPLIED_SQL_MATCH",
+      "source": "production supabase_migrations.schema_migrations.statements; recovered 2026-11-19",
+      "file_sha256": "e31b935d9cfd07579029ec6c923de4f915e4a02d0765516d9049b1919aecb183",
+      "sql_equivalence": true,
+      "remote_statement_sha256": [
+        "291c1edd26adc8898bc1e556a2641ad02c5da65e2bf1b5ceba905c2c1657b840"
+      ],
+      "normalized_sql_sha256": "291c1edd26adc8898bc1e556a2641ad02c5da65e2bf1b5ceba905c2c1657b840",
+      "reconstruction": "Raw production ledger statement preserved verbatim; one terminal LF added to the file."
+    },
+    {
+      "version": "20261021114853",
+      "name": "winalyze_live_authoritative_two_polls_events_reconciliation_and_extra_minute_fix",
+      "filename": "supabase/migrations/20261021114853_winalyze_live_authoritative_two_polls_events_reconciliation_and_extra_minute_fix.sql",
+      "status": "APPLIED_SQL_MATCH",
+      "source": "production supabase_migrations.schema_migrations.statements; recovered 2026-11-19",
+      "file_sha256": "b9db1cb1e7304678b421038d9b7880f95b3a587207e094637441f3ed16e44e4c",
+      "sql_equivalence": true,
+      "remote_statement_sha256": [
+        "63385296979ff72edd85976599c2761eb887a809a1485c7b130c372ef9944352"
+      ],
+      "normalized_sql_sha256": "63385296979ff72edd85976599c2761eb887a809a1485c7b130c372ef9944352",
+      "reconstruction": "Raw production ledger statement preserved verbatim; one terminal LF added to the file."
+    },
+    {
+      "version": "20261021115554",
+      "name": "winalyze_reconcile_revoked_player_goals_from_verified_event_score",
+      "filename": "supabase/migrations/20261021115554_winalyze_reconcile_revoked_player_goals_from_verified_event_score.sql",
+      "status": "APPLIED_SQL_MATCH",
+      "source": "production supabase_migrations.schema_migrations.statements; recovered 2026-11-19",
+      "file_sha256": "4aaa934807fa52a6517275d2cd035fd596be07ea4f35e47d205768928a3b3791",
+      "sql_equivalence": true,
+      "remote_statement_sha256": [
+        "0296559196434c124278c9c3106f1bbb7bb4bcf4fc3bf1d48e9bf78ecdec9fa2"
+      ],
+      "normalized_sql_sha256": "0296559196434c124278c9c3106f1bbb7bb4bcf4fc3bf1d48e9bf78ecdec9fa2",
+      "reconstruction": "Raw production ledger statement preserved verbatim; one terminal LF added to the file."
+    },
+    {
+      "version": "20261027195930",
+      "name": "retire_legacy_ai_backtest_and_bt2_experiments_20261027",
+      "filename": "supabase/migrations/20261027195930_retire_legacy_ai_backtest_and_bt2_experiments_20261027.sql",
+      "status": "APPLIED_SQL_MATCH",
+      "source": "production supabase_migrations.schema_migrations.statements; recovered 2026-11-19",
+      "file_sha256": "f07381f6a76432e587b0fa1d65c3162a1e409a8282c7c92c475da217c3c97214",
+      "sql_equivalence": true,
+      "remote_statement_sha256": [
+        "8a69976a469a1e963bab0ce9cfbc5a1efa6a1033628e88885f8877160e54c131"
+      ],
+      "normalized_sql_sha256": "8a69976a469a1e963bab0ce9cfbc5a1efa6a1033628e88885f8877160e54c131",
+      "reconstruction": "Raw production ledger statement preserved verbatim; one terminal LF added to the file."
+    },
+    {
+      "version": "20261027203236",
+      "name": "retire_legacy_betting_views_and_unused_tables_20261027",
+      "filename": "supabase/migrations/20261027203236_retire_legacy_betting_views_and_unused_tables_20261027.sql",
+      "status": "APPLIED_SQL_MATCH",
+      "source": "production supabase_migrations.schema_migrations.statements; recovered 2026-11-19",
+      "file_sha256": "e07fe6a56932103fdc971f71d39e3ce251e62ce11b2034cb35e26676baade971",
+      "sql_equivalence": true,
+      "remote_statement_sha256": [
+        "afeaed0782d9d4965ffc8a1b894aa0190767ac2132a14b75a3b111fa208dc19b"
+      ],
+      "normalized_sql_sha256": "afeaed0782d9d4965ffc8a1b894aa0190767ac2132a14b75a3b111fa208dc19b",
+      "reconstruction": "Raw production ledger statement preserved verbatim; one terminal LF added to the file."
+    },
+    {
+      "version": "20261028170310",
+      "name": "app18_stage1_core_dark_20261028",
+      "filename": "supabase/migrations/20261028170310_app18_stage1_core_dark_20261028.sql",
+      "status": "APPLIED_SQL_MATCH",
+      "source": "production supabase_migrations.schema_migrations.statements; recovered 2026-11-19",
+      "file_sha256": "19ec266538bff9f8794b3f88f10d45fe5efac81a6302f755b58f2b33a6c2e172",
+      "sql_equivalence": true,
+      "remote_statement_sha256": [
+        "d4a370a3607a48012375a93eab847818dff7043fce67891c511966eb1a6f6617"
+      ],
+      "normalized_sql_sha256": "d4a370a3607a48012375a93eab847818dff7043fce67891c511966eb1a6f6617",
+      "reconstruction": "Raw production ledger statement preserved verbatim; one terminal LF added to the file."
+    },
+    {
+      "version": "20261028170647",
+      "name": "app18_stage1_auth_api_owner_validated_20261028",
+      "filename": "supabase/migrations/20261028170647_app18_stage1_auth_api_owner_validated_20261028.sql",
+      "status": "APPLIED_SQL_MATCH",
+      "source": "production supabase_migrations.schema_migrations.statements; recovered 2026-11-19",
+      "file_sha256": "f4bc0123a6994c13d4dc6a882b81a503777df3edbd5cafefc8c39259e4abaf91",
+      "sql_equivalence": true,
+      "remote_statement_sha256": [
+        "97114d2290256d77d870d0c38e42981b8e6e80c4325e52fdaad012ed2dabc042"
+      ],
+      "normalized_sql_sha256": "97114d2290256d77d870d0c38e42981b8e6e80c4325e52fdaad012ed2dabc042",
+      "reconstruction": "Raw production ledger statement preserved verbatim; one terminal LF added to the file."
+    },
+    {
+      "version": "20261028170850",
+      "name": "app18_stage1_optimize_auth_policies_20261028",
+      "filename": "supabase/migrations/20261028170850_app18_stage1_optimize_auth_policies_20261028.sql",
+      "status": "APPLIED_SQL_MATCH",
+      "source": "production supabase_migrations.schema_migrations.statements; recovered 2026-11-19",
+      "file_sha256": "a4d50d15511082205ba871241a28138be7e974a59afc74e29a845087f0dac4a5",
+      "sql_equivalence": true,
+      "remote_statement_sha256": [
+        "34d13bc2ae88847f2c8d1d4d044c1f8448accee0ce4f9209415583780cfdfaa0"
+      ],
+      "normalized_sql_sha256": "34d13bc2ae88847f2c8d1d4d044c1f8448accee0ce4f9209415583780cfdfaa0",
+      "reconstruction": "Raw production ledger statement preserved verbatim; one terminal LF added to the file."
+    },
+    {
+      "version": "20261028171410",
+      "name": "app18_stage2_live_guard_dormant_20261028",
+      "filename": "supabase/migrations/20261028171410_app18_stage2_live_guard_dormant_20261028.sql",
+      "status": "APPLIED_SQL_MATCH",
+      "source": "production supabase_migrations.schema_migrations.statements; recovered 2026-11-19",
+      "file_sha256": "c2150102352cfd209584228dc7889643a091ee94a4fc162940dd0bbc28cd80db",
+      "sql_equivalence": true,
+      "remote_statement_sha256": [
+        "ce41722b78af22d11d78a3fd6fe7d92ce9b1488050859801c86e0ff48ed0ee5c"
+      ],
+      "normalized_sql_sha256": "ce41722b78af22d11d78a3fd6fe7d92ce9b1488050859801c86e0ff48ed0ee5c",
+      "reconstruction": "Raw production ledger statement preserved verbatim; one terminal LF added to the file."
+    },
+    {
+      "version": "20261028171452",
+      "name": "app18_stage2_calendar_complete_dormant_20261028",
+      "filename": "supabase/migrations/20261028171452_app18_stage2_calendar_complete_dormant_20261028.sql",
+      "status": "APPLIED_SQL_MATCH",
+      "source": "production supabase_migrations.schema_migrations.statements; recovered 2026-11-19",
+      "file_sha256": "cadd4b8b00713e3d7aee7a503e752efde182a5a48c1bba67ef628c3379072653",
+      "sql_equivalence": true,
+      "remote_statement_sha256": [
+        "4583c6133fe59d5682b77af6e8e31546ea2f683b0b5a707f04c490a3ede4e955"
+      ],
+      "normalized_sql_sha256": "4583c6133fe59d5682b77af6e8e31546ea2f683b0b5a707f04c490a3ede4e955",
+      "reconstruction": "Raw production ledger statement preserved verbatim; one terminal LF added to the file."
+    },
+    {
+      "version": "20261028171522",
+      "name": "app18_stage2_lineups_guard_dormant_20261028",
+      "filename": "supabase/migrations/20261028171522_app18_stage2_lineups_guard_dormant_20261028.sql",
+      "status": "APPLIED_SQL_MATCH",
+      "source": "production supabase_migrations.schema_migrations.statements; recovered 2026-11-19",
+      "file_sha256": "105f2e82580d66d52a51b9376c2f41b494e276c0861cccfc1bc272343847cd67",
+      "sql_equivalence": true,
+      "remote_statement_sha256": [
+        "7f69156c53457aa8a6daf9efac0fe51475879403416a70102ed0cb9dbaca9f65"
+      ],
+      "normalized_sql_sha256": "7f69156c53457aa8a6daf9efac0fe51475879403416a70102ed0cb9dbaca9f65",
+      "reconstruction": "Raw production ledger statement preserved verbatim; one terminal LF added to the file."
+    },
+    {
+      "version": "20261028172323",
+      "name": "app18_stage3_canary_parma_udinese_capture_only_20261028",
+      "filename": "supabase/migrations/20261028172323_app18_stage3_canary_parma_udinese_capture_only_20261028.sql",
+      "status": "APPLIED_SQL_MATCH",
+      "source": "production supabase_migrations.schema_migrations.statements; recovered 2026-11-19",
+      "file_sha256": "cf3bb965780f911574105bdb6da871303ef4158e8c87979b8bc87fb8bc7b4551",
+      "sql_equivalence": true,
+      "remote_statement_sha256": [
+        "d6721fd71c2ed8984a671c3d281f678a693bc83629ffc79e034fdf7aacc8e424"
+      ],
+      "normalized_sql_sha256": "d6721fd71c2ed8984a671c3d281f678a693bc83629ffc79e034fdf7aacc8e424",
+      "reconstruction": "Raw production ledger statement preserved verbatim; one terminal LF added to the file."
+    },
+    {
+      "version": "20261028183336",
+      "name": "app18_stage4_live20_fast_leased_helpers_dormant_20261028",
+      "filename": "supabase/migrations/20261028183336_app18_stage4_live20_fast_leased_helpers_dormant_20261028.sql",
+      "status": "APPLIED_SQL_MATCH",
+      "source": "production supabase_migrations.schema_migrations.statements; recovered 2026-11-19",
+      "file_sha256": "2a543c323a8973824de0d584c30d801e8dddf3ac53d498e05eb40c895ceb9681",
+      "sql_equivalence": true,
+      "remote_statement_sha256": [
+        "02534bf8f46f191e4e7e0075341d7fb63cf5c804c91857fc87249260bfc2ee3b"
+      ],
+      "normalized_sql_sha256": "02534bf8f46f191e4e7e0075341d7fb63cf5c804c91857fc87249260bfc2ee3b",
+      "reconstruction": "Raw production ledger statement preserved verbatim; one terminal LF added to the file."
+    },
+    {
+      "version": "20261028190712",
+      "name": "app18_v10_split_metadata_dark_20261028",
+      "filename": "supabase/migrations/20261028190712_app18_v10_split_metadata_dark_20261028.sql",
+      "status": "APPLIED_SQL_MATCH",
+      "source": "production supabase_migrations.schema_migrations.statements; recovered 2026-11-19",
+      "file_sha256": "af0f9360f58b2885a55e3db59bae1b95753ac7a448cf587f11a56352389b21e3",
+      "sql_equivalence": true,
+      "remote_statement_sha256": [
+        "d0d2b1c474792a59b29ee9e2494eb26d8f1355dce944acd813166dc9caf0a0aa"
+      ],
+      "normalized_sql_sha256": "d0d2b1c474792a59b29ee9e2494eb26d8f1355dce944acd813166dc9caf0a0aa",
+      "reconstruction": "Raw production ledger statement preserved verbatim; one terminal LF added to the file."
+    },
+    {
+      "version": "20261028190812",
+      "name": "app18_v10_fast_functions_dormant_20261028",
+      "filename": "supabase/migrations/20261028190812_app18_v10_fast_functions_dormant_20261028.sql",
+      "status": "APPLIED_SQL_MATCH",
+      "source": "production supabase_migrations.schema_migrations.statements; recovered 2026-11-19",
+      "file_sha256": "3eb8444d005d713f01dd2fe151464781e2c766c77ff4c46959bdd75a97a3c292",
+      "sql_equivalence": true,
+      "remote_statement_sha256": [
+        "42b618aa99d788a5f5f083116e1a5d2e8d61279fc546053be71057007ba2206f"
+      ],
+      "normalized_sql_sha256": "42b618aa99d788a5f5f083116e1a5d2e8d61279fc546053be71057007ba2206f",
+      "reconstruction": "Raw production ledger statement preserved verbatim; one terminal LF added to the file."
+    },
+    {
+      "version": "20261028190827",
+      "name": "app18_v10_deep_function_dormant_20261028",
+      "filename": "supabase/migrations/20261028190827_app18_v10_deep_function_dormant_20261028.sql",
+      "status": "APPLIED_SQL_MATCH",
+      "source": "production supabase_migrations.schema_migrations.statements; recovered 2026-11-19",
+      "file_sha256": "1ffa0e5d29efc0bb947886dbcd3109f815c3626903adeb239267666b68376659",
+      "sql_equivalence": true,
+      "remote_statement_sha256": [
+        "f562b28be7bea8a0f700a3c2f962f7bf0ce9cadb03cc9b7e4d6591bf2980d851"
+      ],
+      "normalized_sql_sha256": "f562b28be7bea8a0f700a3c2f962f7bf0ce9cadb03cc9b7e4d6591bf2980d851",
+      "reconstruction": "Raw production ledger statement preserved verbatim; one terminal LF added to the file."
+    },
+    {
+      "version": "20261028191220",
+      "name": "app18_v10_deep_watermark_fk_low_impact",
+      "filename": "supabase/migrations/20261028191220_app18_v10_deep_watermark_fk_low_impact.sql",
+      "status": "APPLIED_SQL_MATCH",
+      "source": "production supabase_migrations.schema_migrations.statements; recovered 2026-11-19",
+      "file_sha256": "3cea72710602aa1d7e20f780500e3964f7d7caf9caa0ff9565133efced3d09d1",
+      "sql_equivalence": true,
+      "remote_statement_sha256": [
+        "200792b4b1e0205f08faac0b5454677eaff9b30d2776395b3f52845a226eb1cc"
+      ],
+      "normalized_sql_sha256": "200792b4b1e0205f08faac0b5454677eaff9b30d2776395b3f52845a226eb1cc",
+      "reconstruction": "Raw production ledger statement preserved verbatim; one terminal LF added to the file."
+    },
+    {
+      "version": "20261028191238",
+      "name": "app18_v10_missing_goals_fk_low_impact",
+      "filename": "supabase/migrations/20261028191238_app18_v10_missing_goals_fk_low_impact.sql",
+      "status": "APPLIED_SQL_MATCH",
+      "source": "production supabase_migrations.schema_migrations.statements; recovered 2026-11-19",
+      "file_sha256": "8b5e99e3d7d8eeb795fe6364fd3b51a742ea02c3c27ab3d67757d98221f949e3",
+      "sql_equivalence": true,
+      "remote_statement_sha256": [
+        "37a6548503f37cf88d7b259781bae6c379168b3ca1273f7e91acc4192e66f908"
+      ],
+      "normalized_sql_sha256": "37a6548503f37cf88d7b259781bae6c379168b3ca1273f7e91acc4192e66f908",
+      "reconstruction": "Raw production ledger statement preserved verbatim; one terminal LF added to the file."
+    },
+    {
+      "version": "20261028191248",
+      "name": "app18_v10_validate_new_fks",
+      "filename": "supabase/migrations/20261028191248_app18_v10_validate_new_fks.sql",
+      "status": "APPLIED_SQL_MATCH",
+      "source": "production supabase_migrations.schema_migrations.statements; recovered 2026-11-19",
+      "file_sha256": "a22097b7f2c7d1ca3ad9b829693efacded10358caf9e5ed62a3d1634aedc2846",
+      "sql_equivalence": true,
+      "remote_statement_sha256": [
+        "a305dcb6ac561c7dfc567889a4862cf94e06296705d039903938db0c3dac8b75"
+      ],
+      "normalized_sql_sha256": "a305dcb6ac561c7dfc567889a4862cf94e06296705d039903938db0c3dac8b75",
+      "reconstruction": "Raw production ledger statement preserved verbatim; one terminal LF added to the file."
+    },
+    {
+      "version": "20261028193654",
+      "name": "app18_quality_refresh_insert_only_helper_20261028",
+      "filename": "supabase/migrations/20261028193654_app18_quality_refresh_insert_only_helper_20261028.sql",
+      "status": "APPLIED_SQL_MATCH",
+      "source": "production supabase_migrations.schema_migrations.statements; recovered 2026-11-19",
+      "file_sha256": "2506a6e34ebff8b4277f1a180b83d7dbd98d7135a3f10aabb3f32a9328f272b4",
+      "sql_equivalence": true,
+      "remote_statement_sha256": [
+        "8b63c157e0d6718d4705bf2dbaa4c92d5f973be79f6b2b1b1d99a9650d91a9a4"
+      ],
+      "normalized_sql_sha256": "8b63c157e0d6718d4705bf2dbaa4c92d5f973be79f6b2b1b1d99a9650d91a9a4",
+      "reconstruction": "Raw production ledger statement preserved verbatim; one terminal LF added to the file."
+    },
+    {
+      "version": "20261028193756",
+      "name": "app18_quality_refresh_only_actual_inserts_v2_20261028",
+      "filename": "supabase/migrations/20261028193756_app18_quality_refresh_only_actual_inserts_v2_20261028.sql",
+      "status": "APPLIED_SQL_MATCH",
+      "source": "production supabase_migrations.schema_migrations.statements; recovered 2026-11-19",
+      "file_sha256": "0136738b98a9919fc437f2b0a1d42847fdb1cf4b47f4ad72c30de662d370b5c1",
+      "sql_equivalence": true,
+      "remote_statement_sha256": [
+        "45d90f2d1de40e14ef2e4ac6a6d46fc9f250ce9816b41f6533b7b0a94a86d007"
+      ],
+      "normalized_sql_sha256": "45d90f2d1de40e14ef2e4ac6a6d46fc9f250ce9816b41f6533b7b0a94a86d007",
+      "reconstruction": "Raw production ledger statement preserved verbatim; one terminal LF added to the file."
+    },
+    {
+      "version": "20261028193920",
+      "name": "app18_capture_automatic_live_window_no_broadcast_20261028",
+      "filename": "supabase/migrations/20261028193920_app18_capture_automatic_live_window_no_broadcast_20261028.sql",
+      "status": "APPLIED_SQL_MATCH",
+      "source": "production supabase_migrations.schema_migrations.statements; recovered 2026-11-19",
+      "file_sha256": "1ec55a48bc3a1df89ee886f37f7b9ea69828d0249cadebe549d7417a58a4b700",
+      "sql_equivalence": true,
+      "remote_statement_sha256": [
+        "f1bb4a1a7be65a0833a08c3bdba336cb522ff9210f1b91063472d92a16098269"
+      ],
+      "normalized_sql_sha256": "f1bb4a1a7be65a0833a08c3bdba336cb522ff9210f1b91063472d92a16098269",
+      "reconstruction": "Raw production ledger statement preserved verbatim; one terminal LF added to the file."
+    },
+    {
+      "version": "20261028194508",
+      "name": "app18_quality_incremental_fixture_helper_20261028",
+      "filename": "supabase/migrations/20261028194508_app18_quality_incremental_fixture_helper_20261028.sql",
+      "status": "APPLIED_SQL_MATCH",
+      "source": "production supabase_migrations.schema_migrations.statements; recovered 2026-11-19",
+      "file_sha256": "798176747a77f8843c994589f43f2e5d6a13cc93c302f786d315bb0253f430c2",
+      "sql_equivalence": true,
+      "remote_statement_sha256": [
+        "a37b9d1ccc56896e3bde1d4fca94c13ad136bdbd322dae8a3230ef925ba72fd2"
+      ],
+      "normalized_sql_sha256": "a37b9d1ccc56896e3bde1d4fca94c13ad136bdbd322dae8a3230ef925ba72fd2",
+      "reconstruction": "Raw production ledger statement preserved verbatim; one terminal LF added to the file."
+    },
+    {
+      "version": "20261028194539",
+      "name": "app18_quality_incremental_update_handlers_20261028",
+      "filename": "supabase/migrations/20261028194539_app18_quality_incremental_update_handlers_20261028.sql",
+      "status": "APPLIED_SQL_MATCH",
+      "source": "production supabase_migrations.schema_migrations.statements; recovered 2026-11-19",
+      "file_sha256": "a3b465c489afe741d5f4633f63b944d26952781f2e21142f547a95d3cabe8317",
+      "sql_equivalence": true,
+      "remote_statement_sha256": [
+        "12e80960c999f714a80ff231024f75ec53a45d56ed646a5f03e561660bc0a5ca"
+      ],
+      "normalized_sql_sha256": "12e80960c999f714a80ff231024f75ec53a45d56ed646a5f03e561660bc0a5ca",
+      "reconstruction": "Raw production ledger statement preserved verbatim; one terminal LF added to the file."
+    },
+    {
+      "version": "20261028194546",
+      "name": "app18_quality_stats_on_updates_20261028",
+      "filename": "supabase/migrations/20261028194546_app18_quality_stats_on_updates_20261028.sql",
+      "status": "APPLIED_SQL_MATCH",
+      "source": "production supabase_migrations.schema_migrations.statements; recovered 2026-11-19",
+      "file_sha256": "51fa154135cbb1544f17c8d6d140a3925339f480e27b5facb37ebe3588134e07",
+      "sql_equivalence": true,
+      "remote_statement_sha256": [
+        "5b0134fcfb97cfca6474e227db70eb66ffb294d62942d9d27f33cb5d2480aa4b"
+      ],
+      "normalized_sql_sha256": "5b0134fcfb97cfca6474e227db70eb66ffb294d62942d9d27f33cb5d2480aa4b",
+      "reconstruction": "Raw production ledger statement preserved verbatim; one terminal LF added to the file."
+    },
+    {
+      "version": "20261028194552",
+      "name": "app18_quality_refresh_terminal_transition_20261028",
+      "filename": "supabase/migrations/20261028194552_app18_quality_refresh_terminal_transition_20261028.sql",
+      "status": "APPLIED_SQL_MATCH",
+      "source": "production supabase_migrations.schema_migrations.statements; recovered 2026-11-19",
+      "file_sha256": "4665ffa62174728525f12e155381fc126f7de67177b83747dc7f00339f0a3c1a",
+      "sql_equivalence": true,
+      "remote_statement_sha256": [
+        "d3d5885043aa7a3121346a040f6c98f454bf561ddf314df300a70c115f80beaf"
+      ],
+      "normalized_sql_sha256": "d3d5885043aa7a3121346a040f6c98f454bf561ddf314df300a70c115f80beaf",
+      "reconstruction": "Raw production ledger statement preserved verbatim; one terminal LF added to the file."
+    },
+    {
+      "version": "20261028200624",
+      "name": "app18_e2e_diagnostic_broadcast_limited_until_20261030",
+      "filename": "supabase/migrations/20261028200624_app18_e2e_diagnostic_broadcast_limited_until_20261030.sql",
+      "status": "APPLIED_SQL_MATCH",
+      "source": "production supabase_migrations.schema_migrations.statements; recovered 2026-11-19",
+      "file_sha256": "7fc1cd370f4eaf3b7a5ab4828b826b92c7b309d6a3aa061795f4fd72778b8964",
+      "sql_equivalence": true,
+      "remote_statement_sha256": [
+        "cb33c5cca559f1d9c271d616bcd53ee1220a691cbd45ce3fd14e2659f92d3150"
+      ],
+      "normalized_sql_sha256": "cb33c5cca559f1d9c271d616bcd53ee1220a691cbd45ce3fd14e2659f92d3150",
+      "reconstruction": "Raw production ledger statement preserved verbatim; one terminal LF added to the file."
+    },
+    {
+      "version": "20261028200641",
+      "name": "app18_e2e_diagnostic_rpc_volatile_owner_fix",
+      "filename": "supabase/migrations/20261028200641_app18_e2e_diagnostic_rpc_volatile_owner_fix.sql",
+      "status": "APPLIED_SQL_MATCH",
+      "source": "production supabase_migrations.schema_migrations.statements; recovered 2026-11-19",
+      "file_sha256": "b9129771e6f3efca1cec037c6e8793b30a00d4f480d7ceb2b51f2bf8012e6ebc",
+      "sql_equivalence": true,
+      "remote_statement_sha256": [
+        "85f66d235e2ee98a516162046932c01ac362e31d38e94e0572b3dde34972c856"
+      ],
+      "normalized_sql_sha256": "85f66d235e2ee98a516162046932c01ac362e31d38e94e0572b3dde34972c856",
+      "reconstruction": "Raw production ledger statement preserved verbatim; one terminal LF added to the file."
+    },
+    {
+      "version": "20261028201349",
+      "name": "app18_e2e_diagnostic_auth_claim_compat_20261028",
+      "filename": "supabase/migrations/20261028201349_app18_e2e_diagnostic_auth_claim_compat_20261028.sql",
+      "status": "APPLIED_SQL_MATCH",
+      "source": "production supabase_migrations.schema_migrations.statements; recovered 2026-11-19",
+      "file_sha256": "09e23ca53d3e456f3a1ad92bab9cfbf4387d643dbcd74bf8788f29935e4645f1",
+      "sql_equivalence": true,
+      "remote_statement_sha256": [
+        "31c5aaacc9cd9fd8fad60b0d87faa34d5bce10cc0fc0e25139127a7dec95e1e3"
+      ],
+      "normalized_sql_sha256": "31c5aaacc9cd9fd8fad60b0d87faa34d5bce10cc0fc0e25139127a7dec95e1e3",
+      "reconstruction": "Raw production ledger statement preserved verbatim; one terminal LF added to the file."
+    },
+    {
+      "version": "20261028202616",
+      "name": "app18_remove_temporary_e2e_diagnostic_after_success_20261028",
+      "filename": "supabase/migrations/20261028202616_app18_remove_temporary_e2e_diagnostic_after_success_20261028.sql",
+      "status": "APPLIED_SQL_MATCH",
+      "source": "production supabase_migrations.schema_migrations.statements; recovered 2026-11-19",
+      "file_sha256": "518930cc42db04cb6edd3004142fe7283861c7f9a6fa60ffc26e0cc456139984",
+      "sql_equivalence": true,
+      "remote_statement_sha256": [
+        "5da8e111bc545723c8362d2c59cfac5695f140c299dcd886a101719a7aa5d92e"
+      ],
+      "normalized_sql_sha256": "5da8e111bc545723c8362d2c59cfac5695f140c299dcd886a101719a7aa5d92e",
+      "reconstruction": "Raw production ledger statement preserved verbatim; one terminal LF added to the file."
+    },
+    {
+      "version": "20261104194747",
+      "name": "winai_shots_sot_paper_storage_20261104",
+      "filename": "supabase/migrations/20261104194747_winai_shots_sot_paper_storage_20261104.sql",
+      "status": "APPLIED_SQL_MATCH",
+      "source": "production supabase_migrations.schema_migrations.statements; recovered 2026-11-19",
+      "file_sha256": "768aae9b8df6ea7070fd9bdb47aefb69becea6eecccb669762b2c032a1e74c2c",
+      "sql_equivalence": true,
+      "remote_statement_sha256": [
+        "f65e88134441995450267699ebd25005cd432a2b2b9dbd4cbeb8938a0a37321f"
+      ],
+      "normalized_sql_sha256": "5081f35b4732660682e610d97e13f6d7d5ccc185e89e55a9ef2a461e8f0ea02c",
+      "reconstruction": "Raw production ledger statement preserved verbatim; one terminal LF added to the file."
+    },
+    {
+      "version": "20261104194904",
+      "name": "winai_shots_sot_paper_safety_checks_20261104",
+      "filename": "supabase/migrations/20261104194904_winai_shots_sot_paper_safety_checks_20261104.sql",
+      "status": "APPLIED_SQL_MATCH",
+      "source": "production supabase_migrations.schema_migrations.statements; recovered 2026-11-19",
+      "file_sha256": "dc97f1a69e017e0779045f393e2dc8bb5928ad25dce0adaa80cbb9db7c926839",
+      "sql_equivalence": true,
+      "remote_statement_sha256": [
+        "6865abd6e374fd8fe4111a0113a8b923cf109df0aae559119f8a7c56a637f70d"
+      ],
+      "normalized_sql_sha256": "0ce01a05e8d8896fc5846762f624ac58f4c5fe897d43e42df03382162401676a",
+      "reconstruction": "Raw production ledger statement preserved verbatim; one terminal LF added to the file."
+    },
+    {
+      "version": "20261111080243",
+      "name": "shb06_3z8_prudent_paper_private_writer",
+      "filename": "supabase/migrations/20261111080243_shb06_3z8_prudent_paper_private_writer.sql",
+      "status": "APPLIED_SQL_MATCH",
+      "source": "production supabase_migrations.schema_migrations.statements; recovered 2026-11-19",
+      "file_sha256": "b2a90da3c338e280d8e06d4cf9e8912d577ef94007cd5292f27c336ab8d379f8",
+      "sql_equivalence": true,
+      "remote_statement_sha256": [
+        "bd84c0144e91243203c364ecb6d45e1d95a791c68de57c4b1bbe84456dc7efe2"
+      ],
+      "normalized_sql_sha256": "a4730c80be2d6c155f78ebfe0be5e5385001ec7127a1e418256c72f2c12baa03",
+      "reconstruction": "Raw production ledger statement preserved verbatim; one terminal LF added to the file."
+    },
+    {
+      "version": "20261117184231",
+      "name": "add_fixture_sportmonks_stage_round_ids",
+      "filename": "supabase/migrations/20261117184231_add_fixture_sportmonks_stage_round_ids.sql",
+      "status": "APPLIED_SQL_MATCH",
+      "source": "APP-09 branch SQL; production ledger statements verified 2026-11-19",
+      "file_sha256": "b4b7e2e8d1b860e13199de23550bfa77d81b8de05a4873703aecaf94da9ec605",
+      "sql_equivalence": true,
+      "remote_statement_sha256": [
+        "892afa161d7529a74564acfc11070809facff9906a89a74ebca3d10958d27439"
+      ],
+      "normalized_sql_sha256": "892afa161d7529a74564acfc11070809facff9906a89a74ebca3d10958d27439",
+      "reconstruction": "SQL normalized to LF and terminal LF convention; equality verified against production ledger."
+    },
+    {
+      "version": "20261117184408",
+      "name": "preserve_missing_fixture_stage_round_payload_keys",
+      "filename": "supabase/migrations/20261117184408_preserve_missing_fixture_stage_round_payload_keys.sql",
+      "status": "APPLIED_SQL_MATCH",
+      "source": "APP-09 branch SQL; production ledger statements verified 2026-11-19",
+      "file_sha256": "374179db27b0e45e69a39be51a5e5aa1b36072ce9058a7e43a270e54e84ada6f",
+      "sql_equivalence": true,
+      "remote_statement_sha256": [
+        "4d7080860c56d4ff7e38b1d5f48013539e7078f6b9ed6c38585204afa86e5776"
+      ],
+      "normalized_sql_sha256": "4d7080860c56d4ff7e38b1d5f48013539e7078f6b9ed6c38585204afa86e5776",
+      "reconstruction": "SQL normalized to LF and terminal LF convention; equality verified against production ledger."
+    },
+    {
+      "version": "20261117195201",
+      "name": "app09_canonical_matchday_read_models",
+      "filename": "supabase/migrations/20261117195201_app09_canonical_matchday_read_models.sql",
+      "status": "APPLIED_SQL_MATCH",
+      "source": "APP-09 branch SQL; production ledger statements verified 2026-11-19",
+      "file_sha256": "ef118c540df00e8ecc7136e7fac8210c481e13ff89fb9d63972931f4fc121313",
+      "sql_equivalence": true,
+      "remote_statement_sha256": [
+        "63ce29cb9efb342321e822ca9b697beee430e1446a1a9483507c06dad1544146"
+      ],
+      "normalized_sql_sha256": "292a5341dfc7d973e655d6cfa279d90a866d9ad29b7d2a99ec7f12415ca6fdd0",
+      "reconstruction": "SQL normalized to LF and terminal LF convention; equality verified against production ledger.",
+      "source_note": "Raw ledger statement uses CRLF and two final LF bytes; normalized LF SQL without terminal LF matches the local file body."
+    },
+    {
+      "version": "20261119165237",
+      "name": "add_sniper_insert_notify_trigger_with_explicit_execute",
+      "filename": "supabase/migrations/20261119165237_add_sniper_insert_notify_trigger_with_explicit_execute.sql",
+      "status": "APPLIED_SQL_MATCH",
+      "source": "production supabase_migrations.schema_migrations.statements; recovered 2026-11-19",
+      "file_sha256": "b3808fcd161115a9083057e3b5915f6af104be6dd74b1f19e20511feab4dadd3",
+      "sql_equivalence": true,
+      "remote_statement_sha256": [
+        "4624cb81139b654b3eb441e77d6bd99e73f8e1e0bc963fbbc4a20c104f642955"
+      ],
+      "normalized_sql_sha256": "4624cb81139b654b3eb441e77d6bd99e73f8e1e0bc963fbbc4a20c104f642955",
+      "reconstruction": "Raw production ledger statement preserved verbatim; one terminal LF added to the file."
     }
   ],
   "production_mutation": false,
@@ -6792,5 +8488,783 @@
       "remote_archive_references": 91
     },
     "unchanged_recovered_ledger_file_hashes": 16
+  },
+  "post_snapshot_reconciliations": {
+    "recorded_at_utc": "2026-11-19T17:41:57Z",
+    "source": "Read-only Supabase project 2025/2026 migration ledger and exact SQL hashes",
+    "note": "The 2026-10-09 snapshot (161 applied) is preserved. The current ledger has 162 versions through its cutoff because 20261008210741, previously pending/out-of-order in that snapshot, is now present and SQL-matched. Reconstructed 53 missing post-snapshot statements and included the 3 APP-09 SQL migrations already applied remotely. Application timestamps are unavailable.",
+    "migrations": [
+      {
+        "version": "20261008210741",
+        "name": "compare_v2_claim_selection_set_based_certification",
+        "filename": "supabase/migrations/20261008210741_compare_v2_claim_selection_set_based_certification.sql",
+        "file_sha256": "79a2209ef2018ada8ca7f1cb7fdbc0b8c32fc9d4e3782d0b5c5d9255147214c1",
+        "remote_statement_sha256": [
+          "e6f07d43b5c21db0fbb9a31feac2dc599787763393dd5acbfad80e247eb02ad5",
+          "4f250e1b8d888d20b63be0b729f70e08c12d5ae0be899424a3bc3126d88535fb",
+          "c4926232d98a55e3c011562d7c1223a131b1029c93606497b9b2efe5c2e4487e",
+          "4892b8980f84711c99c3f95bf9fd4f8dc4d10a44e9e7138b835bf374dc838776",
+          "ada7b04c3ed1c3119df69ac9e2e1927dffc20f0514acfd32b8b46a4dc418b8d0",
+          "9505cacb7c710ed17125fcc6cb3669e8ddca6c8cd8af6a31f6b3cd64604c3098"
+        ],
+        "normalized_sql_sha256": "0e7ce6f209767159af08ab394a26c0142e61873f8cae47327b4c770f22b69267",
+        "status": "APPLIED_SQL_MATCH",
+        "sql_equivalence": true,
+        "source_note": "Pending/out-of-order in the 2026-10-09 snapshot; present in current ledger. This supports but does not date the subsequent registration."
+      },
+      {
+        "version": "20261009224424",
+        "name": "b7d6_worker_batch_canary_and_frozen_restore_point_20261010",
+        "filename": "supabase/migrations/20261009224424_b7d6_worker_batch_canary_and_frozen_restore_point_20261010.sql",
+        "file_sha256": "2200cd62cce5c4e942ae572423f083b53e2cba46b455172ab1ea9c7de0adbca2",
+        "remote_statement_sha256": [
+          "b22d6846fc2a8e343f0f7bba5562d35679b3e89ac7859a2dd7b014c27ce76410"
+        ],
+        "normalized_sql_sha256": "3f595ad7d1969c1affa1d14a2f2266126203ffc51b23ce45259b1384093a7f31",
+        "status": "APPLIED_SQL_MATCH",
+        "sql_equivalence": true,
+        "source_note": "Recovered from the current production ledger; exact statement hash checked."
+      },
+      {
+        "version": "20261009224507",
+        "name": "b7d6_20261010_controlled_worker_batch_scale_500_to_1500",
+        "filename": "supabase/migrations/20261009224507_b7d6_20261010_controlled_worker_batch_scale_500_to_1500.sql",
+        "file_sha256": "e38901e642f272580e5151ef0fd79baa2eabfbb13fadd22f085980b0531ccfd0",
+        "remote_statement_sha256": [
+          "56110a7511337e6780e2998f08ab99079eded9be91991d91c4d4e2ecb2df3964"
+        ],
+        "normalized_sql_sha256": "279d32c669e1b0a77fcca5d0850393d4d897159415a22af65b0865052d542104",
+        "status": "APPLIED_SQL_MATCH",
+        "sql_equivalence": true,
+        "source_note": "Recovered from the current production ledger; exact statement hash checked."
+      },
+      {
+        "version": "20261009224719",
+        "name": "b7d6_20261010_remove_staging_worker_after_two_live_passes",
+        "filename": "supabase/migrations/20261009224719_b7d6_20261010_remove_staging_worker_after_two_live_passes.sql",
+        "file_sha256": "bcd17eb0fd55fd2fe1198f87cd46ba7cba04cdd6c505f046885c8411c74f7fc2",
+        "remote_statement_sha256": [
+          "7162a51d533faacd7bcca45709a6647e1b21da47274d52d283bfe99e8f113a64"
+        ],
+        "normalized_sql_sha256": "d01a6e233e090a04f858235b09fbcb23a7ea5c9a8f01a0a694223fbcf98bd6fb",
+        "status": "APPLIED_SQL_MATCH",
+        "sql_equivalence": true,
+        "source_note": "Recovered from the current production ledger; exact statement hash checked."
+      },
+      {
+        "version": "20261009224744",
+        "name": "b7d6_20261010_stage_second_batch_scale_3000",
+        "filename": "supabase/migrations/20261009224744_b7d6_20261010_stage_second_batch_scale_3000.sql",
+        "file_sha256": "951e5ee0ba69a3792efced7514ae1bf2f1162ae98be5ef22348ec7390ee24686",
+        "remote_statement_sha256": [
+          "d90c8d8cf565d88a1eeb7f16df535fa5571b008fcd4a994011ff02d08e20337c"
+        ],
+        "normalized_sql_sha256": "2598c5ad3b7f8596e60879237998a2176c6749f5844dc0122fef54a1cdfbaa66",
+        "status": "APPLIED_SQL_MATCH",
+        "sql_equivalence": true,
+        "source_note": "Recovered from the current production ledger; exact statement hash checked."
+      },
+      {
+        "version": "20261009224816",
+        "name": "b7d6_20261010_controlled_worker_batch_scale_1500_to_3000",
+        "filename": "supabase/migrations/20261009224816_b7d6_20261010_controlled_worker_batch_scale_1500_to_3000.sql",
+        "file_sha256": "f248e88c7f2416267a7aec286000e38af43bdcabefe0b535543fc3059fd63124",
+        "remote_statement_sha256": [
+          "f66c09b4c31cd8a6030f15fe1aa33b7fb80cd3685c952fa67af7aa457f4f2b96"
+        ],
+        "normalized_sql_sha256": "b8288d38e0aa3062f61bd39e7c9849c6488e226adf360c49a311059b761e16bc",
+        "status": "APPLIED_SQL_MATCH",
+        "sql_equivalence": true,
+        "source_note": "Recovered from the current production ledger; exact statement hash checked."
+      },
+      {
+        "version": "20261009224933",
+        "name": "b7d6_20261010_cleanup_3000_test_function_after_live_success",
+        "filename": "supabase/migrations/20261009224933_b7d6_20261010_cleanup_3000_test_function_after_live_success.sql",
+        "file_sha256": "3cd76ae2591ccadd827742e4622ad32a8970d24f2a57e9d30bf092a1bde95cee",
+        "remote_statement_sha256": [
+          "334011ac77f6bb2e48c1037a584ad7ec49868f2b1f65b0e158c7d939ae22858b"
+        ],
+        "normalized_sql_sha256": "805608aac102fa1a6d968a9e735f3bd44b2ffd818e283ccdad438b1e11d4a763",
+        "status": "APPLIED_SQL_MATCH",
+        "sql_equivalence": true,
+        "source_note": "Recovered from the current production ledger; exact statement hash checked."
+      },
+      {
+        "version": "20261013155424",
+        "name": "color_ops_readonly_audit_registry",
+        "filename": "supabase/migrations/20261013155424_color_ops_readonly_audit_registry.sql",
+        "file_sha256": "e12e669cd2aa72b43103e3bd7fd42cc851621510289e7b2138661301afb2b8e2",
+        "remote_statement_sha256": [
+          "179802f6f56a8d4e6cba2b748b11584c0daf243a2f31e8dabc1215d2c53e30a9"
+        ],
+        "normalized_sql_sha256": "179802f6f56a8d4e6cba2b748b11584c0daf243a2f31e8dabc1215d2c53e30a9",
+        "status": "APPLIED_SQL_MATCH",
+        "sql_equivalence": true,
+        "source_note": "Recovered from the current production ledger; exact statement hash checked."
+      },
+      {
+        "version": "20261013160113",
+        "name": "color_ops_non_destructive_collector",
+        "filename": "supabase/migrations/20261013160113_color_ops_non_destructive_collector.sql",
+        "file_sha256": "72ca31591dddf0459c0061912ae0b17ff1c8d44332c865ae0f4708b86bd93d02",
+        "remote_statement_sha256": [
+          "417da7f327fe148222bcfffe3604f4856ee3f9f121cfbc01aad59892193e0b4d"
+        ],
+        "normalized_sql_sha256": "417da7f327fe148222bcfffe3604f4856ee3f9f121cfbc01aad59892193e0b4d",
+        "status": "APPLIED_SQL_MATCH",
+        "sql_equivalence": true,
+        "source_note": "Recovered from the current production ledger; exact statement hash checked."
+      },
+      {
+        "version": "20261013160437",
+        "name": "color_ops_private_queue_and_worker_config",
+        "filename": "supabase/migrations/20261013160437_color_ops_private_queue_and_worker_config.sql",
+        "file_sha256": "59aeed6636379ad0c5e56c4d4cb70800d60381bcd021657ff253be3bb30db9eb",
+        "remote_statement_sha256": [
+          "f52e746112f8c84f42840d89b774d3c4e6920e5e2dc61b2db50e2bcf80b8ddd2"
+        ],
+        "normalized_sql_sha256": "f52e746112f8c84f42840d89b774d3c4e6920e5e2dc61b2db50e2bcf80b8ddd2",
+        "status": "APPLIED_SQL_MATCH",
+        "sql_equivalence": true,
+        "source_note": "Recovered from the current production ledger; exact statement hash checked."
+      },
+      {
+        "version": "20261013160658",
+        "name": "color_ops_remove_unused_empty_queue",
+        "filename": "supabase/migrations/20261013160658_color_ops_remove_unused_empty_queue.sql",
+        "file_sha256": "a2d3411e5faaeaeb70fd9440d54bc1ed03baf6541f941b34337aaa885cc61ac2",
+        "remote_statement_sha256": [
+          "ac891d11902d97bebc954f2143d2657206b77ff285ac320b45e4ae46d262bb90"
+        ],
+        "normalized_sql_sha256": "ac891d11902d97bebc954f2143d2657206b77ff285ac320b45e4ae46d262bb90",
+        "status": "APPLIED_SQL_MATCH",
+        "sql_equivalence": true,
+        "source_note": "Recovered from the current production ledger; exact statement hash checked."
+      },
+      {
+        "version": "20261013160946",
+        "name": "color_ops_private_missing_real_teams_view",
+        "filename": "supabase/migrations/20261013160946_color_ops_private_missing_real_teams_view.sql",
+        "file_sha256": "4e697299304925276f7f15443970d59339923cb6961370daa9f40ecd5cbbcb4a",
+        "remote_statement_sha256": [
+          "4bff6f2dc052fb17e1c5cadf2d985df3ecc4673da01f1afdaf8650059dd3b40e"
+        ],
+        "normalized_sql_sha256": "4bff6f2dc052fb17e1c5cadf2d985df3ecc4673da01f1afdaf8650059dd3b40e",
+        "status": "APPLIED_SQL_MATCH",
+        "sql_equivalence": true,
+        "source_note": "Recovered from the current production ledger; exact statement hash checked."
+      },
+      {
+        "version": "20261013162203",
+        "name": "color_ops_manual_color_evidence",
+        "filename": "supabase/migrations/20261013162203_color_ops_manual_color_evidence.sql",
+        "file_sha256": "19bd99e0a188df6ead6288d4d9c62c2b92575e76ac66d8836fc6ab886821164a",
+        "remote_statement_sha256": [
+          "1a0cf6dcc51c23f23be2807c0de49962f3686bba509885a43338e838655677cc"
+        ],
+        "normalized_sql_sha256": "1a0cf6dcc51c23f23be2807c0de49962f3686bba509885a43338e838655677cc",
+        "status": "APPLIED_SQL_MATCH",
+        "sql_equivalence": true,
+        "source_note": "Recovered from the current production ledger; exact statement hash checked."
+      },
+      {
+        "version": "20261020201101",
+        "name": "winalyze_promote_live_and_standings_test_models",
+        "filename": "supabase/migrations/20261020201101_winalyze_promote_live_and_standings_test_models.sql",
+        "file_sha256": "cc74def0268432539572feee15e192efa86ca52de5b81df5ad1f6a0db0400cd2",
+        "remote_statement_sha256": [
+          "e3983ed7faba15d755ba41ae7c1e4d60cfb195bd1571ef817cda577cbad3cd20"
+        ],
+        "normalized_sql_sha256": "e3983ed7faba15d755ba41ae7c1e4d60cfb195bd1571ef817cda577cbad3cd20",
+        "status": "APPLIED_SQL_MATCH",
+        "sql_equivalence": true,
+        "source_note": "Recovered from the current production ledger; exact statement hash checked."
+      },
+      {
+        "version": "20261020202044",
+        "name": "winalyze_standings_multistage_single_table_and_drop_temporary_tables",
+        "filename": "supabase/migrations/20261020202044_winalyze_standings_multistage_single_table_and_drop_temporary_tables.sql",
+        "file_sha256": "ceee704b8844bb54cca49c3631a41f1111434ce01f4399f29fe0fb1ff991c702",
+        "remote_statement_sha256": [
+          "52c57d07717d28cfe46c4c1ecc728e4af229a7a77ec23cdb19b7887348ffb7b3"
+        ],
+        "normalized_sql_sha256": "52c57d07717d28cfe46c4c1ecc728e4af229a7a77ec23cdb19b7887348ffb7b3",
+        "status": "APPLIED_SQL_MATCH",
+        "sql_equivalence": true,
+        "source_note": "Recovered from the current production ledger; exact statement hash checked."
+      },
+      {
+        "version": "20261020203504",
+        "name": "winalyze_live_payload_on_existing_fixtures",
+        "filename": "supabase/migrations/20261020203504_winalyze_live_payload_on_existing_fixtures.sql",
+        "file_sha256": "e32759dd69186cf5004af98b785884e968df50b765d353255c8663a629790e2d",
+        "remote_statement_sha256": [
+          "3bf886d8d4208ded967b37ac02ec2a6b31ce64c436cb490087ddd80e0c03fbf9"
+        ],
+        "normalized_sql_sha256": "3bf886d8d4208ded967b37ac02ec2a6b31ce64c436cb490087ddd80e0c03fbf9",
+        "status": "APPLIED_SQL_MATCH",
+        "sql_equivalence": true,
+        "source_note": "Recovered from the current production ledger; exact statement hash checked."
+      },
+      {
+        "version": "20261020204123",
+        "name": "winalyze_provider_standings_writer_role_owned_v1",
+        "filename": "supabase/migrations/20261020204123_winalyze_provider_standings_writer_role_owned_v1.sql",
+        "file_sha256": "88c6d54d5636b9c9fe2537619a6770cb5be77d1651e303968e019d13bf0c2642",
+        "remote_statement_sha256": [
+          "bc697e292ce6e014b4b7244c795a8fb3350ac8e4dd00a7a6c40673ca5886c9af"
+        ],
+        "normalized_sql_sha256": "bc697e292ce6e014b4b7244c795a8fb3350ac8e4dd00a7a6c40673ca5886c9af",
+        "status": "APPLIED_SQL_MATCH",
+        "sql_equivalence": true,
+        "source_note": "Recovered from the current production ledger; exact statement hash checked."
+      },
+      {
+        "version": "20261020204150",
+        "name": "winalyze_standings_grant_n8n_postgres_executor",
+        "filename": "supabase/migrations/20261020204150_winalyze_standings_grant_n8n_postgres_executor.sql",
+        "file_sha256": "cf1e50c75421f9817502b09445f015d744c9a3290f36c0995e4477eee332c8be",
+        "remote_statement_sha256": [
+          "d9c04b32b5cd279fed8de5ca53c9c2a8ac6f52fe271a9341a54c283868880c24"
+        ],
+        "normalized_sql_sha256": "d9c04b32b5cd279fed8de5ca53c9c2a8ac6f52fe271a9341a54c283868880c24",
+        "status": "APPLIED_SQL_MATCH",
+        "sql_equivalence": true,
+        "source_note": "Recovered from the current production ledger; exact statement hash checked."
+      },
+      {
+        "version": "20261020204248",
+        "name": "winalyze_live_direct_writer_role_owned_v1",
+        "filename": "supabase/migrations/20261020204248_winalyze_live_direct_writer_role_owned_v1.sql",
+        "file_sha256": "6de0350ca9b935b61285a8ca66375f532137807bc6347024bd73aa50fb7f89cb",
+        "remote_statement_sha256": [
+          "28fb766bfc3f592f0092cf261cb9c02f3c86bb426c8a5c7f2fe418204f41444e"
+        ],
+        "normalized_sql_sha256": "28fb766bfc3f592f0092cf261cb9c02f3c86bb426c8a5c7f2fe418204f41444e",
+        "status": "APPLIED_SQL_MATCH",
+        "sql_equivalence": true,
+        "source_note": "Recovered from the current production ledger; exact statement hash checked."
+      },
+      {
+        "version": "20261020204847",
+        "name": "winalyze_live_skip_unrecognized_lineup_type_v1",
+        "filename": "supabase/migrations/20261020204847_winalyze_live_skip_unrecognized_lineup_type_v1.sql",
+        "file_sha256": "97d65bfc695daa487a5686d04a70285cc861ea710b8bfc77e1c8430b7538c7f6",
+        "remote_statement_sha256": [
+          "1b6d74a75b907d58482081adaf1ad97d27e21a39751eb847aa944d33b41e560f"
+        ],
+        "normalized_sql_sha256": "1b6d74a75b907d58482081adaf1ad97d27e21a39751eb847aa944d33b41e560f",
+        "status": "APPLIED_SQL_MATCH",
+        "sql_equivalence": true,
+        "source_note": "Recovered from the current production ledger; exact statement hash checked."
+      },
+      {
+        "version": "20261021114646",
+        "name": "winalyze_remove_legacy_fixture_standings_recalculation",
+        "filename": "supabase/migrations/20261021114646_winalyze_remove_legacy_fixture_standings_recalculation.sql",
+        "file_sha256": "e31b935d9cfd07579029ec6c923de4f915e4a02d0765516d9049b1919aecb183",
+        "remote_statement_sha256": [
+          "291c1edd26adc8898bc1e556a2641ad02c5da65e2bf1b5ceba905c2c1657b840"
+        ],
+        "normalized_sql_sha256": "291c1edd26adc8898bc1e556a2641ad02c5da65e2bf1b5ceba905c2c1657b840",
+        "status": "APPLIED_SQL_MATCH",
+        "sql_equivalence": true,
+        "source_note": "Recovered from the current production ledger; exact statement hash checked."
+      },
+      {
+        "version": "20261021114853",
+        "name": "winalyze_live_authoritative_two_polls_events_reconciliation_and_extra_minute_fix",
+        "filename": "supabase/migrations/20261021114853_winalyze_live_authoritative_two_polls_events_reconciliation_and_extra_minute_fix.sql",
+        "file_sha256": "b9db1cb1e7304678b421038d9b7880f95b3a587207e094637441f3ed16e44e4c",
+        "remote_statement_sha256": [
+          "63385296979ff72edd85976599c2761eb887a809a1485c7b130c372ef9944352"
+        ],
+        "normalized_sql_sha256": "63385296979ff72edd85976599c2761eb887a809a1485c7b130c372ef9944352",
+        "status": "APPLIED_SQL_MATCH",
+        "sql_equivalence": true,
+        "source_note": "Recovered from the current production ledger; exact statement hash checked."
+      },
+      {
+        "version": "20261021115554",
+        "name": "winalyze_reconcile_revoked_player_goals_from_verified_event_score",
+        "filename": "supabase/migrations/20261021115554_winalyze_reconcile_revoked_player_goals_from_verified_event_score.sql",
+        "file_sha256": "4aaa934807fa52a6517275d2cd035fd596be07ea4f35e47d205768928a3b3791",
+        "remote_statement_sha256": [
+          "0296559196434c124278c9c3106f1bbb7bb4bcf4fc3bf1d48e9bf78ecdec9fa2"
+        ],
+        "normalized_sql_sha256": "0296559196434c124278c9c3106f1bbb7bb4bcf4fc3bf1d48e9bf78ecdec9fa2",
+        "status": "APPLIED_SQL_MATCH",
+        "sql_equivalence": true,
+        "source_note": "Recovered from the current production ledger; exact statement hash checked."
+      },
+      {
+        "version": "20261027195930",
+        "name": "retire_legacy_ai_backtest_and_bt2_experiments_20261027",
+        "filename": "supabase/migrations/20261027195930_retire_legacy_ai_backtest_and_bt2_experiments_20261027.sql",
+        "file_sha256": "f07381f6a76432e587b0fa1d65c3162a1e409a8282c7c92c475da217c3c97214",
+        "remote_statement_sha256": [
+          "8a69976a469a1e963bab0ce9cfbc5a1efa6a1033628e88885f8877160e54c131"
+        ],
+        "normalized_sql_sha256": "8a69976a469a1e963bab0ce9cfbc5a1efa6a1033628e88885f8877160e54c131",
+        "status": "APPLIED_SQL_MATCH",
+        "sql_equivalence": true,
+        "source_note": "Recovered from the current production ledger; exact statement hash checked."
+      },
+      {
+        "version": "20261027203236",
+        "name": "retire_legacy_betting_views_and_unused_tables_20261027",
+        "filename": "supabase/migrations/20261027203236_retire_legacy_betting_views_and_unused_tables_20261027.sql",
+        "file_sha256": "e07fe6a56932103fdc971f71d39e3ce251e62ce11b2034cb35e26676baade971",
+        "remote_statement_sha256": [
+          "afeaed0782d9d4965ffc8a1b894aa0190767ac2132a14b75a3b111fa208dc19b"
+        ],
+        "normalized_sql_sha256": "afeaed0782d9d4965ffc8a1b894aa0190767ac2132a14b75a3b111fa208dc19b",
+        "status": "APPLIED_SQL_MATCH",
+        "sql_equivalence": true,
+        "source_note": "Recovered from the current production ledger; exact statement hash checked."
+      },
+      {
+        "version": "20261028170310",
+        "name": "app18_stage1_core_dark_20261028",
+        "filename": "supabase/migrations/20261028170310_app18_stage1_core_dark_20261028.sql",
+        "file_sha256": "19ec266538bff9f8794b3f88f10d45fe5efac81a6302f755b58f2b33a6c2e172",
+        "remote_statement_sha256": [
+          "d4a370a3607a48012375a93eab847818dff7043fce67891c511966eb1a6f6617"
+        ],
+        "normalized_sql_sha256": "d4a370a3607a48012375a93eab847818dff7043fce67891c511966eb1a6f6617",
+        "status": "APPLIED_SQL_MATCH",
+        "sql_equivalence": true,
+        "source_note": "Recovered from the current production ledger; exact statement hash checked."
+      },
+      {
+        "version": "20261028170647",
+        "name": "app18_stage1_auth_api_owner_validated_20261028",
+        "filename": "supabase/migrations/20261028170647_app18_stage1_auth_api_owner_validated_20261028.sql",
+        "file_sha256": "f4bc0123a6994c13d4dc6a882b81a503777df3edbd5cafefc8c39259e4abaf91",
+        "remote_statement_sha256": [
+          "97114d2290256d77d870d0c38e42981b8e6e80c4325e52fdaad012ed2dabc042"
+        ],
+        "normalized_sql_sha256": "97114d2290256d77d870d0c38e42981b8e6e80c4325e52fdaad012ed2dabc042",
+        "status": "APPLIED_SQL_MATCH",
+        "sql_equivalence": true,
+        "source_note": "Recovered from the current production ledger; exact statement hash checked."
+      },
+      {
+        "version": "20261028170850",
+        "name": "app18_stage1_optimize_auth_policies_20261028",
+        "filename": "supabase/migrations/20261028170850_app18_stage1_optimize_auth_policies_20261028.sql",
+        "file_sha256": "a4d50d15511082205ba871241a28138be7e974a59afc74e29a845087f0dac4a5",
+        "remote_statement_sha256": [
+          "34d13bc2ae88847f2c8d1d4d044c1f8448accee0ce4f9209415583780cfdfaa0"
+        ],
+        "normalized_sql_sha256": "34d13bc2ae88847f2c8d1d4d044c1f8448accee0ce4f9209415583780cfdfaa0",
+        "status": "APPLIED_SQL_MATCH",
+        "sql_equivalence": true,
+        "source_note": "Recovered from the current production ledger; exact statement hash checked."
+      },
+      {
+        "version": "20261028171410",
+        "name": "app18_stage2_live_guard_dormant_20261028",
+        "filename": "supabase/migrations/20261028171410_app18_stage2_live_guard_dormant_20261028.sql",
+        "file_sha256": "c2150102352cfd209584228dc7889643a091ee94a4fc162940dd0bbc28cd80db",
+        "remote_statement_sha256": [
+          "ce41722b78af22d11d78a3fd6fe7d92ce9b1488050859801c86e0ff48ed0ee5c"
+        ],
+        "normalized_sql_sha256": "ce41722b78af22d11d78a3fd6fe7d92ce9b1488050859801c86e0ff48ed0ee5c",
+        "status": "APPLIED_SQL_MATCH",
+        "sql_equivalence": true,
+        "source_note": "Recovered from the current production ledger; exact statement hash checked."
+      },
+      {
+        "version": "20261028171452",
+        "name": "app18_stage2_calendar_complete_dormant_20261028",
+        "filename": "supabase/migrations/20261028171452_app18_stage2_calendar_complete_dormant_20261028.sql",
+        "file_sha256": "cadd4b8b00713e3d7aee7a503e752efde182a5a48c1bba67ef628c3379072653",
+        "remote_statement_sha256": [
+          "4583c6133fe59d5682b77af6e8e31546ea2f683b0b5a707f04c490a3ede4e955"
+        ],
+        "normalized_sql_sha256": "4583c6133fe59d5682b77af6e8e31546ea2f683b0b5a707f04c490a3ede4e955",
+        "status": "APPLIED_SQL_MATCH",
+        "sql_equivalence": true,
+        "source_note": "Recovered from the current production ledger; exact statement hash checked."
+      },
+      {
+        "version": "20261028171522",
+        "name": "app18_stage2_lineups_guard_dormant_20261028",
+        "filename": "supabase/migrations/20261028171522_app18_stage2_lineups_guard_dormant_20261028.sql",
+        "file_sha256": "105f2e82580d66d52a51b9376c2f41b494e276c0861cccfc1bc272343847cd67",
+        "remote_statement_sha256": [
+          "7f69156c53457aa8a6daf9efac0fe51475879403416a70102ed0cb9dbaca9f65"
+        ],
+        "normalized_sql_sha256": "7f69156c53457aa8a6daf9efac0fe51475879403416a70102ed0cb9dbaca9f65",
+        "status": "APPLIED_SQL_MATCH",
+        "sql_equivalence": true,
+        "source_note": "Recovered from the current production ledger; exact statement hash checked."
+      },
+      {
+        "version": "20261028172323",
+        "name": "app18_stage3_canary_parma_udinese_capture_only_20261028",
+        "filename": "supabase/migrations/20261028172323_app18_stage3_canary_parma_udinese_capture_only_20261028.sql",
+        "file_sha256": "cf3bb965780f911574105bdb6da871303ef4158e8c87979b8bc87fb8bc7b4551",
+        "remote_statement_sha256": [
+          "d6721fd71c2ed8984a671c3d281f678a693bc83629ffc79e034fdf7aacc8e424"
+        ],
+        "normalized_sql_sha256": "d6721fd71c2ed8984a671c3d281f678a693bc83629ffc79e034fdf7aacc8e424",
+        "status": "APPLIED_SQL_MATCH",
+        "sql_equivalence": true,
+        "source_note": "Recovered from the current production ledger; exact statement hash checked."
+      },
+      {
+        "version": "20261028183336",
+        "name": "app18_stage4_live20_fast_leased_helpers_dormant_20261028",
+        "filename": "supabase/migrations/20261028183336_app18_stage4_live20_fast_leased_helpers_dormant_20261028.sql",
+        "file_sha256": "2a543c323a8973824de0d584c30d801e8dddf3ac53d498e05eb40c895ceb9681",
+        "remote_statement_sha256": [
+          "02534bf8f46f191e4e7e0075341d7fb63cf5c804c91857fc87249260bfc2ee3b"
+        ],
+        "normalized_sql_sha256": "02534bf8f46f191e4e7e0075341d7fb63cf5c804c91857fc87249260bfc2ee3b",
+        "status": "APPLIED_SQL_MATCH",
+        "sql_equivalence": true,
+        "source_note": "Recovered from the current production ledger; exact statement hash checked."
+      },
+      {
+        "version": "20261028190712",
+        "name": "app18_v10_split_metadata_dark_20261028",
+        "filename": "supabase/migrations/20261028190712_app18_v10_split_metadata_dark_20261028.sql",
+        "file_sha256": "af0f9360f58b2885a55e3db59bae1b95753ac7a448cf587f11a56352389b21e3",
+        "remote_statement_sha256": [
+          "d0d2b1c474792a59b29ee9e2494eb26d8f1355dce944acd813166dc9caf0a0aa"
+        ],
+        "normalized_sql_sha256": "d0d2b1c474792a59b29ee9e2494eb26d8f1355dce944acd813166dc9caf0a0aa",
+        "status": "APPLIED_SQL_MATCH",
+        "sql_equivalence": true,
+        "source_note": "Recovered from the current production ledger; exact statement hash checked."
+      },
+      {
+        "version": "20261028190812",
+        "name": "app18_v10_fast_functions_dormant_20261028",
+        "filename": "supabase/migrations/20261028190812_app18_v10_fast_functions_dormant_20261028.sql",
+        "file_sha256": "3eb8444d005d713f01dd2fe151464781e2c766c77ff4c46959bdd75a97a3c292",
+        "remote_statement_sha256": [
+          "42b618aa99d788a5f5f083116e1a5d2e8d61279fc546053be71057007ba2206f"
+        ],
+        "normalized_sql_sha256": "42b618aa99d788a5f5f083116e1a5d2e8d61279fc546053be71057007ba2206f",
+        "status": "APPLIED_SQL_MATCH",
+        "sql_equivalence": true,
+        "source_note": "Recovered from the current production ledger; exact statement hash checked."
+      },
+      {
+        "version": "20261028190827",
+        "name": "app18_v10_deep_function_dormant_20261028",
+        "filename": "supabase/migrations/20261028190827_app18_v10_deep_function_dormant_20261028.sql",
+        "file_sha256": "1ffa0e5d29efc0bb947886dbcd3109f815c3626903adeb239267666b68376659",
+        "remote_statement_sha256": [
+          "f562b28be7bea8a0f700a3c2f962f7bf0ce9cadb03cc9b7e4d6591bf2980d851"
+        ],
+        "normalized_sql_sha256": "f562b28be7bea8a0f700a3c2f962f7bf0ce9cadb03cc9b7e4d6591bf2980d851",
+        "status": "APPLIED_SQL_MATCH",
+        "sql_equivalence": true,
+        "source_note": "Recovered from the current production ledger; exact statement hash checked."
+      },
+      {
+        "version": "20261028191220",
+        "name": "app18_v10_deep_watermark_fk_low_impact",
+        "filename": "supabase/migrations/20261028191220_app18_v10_deep_watermark_fk_low_impact.sql",
+        "file_sha256": "3cea72710602aa1d7e20f780500e3964f7d7caf9caa0ff9565133efced3d09d1",
+        "remote_statement_sha256": [
+          "200792b4b1e0205f08faac0b5454677eaff9b30d2776395b3f52845a226eb1cc"
+        ],
+        "normalized_sql_sha256": "200792b4b1e0205f08faac0b5454677eaff9b30d2776395b3f52845a226eb1cc",
+        "status": "APPLIED_SQL_MATCH",
+        "sql_equivalence": true,
+        "source_note": "Recovered from the current production ledger; exact statement hash checked."
+      },
+      {
+        "version": "20261028191238",
+        "name": "app18_v10_missing_goals_fk_low_impact",
+        "filename": "supabase/migrations/20261028191238_app18_v10_missing_goals_fk_low_impact.sql",
+        "file_sha256": "8b5e99e3d7d8eeb795fe6364fd3b51a742ea02c3c27ab3d67757d98221f949e3",
+        "remote_statement_sha256": [
+          "37a6548503f37cf88d7b259781bae6c379168b3ca1273f7e91acc4192e66f908"
+        ],
+        "normalized_sql_sha256": "37a6548503f37cf88d7b259781bae6c379168b3ca1273f7e91acc4192e66f908",
+        "status": "APPLIED_SQL_MATCH",
+        "sql_equivalence": true,
+        "source_note": "Recovered from the current production ledger; exact statement hash checked."
+      },
+      {
+        "version": "20261028191248",
+        "name": "app18_v10_validate_new_fks",
+        "filename": "supabase/migrations/20261028191248_app18_v10_validate_new_fks.sql",
+        "file_sha256": "a22097b7f2c7d1ca3ad9b829693efacded10358caf9e5ed62a3d1634aedc2846",
+        "remote_statement_sha256": [
+          "a305dcb6ac561c7dfc567889a4862cf94e06296705d039903938db0c3dac8b75"
+        ],
+        "normalized_sql_sha256": "a305dcb6ac561c7dfc567889a4862cf94e06296705d039903938db0c3dac8b75",
+        "status": "APPLIED_SQL_MATCH",
+        "sql_equivalence": true,
+        "source_note": "Recovered from the current production ledger; exact statement hash checked."
+      },
+      {
+        "version": "20261028193654",
+        "name": "app18_quality_refresh_insert_only_helper_20261028",
+        "filename": "supabase/migrations/20261028193654_app18_quality_refresh_insert_only_helper_20261028.sql",
+        "file_sha256": "2506a6e34ebff8b4277f1a180b83d7dbd98d7135a3f10aabb3f32a9328f272b4",
+        "remote_statement_sha256": [
+          "8b63c157e0d6718d4705bf2dbaa4c92d5f973be79f6b2b1b1d99a9650d91a9a4"
+        ],
+        "normalized_sql_sha256": "8b63c157e0d6718d4705bf2dbaa4c92d5f973be79f6b2b1b1d99a9650d91a9a4",
+        "status": "APPLIED_SQL_MATCH",
+        "sql_equivalence": true,
+        "source_note": "Recovered from the current production ledger; exact statement hash checked."
+      },
+      {
+        "version": "20261028193756",
+        "name": "app18_quality_refresh_only_actual_inserts_v2_20261028",
+        "filename": "supabase/migrations/20261028193756_app18_quality_refresh_only_actual_inserts_v2_20261028.sql",
+        "file_sha256": "0136738b98a9919fc437f2b0a1d42847fdb1cf4b47f4ad72c30de662d370b5c1",
+        "remote_statement_sha256": [
+          "45d90f2d1de40e14ef2e4ac6a6d46fc9f250ce9816b41f6533b7b0a94a86d007"
+        ],
+        "normalized_sql_sha256": "45d90f2d1de40e14ef2e4ac6a6d46fc9f250ce9816b41f6533b7b0a94a86d007",
+        "status": "APPLIED_SQL_MATCH",
+        "sql_equivalence": true,
+        "source_note": "Recovered from the current production ledger; exact statement hash checked."
+      },
+      {
+        "version": "20261028193920",
+        "name": "app18_capture_automatic_live_window_no_broadcast_20261028",
+        "filename": "supabase/migrations/20261028193920_app18_capture_automatic_live_window_no_broadcast_20261028.sql",
+        "file_sha256": "1ec55a48bc3a1df89ee886f37f7b9ea69828d0249cadebe549d7417a58a4b700",
+        "remote_statement_sha256": [
+          "f1bb4a1a7be65a0833a08c3bdba336cb522ff9210f1b91063472d92a16098269"
+        ],
+        "normalized_sql_sha256": "f1bb4a1a7be65a0833a08c3bdba336cb522ff9210f1b91063472d92a16098269",
+        "status": "APPLIED_SQL_MATCH",
+        "sql_equivalence": true,
+        "source_note": "Recovered from the current production ledger; exact statement hash checked."
+      },
+      {
+        "version": "20261028194508",
+        "name": "app18_quality_incremental_fixture_helper_20261028",
+        "filename": "supabase/migrations/20261028194508_app18_quality_incremental_fixture_helper_20261028.sql",
+        "file_sha256": "798176747a77f8843c994589f43f2e5d6a13cc93c302f786d315bb0253f430c2",
+        "remote_statement_sha256": [
+          "a37b9d1ccc56896e3bde1d4fca94c13ad136bdbd322dae8a3230ef925ba72fd2"
+        ],
+        "normalized_sql_sha256": "a37b9d1ccc56896e3bde1d4fca94c13ad136bdbd322dae8a3230ef925ba72fd2",
+        "status": "APPLIED_SQL_MATCH",
+        "sql_equivalence": true,
+        "source_note": "Recovered from the current production ledger; exact statement hash checked."
+      },
+      {
+        "version": "20261028194539",
+        "name": "app18_quality_incremental_update_handlers_20261028",
+        "filename": "supabase/migrations/20261028194539_app18_quality_incremental_update_handlers_20261028.sql",
+        "file_sha256": "a3b465c489afe741d5f4633f63b944d26952781f2e21142f547a95d3cabe8317",
+        "remote_statement_sha256": [
+          "12e80960c999f714a80ff231024f75ec53a45d56ed646a5f03e561660bc0a5ca"
+        ],
+        "normalized_sql_sha256": "12e80960c999f714a80ff231024f75ec53a45d56ed646a5f03e561660bc0a5ca",
+        "status": "APPLIED_SQL_MATCH",
+        "sql_equivalence": true,
+        "source_note": "Recovered from the current production ledger; exact statement hash checked."
+      },
+      {
+        "version": "20261028194546",
+        "name": "app18_quality_stats_on_updates_20261028",
+        "filename": "supabase/migrations/20261028194546_app18_quality_stats_on_updates_20261028.sql",
+        "file_sha256": "51fa154135cbb1544f17c8d6d140a3925339f480e27b5facb37ebe3588134e07",
+        "remote_statement_sha256": [
+          "5b0134fcfb97cfca6474e227db70eb66ffb294d62942d9d27f33cb5d2480aa4b"
+        ],
+        "normalized_sql_sha256": "5b0134fcfb97cfca6474e227db70eb66ffb294d62942d9d27f33cb5d2480aa4b",
+        "status": "APPLIED_SQL_MATCH",
+        "sql_equivalence": true,
+        "source_note": "Recovered from the current production ledger; exact statement hash checked."
+      },
+      {
+        "version": "20261028194552",
+        "name": "app18_quality_refresh_terminal_transition_20261028",
+        "filename": "supabase/migrations/20261028194552_app18_quality_refresh_terminal_transition_20261028.sql",
+        "file_sha256": "4665ffa62174728525f12e155381fc126f7de67177b83747dc7f00339f0a3c1a",
+        "remote_statement_sha256": [
+          "d3d5885043aa7a3121346a040f6c98f454bf561ddf314df300a70c115f80beaf"
+        ],
+        "normalized_sql_sha256": "d3d5885043aa7a3121346a040f6c98f454bf561ddf314df300a70c115f80beaf",
+        "status": "APPLIED_SQL_MATCH",
+        "sql_equivalence": true,
+        "source_note": "Recovered from the current production ledger; exact statement hash checked."
+      },
+      {
+        "version": "20261028200624",
+        "name": "app18_e2e_diagnostic_broadcast_limited_until_20261030",
+        "filename": "supabase/migrations/20261028200624_app18_e2e_diagnostic_broadcast_limited_until_20261030.sql",
+        "file_sha256": "7fc1cd370f4eaf3b7a5ab4828b826b92c7b309d6a3aa061795f4fd72778b8964",
+        "remote_statement_sha256": [
+          "cb33c5cca559f1d9c271d616bcd53ee1220a691cbd45ce3fd14e2659f92d3150"
+        ],
+        "normalized_sql_sha256": "cb33c5cca559f1d9c271d616bcd53ee1220a691cbd45ce3fd14e2659f92d3150",
+        "status": "APPLIED_SQL_MATCH",
+        "sql_equivalence": true,
+        "source_note": "Recovered from the current production ledger; exact statement hash checked."
+      },
+      {
+        "version": "20261028200641",
+        "name": "app18_e2e_diagnostic_rpc_volatile_owner_fix",
+        "filename": "supabase/migrations/20261028200641_app18_e2e_diagnostic_rpc_volatile_owner_fix.sql",
+        "file_sha256": "b9129771e6f3efca1cec037c6e8793b30a00d4f480d7ceb2b51f2bf8012e6ebc",
+        "remote_statement_sha256": [
+          "85f66d235e2ee98a516162046932c01ac362e31d38e94e0572b3dde34972c856"
+        ],
+        "normalized_sql_sha256": "85f66d235e2ee98a516162046932c01ac362e31d38e94e0572b3dde34972c856",
+        "status": "APPLIED_SQL_MATCH",
+        "sql_equivalence": true,
+        "source_note": "Recovered from the current production ledger; exact statement hash checked."
+      },
+      {
+        "version": "20261028201349",
+        "name": "app18_e2e_diagnostic_auth_claim_compat_20261028",
+        "filename": "supabase/migrations/20261028201349_app18_e2e_diagnostic_auth_claim_compat_20261028.sql",
+        "file_sha256": "09e23ca53d3e456f3a1ad92bab9cfbf4387d643dbcd74bf8788f29935e4645f1",
+        "remote_statement_sha256": [
+          "31c5aaacc9cd9fd8fad60b0d87faa34d5bce10cc0fc0e25139127a7dec95e1e3"
+        ],
+        "normalized_sql_sha256": "31c5aaacc9cd9fd8fad60b0d87faa34d5bce10cc0fc0e25139127a7dec95e1e3",
+        "status": "APPLIED_SQL_MATCH",
+        "sql_equivalence": true,
+        "source_note": "Recovered from the current production ledger; exact statement hash checked."
+      },
+      {
+        "version": "20261028202616",
+        "name": "app18_remove_temporary_e2e_diagnostic_after_success_20261028",
+        "filename": "supabase/migrations/20261028202616_app18_remove_temporary_e2e_diagnostic_after_success_20261028.sql",
+        "file_sha256": "518930cc42db04cb6edd3004142fe7283861c7f9a6fa60ffc26e0cc456139984",
+        "remote_statement_sha256": [
+          "5da8e111bc545723c8362d2c59cfac5695f140c299dcd886a101719a7aa5d92e"
+        ],
+        "normalized_sql_sha256": "5da8e111bc545723c8362d2c59cfac5695f140c299dcd886a101719a7aa5d92e",
+        "status": "APPLIED_SQL_MATCH",
+        "sql_equivalence": true,
+        "source_note": "Recovered from the current production ledger; exact statement hash checked."
+      },
+      {
+        "version": "20261104194747",
+        "name": "winai_shots_sot_paper_storage_20261104",
+        "filename": "supabase/migrations/20261104194747_winai_shots_sot_paper_storage_20261104.sql",
+        "file_sha256": "768aae9b8df6ea7070fd9bdb47aefb69becea6eecccb669762b2c032a1e74c2c",
+        "remote_statement_sha256": [
+          "f65e88134441995450267699ebd25005cd432a2b2b9dbd4cbeb8938a0a37321f"
+        ],
+        "normalized_sql_sha256": "5081f35b4732660682e610d97e13f6d7d5ccc185e89e55a9ef2a461e8f0ea02c",
+        "status": "APPLIED_SQL_MATCH",
+        "sql_equivalence": true,
+        "source_note": "Recovered from the current production ledger; exact statement hash checked."
+      },
+      {
+        "version": "20261104194904",
+        "name": "winai_shots_sot_paper_safety_checks_20261104",
+        "filename": "supabase/migrations/20261104194904_winai_shots_sot_paper_safety_checks_20261104.sql",
+        "file_sha256": "dc97f1a69e017e0779045f393e2dc8bb5928ad25dce0adaa80cbb9db7c926839",
+        "remote_statement_sha256": [
+          "6865abd6e374fd8fe4111a0113a8b923cf109df0aae559119f8a7c56a637f70d"
+        ],
+        "normalized_sql_sha256": "0ce01a05e8d8896fc5846762f624ac58f4c5fe897d43e42df03382162401676a",
+        "status": "APPLIED_SQL_MATCH",
+        "sql_equivalence": true,
+        "source_note": "Recovered from the current production ledger; exact statement hash checked."
+      },
+      {
+        "version": "20261111080243",
+        "name": "shb06_3z8_prudent_paper_private_writer",
+        "filename": "supabase/migrations/20261111080243_shb06_3z8_prudent_paper_private_writer.sql",
+        "file_sha256": "b2a90da3c338e280d8e06d4cf9e8912d577ef94007cd5292f27c336ab8d379f8",
+        "remote_statement_sha256": [
+          "bd84c0144e91243203c364ecb6d45e1d95a791c68de57c4b1bbe84456dc7efe2"
+        ],
+        "normalized_sql_sha256": "a4730c80be2d6c155f78ebfe0be5e5385001ec7127a1e418256c72f2c12baa03",
+        "status": "APPLIED_SQL_MATCH",
+        "sql_equivalence": true,
+        "source_note": "Recovered from the current production ledger; exact statement hash checked."
+      },
+      {
+        "version": "20261117184231",
+        "name": "add_fixture_sportmonks_stage_round_ids",
+        "filename": "supabase/migrations/20261117184231_add_fixture_sportmonks_stage_round_ids.sql",
+        "file_sha256": "b4b7e2e8d1b860e13199de23550bfa77d81b8de05a4873703aecaf94da9ec605",
+        "remote_statement_sha256": [
+          "892afa161d7529a74564acfc11070809facff9906a89a74ebca3d10958d27439"
+        ],
+        "normalized_sql_sha256": "892afa161d7529a74564acfc11070809facff9906a89a74ebca3d10958d27439",
+        "status": "APPLIED_SQL_MATCH",
+        "sql_equivalence": true,
+        "source_note": "APP-09 SQL existing in the approved feature PR; current ledger hash checked."
+      },
+      {
+        "version": "20261117184408",
+        "name": "preserve_missing_fixture_stage_round_payload_keys",
+        "filename": "supabase/migrations/20261117184408_preserve_missing_fixture_stage_round_payload_keys.sql",
+        "file_sha256": "374179db27b0e45e69a39be51a5e5aa1b36072ce9058a7e43a270e54e84ada6f",
+        "remote_statement_sha256": [
+          "4d7080860c56d4ff7e38b1d5f48013539e7078f6b9ed6c38585204afa86e5776"
+        ],
+        "normalized_sql_sha256": "4d7080860c56d4ff7e38b1d5f48013539e7078f6b9ed6c38585204afa86e5776",
+        "status": "APPLIED_SQL_MATCH",
+        "sql_equivalence": true,
+        "source_note": "APP-09 SQL existing in the approved feature PR; current ledger hash checked."
+      },
+      {
+        "version": "20261117195201",
+        "name": "app09_canonical_matchday_read_models",
+        "filename": "supabase/migrations/20261117195201_app09_canonical_matchday_read_models.sql",
+        "file_sha256": "ef118c540df00e8ecc7136e7fac8210c481e13ff89fb9d63972931f4fc121313",
+        "remote_statement_sha256": [
+          "63ce29cb9efb342321e822ca9b697beee430e1446a1a9483507c06dad1544146"
+        ],
+        "normalized_sql_sha256": "292a5341dfc7d973e655d6cfa279d90a866d9ad29b7d2a99ec7f12415ca6fdd0",
+        "status": "APPLIED_SQL_MATCH",
+        "sql_equivalence": true,
+        "source_note": "Raw ledger CRLF statement normalized to LF and trimmed of terminal LF; local SQL body hash matches normalized SQL."
+      },
+      {
+        "version": "20261119165237",
+        "name": "add_sniper_insert_notify_trigger_with_explicit_execute",
+        "filename": "supabase/migrations/20261119165237_add_sniper_insert_notify_trigger_with_explicit_execute.sql",
+        "file_sha256": "b3808fcd161115a9083057e3b5915f6af104be6dd74b1f19e20511feab4dadd3",
+        "remote_statement_sha256": [
+          "4624cb81139b654b3eb441e77d6bd99e73f8e1e0bc963fbbc4a20c104f642955"
+        ],
+        "normalized_sql_sha256": "4624cb81139b654b3eb441e77d6bd99e73f8e1e0bc963fbbc4a20c104f642955",
+        "status": "APPLIED_SQL_MATCH",
+        "sql_equivalence": true,
+        "source_note": "Recovered from the current production ledger; exact statement hash checked."
+      }
+    ]
+  },
+  "current_ledger_observation": {
+    "observed_at_utc": "2026-11-19T17:41:57Z",
+    "project_ref": "qxzlnjjzvljtdyewyjhb",
+    "remote_migration_count": 218,
+    "remote_version_list_sha256": "6f39ddc9677fe42d118c6237966163bbfc038c154337f4eb993466f0f2ca9a32",
+    "latest_version": "20261119165237",
+    "latest_name": "add_sniper_insert_notify_trigger_with_explicit_execute",
+    "active_migration_count": 227,
+    "remote_versions_not_in_active_files": [],
+    "local_only_pending_count": 9,
+    "local_only_pending_versions": [
+      "20260905175150",
+      "20260908071836",
+      "20260908090742",
+      "20260908091822",
+      "20260908101545",
+      "20260908204511",
+      "20261004132640",
+      "20261008192940",
+      "20261011193613"
+    ],
+    "fresh_replay": "NOT_RUN",
+    "production_schema_equivalence": "NOT_VERIFIED",
+    "note": "The nine local-only pending migrations are classified outside production history and require a separate schema-diff interpretation."
   }
 }

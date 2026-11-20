@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "history_only_exclusions": [
+    {
+      "filename": "compare_v2_phase_1_5_sports_time_research_dataset.test.sql",
+      "requires_pending_versions": ["20260905175150"],
+      "reason": "The research dataset tables and views are introduced by this local-only pending migration."
+    },
+    {
+      "filename": "compare_v2_phase_3_statistics_research_dataset.test.sql",
+      "requires_pending_versions": ["20260908071836"],
+      "reason": "The phase 3 statistics research dataset is introduced by this local-only pending migration."
+    },
+    {
+      "filename": "compare_v2_phase_4_discipline_possession_research_dataset.test.sql",
+      "requires_pending_versions": ["20260908090742", "20260908091822"],
+      "reason": "The phase 4 research dataset and its coverage correction are local-only pending migrations."
+    },
+    {
+      "filename": "compare_v2_phase_5_defensive_statistics_research_dataset.test.sql",
+      "requires_pending_versions": ["20260908101545"],
+      "reason": "The phase 5 defensive statistics research dataset is introduced by this local-only pending migration."
+    },
+    {
+      "filename": "compare_v2_phase_6_1_goal_first_half_research_dataset.test.sql",
+      "requires_pending_versions": ["20260908204511"],
+      "reason": "The phase 6.1 research dataset is introduced by this local-only pending migration."
+    },
+    {
+      "filename": "home_search_index_alignment.test.sql",
+      "requires_pending_versions": ["20261011193613"],
+      "reason": "The trigram index assertion is valid only after this pending index-alignment migration."
+    }
+  ]
+}

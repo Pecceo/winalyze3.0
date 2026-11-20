@@ -17,7 +17,25 @@
     "governed_dry_run_result": "PASS",
     "governed_dry_run_migrations": [
       "20261008210741_compare_v2_claim_selection_set_based_certification.sql"
-    ]
+    ],
+    "current_resolution": {
+      "observed_at_utc": "2026-11-19T17:41:57Z",
+      "version": "20261008210741",
+      "name": "compare_v2_claim_selection_set_based_certification",
+      "status": "APPLIED_SQL_MATCH",
+      "sql_equivalence": true,
+      "file_sha256": "79a2209ef2018ada8ca7f1cb7fdbc0b8c32fc9d4e3782d0b5c5d9255147214c1",
+      "sql_reconstructed_sha256": "0e7ce6f209767159af08ab394a26c0142e61873f8cae47327b4c770f22b69267",
+      "remote_statement_sha256": [
+        "e6f07d43b5c21db0fbb9a31feac2dc599787763393dd5acbfad80e247eb02ad5",
+        "4f250e1b8d888d20b63be0b729f70e08c12d5ae0be899424a3bc3126d88535fb",
+        "c4926232d98a55e3c011562d7c1223a131b1029c93606497b9b2efe5c2e4487e",
+        "4892b8980f84711c99c3f95bf9fd4f8dc4d10a44e9e7138b835bf374dc838776",
+        "ada7b04c3ed1c3119df69ac9e2e1927dffc20f0514acfd32b8b46a4dc418b8d0",
+        "9505cacb7c710ed17125fcc6cb3669e8ddca6c8cd8af6a31f6b3cd64604c3098"
+      ],
+      "ledger_application_timestamp_available": false
+    }
   },
   "deployable_migrations": [
     {
@@ -906,10 +924,10 @@
       "sha256": "0724205c7a35e40a64f9cca2f350f6a823bef1c3bcf9d10c2768385e3ebcab9e",
       "remote_history_status": "APPLIED_SQL_MATCH"
     },
-    {
+        {
       "filename": "20261008210741_compare_v2_claim_selection_set_based_certification.sql",
       "sha256": "79a2209ef2018ada8ca7f1cb7fdbc0b8c32fc9d4e3782d0b5c5d9255147214c1",
-      "remote_history_status": "LOCAL_ONLY_PENDING_OUT_OF_ORDER"
+      "remote_history_status": "APPLIED_SQL_MATCH"
     },
     {
       "filename": "20261009063446_b7d6_create_noupdate_candidate_with_owner_scoped_grants.sql",
@@ -990,6 +1008,286 @@
       "filename": "20261008192940_b7d6_shadow_schema_bootstrap.sql",
       "sha256": "ac7d27cce032a6fa4dec4dcddc4538a267389b3ba62ed0a81ba9b77daf382bea",
       "remote_history_status": "LOCAL_ONLY_PENDING"
+    },
+    {
+      "filename": "20261009224424_b7d6_worker_batch_canary_and_frozen_restore_point_20261010.sql",
+      "sha256": "2200cd62cce5c4e942ae572423f083b53e2cba46b455172ab1ea9c7de0adbca2",
+      "remote_history_status": "APPLIED_SQL_MATCH"
+    },
+    {
+      "filename": "20261009224507_b7d6_20261010_controlled_worker_batch_scale_500_to_1500.sql",
+      "sha256": "e38901e642f272580e5151ef0fd79baa2eabfbb13fadd22f085980b0531ccfd0",
+      "remote_history_status": "APPLIED_SQL_MATCH"
+    },
+    {
+      "filename": "20261009224719_b7d6_20261010_remove_staging_worker_after_two_live_passes.sql",
+      "sha256": "bcd17eb0fd55fd2fe1198f87cd46ba7cba04cdd6c505f046885c8411c74f7fc2",
+      "remote_history_status": "APPLIED_SQL_MATCH"
+    },
+    {
+      "filename": "20261009224744_b7d6_20261010_stage_second_batch_scale_3000.sql",
+      "sha256": "951e5ee0ba69a3792efced7514ae1bf2f1162ae98be5ef22348ec7390ee24686",
+      "remote_history_status": "APPLIED_SQL_MATCH"
+    },
+    {
+      "filename": "20261009224816_b7d6_20261010_controlled_worker_batch_scale_1500_to_3000.sql",
+      "sha256": "f248e88c7f2416267a7aec286000e38af43bdcabefe0b535543fc3059fd63124",
+      "remote_history_status": "APPLIED_SQL_MATCH"
+    },
+    {
+      "filename": "20261009224933_b7d6_20261010_cleanup_3000_test_function_after_live_success.sql",
+      "sha256": "3cd76ae2591ccadd827742e4622ad32a8970d24f2a57e9d30bf092a1bde95cee",
+      "remote_history_status": "APPLIED_SQL_MATCH"
+    },
+    {
+      "filename": "20261013155424_color_ops_readonly_audit_registry.sql",
+      "sha256": "e12e669cd2aa72b43103e3bd7fd42cc851621510289e7b2138661301afb2b8e2",
+      "remote_history_status": "APPLIED_SQL_MATCH"
+    },
+    {
+      "filename": "20261013160113_color_ops_non_destructive_collector.sql",
+      "sha256": "72ca31591dddf0459c0061912ae0b17ff1c8d44332c865ae0f4708b86bd93d02",
+      "remote_history_status": "APPLIED_SQL_MATCH"
+    },
+    {
+      "filename": "20261013160437_color_ops_private_queue_and_worker_config.sql",
+      "sha256": "59aeed6636379ad0c5e56c4d4cb70800d60381bcd021657ff253be3bb30db9eb",
+      "remote_history_status": "APPLIED_SQL_MATCH"
+    },
+    {
+      "filename": "20261013160658_color_ops_remove_unused_empty_queue.sql",
+      "sha256": "a2d3411e5faaeaeb70fd9440d54bc1ed03baf6541f941b34337aaa885cc61ac2",
+      "remote_history_status": "APPLIED_SQL_MATCH"
+    },
+    {
+      "filename": "20261013160946_color_ops_private_missing_real_teams_view.sql",
+      "sha256": "4e697299304925276f7f15443970d59339923cb6961370daa9f40ecd5cbbcb4a",
+      "remote_history_status": "APPLIED_SQL_MATCH"
+    },
+    {
+      "filename": "20261013162203_color_ops_manual_color_evidence.sql",
+      "sha256": "19bd99e0a188df6ead6288d4d9c62c2b92575e76ac66d8836fc6ab886821164a",
+      "remote_history_status": "APPLIED_SQL_MATCH"
+    },
+    {
+      "filename": "20261020201101_winalyze_promote_live_and_standings_test_models.sql",
+      "sha256": "cc74def0268432539572feee15e192efa86ca52de5b81df5ad1f6a0db0400cd2",
+      "remote_history_status": "APPLIED_SQL_MATCH"
+    },
+    {
+      "filename": "20261020202044_winalyze_standings_multistage_single_table_and_drop_temporary_tables.sql",
+      "sha256": "ceee704b8844bb54cca49c3631a41f1111434ce01f4399f29fe0fb1ff991c702",
+      "remote_history_status": "APPLIED_SQL_MATCH"
+    },
+    {
+      "filename": "20261020203504_winalyze_live_payload_on_existing_fixtures.sql",
+      "sha256": "e32759dd69186cf5004af98b785884e968df50b765d353255c8663a629790e2d",
+      "remote_history_status": "APPLIED_SQL_MATCH"
+    },
+    {
+      "filename": "20261020204123_winalyze_provider_standings_writer_role_owned_v1.sql",
+      "sha256": "88c6d54d5636b9c9fe2537619a6770cb5be77d1651e303968e019d13bf0c2642",
+      "remote_history_status": "APPLIED_SQL_MATCH"
+    },
+    {
+      "filename": "20261020204150_winalyze_standings_grant_n8n_postgres_executor.sql",
+      "sha256": "cf1e50c75421f9817502b09445f015d744c9a3290f36c0995e4477eee332c8be",
+      "remote_history_status": "APPLIED_SQL_MATCH"
+    },
+    {
+      "filename": "20261020204248_winalyze_live_direct_writer_role_owned_v1.sql",
+      "sha256": "6de0350ca9b935b61285a8ca66375f532137807bc6347024bd73aa50fb7f89cb",
+      "remote_history_status": "APPLIED_SQL_MATCH"
+    },
+    {
+      "filename": "20261020204847_winalyze_live_skip_unrecognized_lineup_type_v1.sql",
+      "sha256": "97d65bfc695daa487a5686d04a70285cc861ea710b8bfc77e1c8430b7538c7f6",
+      "remote_history_status": "APPLIED_SQL_MATCH"
+    },
+    {
+      "filename": "20261021114646_winalyze_remove_legacy_fixture_standings_recalculation.sql",
+      "sha256": "e31b935d9cfd07579029ec6c923de4f915e4a02d0765516d9049b1919aecb183",
+      "remote_history_status": "APPLIED_SQL_MATCH"
+    },
+    {
+      "filename": "20261021114853_winalyze_live_authoritative_two_polls_events_reconciliation_and_extra_minute_fix.sql",
+      "sha256": "b9db1cb1e7304678b421038d9b7880f95b3a587207e094637441f3ed16e44e4c",
+      "remote_history_status": "APPLIED_SQL_MATCH"
+    },
+    {
+      "filename": "20261021115554_winalyze_reconcile_revoked_player_goals_from_verified_event_score.sql",
+      "sha256": "4aaa934807fa52a6517275d2cd035fd596be07ea4f35e47d205768928a3b3791",
+      "remote_history_status": "APPLIED_SQL_MATCH"
+    },
+    {
+      "filename": "20261027195930_retire_legacy_ai_backtest_and_bt2_experiments_20261027.sql",
+      "sha256": "f07381f6a76432e587b0fa1d65c3162a1e409a8282c7c92c475da217c3c97214",
+      "remote_history_status": "APPLIED_SQL_MATCH"
+    },
+    {
+      "filename": "20261027203236_retire_legacy_betting_views_and_unused_tables_20261027.sql",
+      "sha256": "e07fe6a56932103fdc971f71d39e3ce251e62ce11b2034cb35e26676baade971",
+      "remote_history_status": "APPLIED_SQL_MATCH"
+    },
+    {
+      "filename": "20261028170310_app18_stage1_core_dark_20261028.sql",
+      "sha256": "19ec266538bff9f8794b3f88f10d45fe5efac81a6302f755b58f2b33a6c2e172",
+      "remote_history_status": "APPLIED_SQL_MATCH"
+    },
+    {
+      "filename": "20261028170647_app18_stage1_auth_api_owner_validated_20261028.sql",
+      "sha256": "f4bc0123a6994c13d4dc6a882b81a503777df3edbd5cafefc8c39259e4abaf91",
+      "remote_history_status": "APPLIED_SQL_MATCH"
+    },
+    {
+      "filename": "20261028170850_app18_stage1_optimize_auth_policies_20261028.sql",
+      "sha256": "a4d50d15511082205ba871241a28138be7e974a59afc74e29a845087f0dac4a5",
+      "remote_history_status": "APPLIED_SQL_MATCH"
+    },
+    {
+      "filename": "20261028171410_app18_stage2_live_guard_dormant_20261028.sql",
+      "sha256": "c2150102352cfd209584228dc7889643a091ee94a4fc162940dd0bbc28cd80db",
+      "remote_history_status": "APPLIED_SQL_MATCH"
+    },
+    {
+      "filename": "20261028171452_app18_stage2_calendar_complete_dormant_20261028.sql",
+      "sha256": "cadd4b8b00713e3d7aee7a503e752efde182a5a48c1bba67ef628c3379072653",
+      "remote_history_status": "APPLIED_SQL_MATCH"
+    },
+    {
+      "filename": "20261028171522_app18_stage2_lineups_guard_dormant_20261028.sql",
+      "sha256": "105f2e82580d66d52a51b9376c2f41b494e276c0861cccfc1bc272343847cd67",
+      "remote_history_status": "APPLIED_SQL_MATCH"
+    },
+    {
+      "filename": "20261028172323_app18_stage3_canary_parma_udinese_capture_only_20261028.sql",
+      "sha256": "cf3bb965780f911574105bdb6da871303ef4158e8c87979b8bc87fb8bc7b4551",
+      "remote_history_status": "APPLIED_SQL_MATCH"
+    },
+    {
+      "filename": "20261028183336_app18_stage4_live20_fast_leased_helpers_dormant_20261028.sql",
+      "sha256": "2a543c323a8973824de0d584c30d801e8dddf3ac53d498e05eb40c895ceb9681",
+      "remote_history_status": "APPLIED_SQL_MATCH"
+    },
+    {
+      "filename": "20261028190712_app18_v10_split_metadata_dark_20261028.sql",
+      "sha256": "af0f9360f58b2885a55e3db59bae1b95753ac7a448cf587f11a56352389b21e3",
+      "remote_history_status": "APPLIED_SQL_MATCH"
+    },
+    {
+      "filename": "20261028190812_app18_v10_fast_functions_dormant_20261028.sql",
+      "sha256": "3eb8444d005d713f01dd2fe151464781e2c766c77ff4c46959bdd75a97a3c292",
+      "remote_history_status": "APPLIED_SQL_MATCH"
+    },
+    {
+      "filename": "20261028190827_app18_v10_deep_function_dormant_20261028.sql",
+      "sha256": "1ffa0e5d29efc0bb947886dbcd3109f815c3626903adeb239267666b68376659",
+      "remote_history_status": "APPLIED_SQL_MATCH"
+    },
+    {
+      "filename": "20261028191220_app18_v10_deep_watermark_fk_low_impact.sql",
+      "sha256": "3cea72710602aa1d7e20f780500e3964f7d7caf9caa0ff9565133efced3d09d1",
+      "remote_history_status": "APPLIED_SQL_MATCH"
+    },
+    {
+      "filename": "20261028191238_app18_v10_missing_goals_fk_low_impact.sql",
+      "sha256": "8b5e99e3d7d8eeb795fe6364fd3b51a742ea02c3c27ab3d67757d98221f949e3",
+      "remote_history_status": "APPLIED_SQL_MATCH"
+    },
+    {
+      "filename": "20261028191248_app18_v10_validate_new_fks.sql",
+      "sha256": "a22097b7f2c7d1ca3ad9b829693efacded10358caf9e5ed62a3d1634aedc2846",
+      "remote_history_status": "APPLIED_SQL_MATCH"
+    },
+    {
+      "filename": "20261028193654_app18_quality_refresh_insert_only_helper_20261028.sql",
+      "sha256": "2506a6e34ebff8b4277f1a180b83d7dbd98d7135a3f10aabb3f32a9328f272b4",
+      "remote_history_status": "APPLIED_SQL_MATCH"
+    },
+    {
+      "filename": "20261028193756_app18_quality_refresh_only_actual_inserts_v2_20261028.sql",
+      "sha256": "0136738b98a9919fc437f2b0a1d42847fdb1cf4b47f4ad72c30de662d370b5c1",
+      "remote_history_status": "APPLIED_SQL_MATCH"
+    },
+    {
+      "filename": "20261028193920_app18_capture_automatic_live_window_no_broadcast_20261028.sql",
+      "sha256": "1ec55a48bc3a1df89ee886f37f7b9ea69828d0249cadebe549d7417a58a4b700",
+      "remote_history_status": "APPLIED_SQL_MATCH"
+    },
+    {
+      "filename": "20261028194508_app18_quality_incremental_fixture_helper_20261028.sql",
+      "sha256": "798176747a77f8843c994589f43f2e5d6a13cc93c302f786d315bb0253f430c2",
+      "remote_history_status": "APPLIED_SQL_MATCH"
+    },
+    {
+      "filename": "20261028194539_app18_quality_incremental_update_handlers_20261028.sql",
+      "sha256": "a3b465c489afe741d5f4633f63b944d26952781f2e21142f547a95d3cabe8317",
+      "remote_history_status": "APPLIED_SQL_MATCH"
+    },
+    {
+      "filename": "20261028194546_app18_quality_stats_on_updates_20261028.sql",
+      "sha256": "51fa154135cbb1544f17c8d6d140a3925339f480e27b5facb37ebe3588134e07",
+      "remote_history_status": "APPLIED_SQL_MATCH"
+    },
+    {
+      "filename": "20261028194552_app18_quality_refresh_terminal_transition_20261028.sql",
+      "sha256": "4665ffa62174728525f12e155381fc126f7de67177b83747dc7f00339f0a3c1a",
+      "remote_history_status": "APPLIED_SQL_MATCH"
+    },
+    {
+      "filename": "20261028200624_app18_e2e_diagnostic_broadcast_limited_until_20261030.sql",
+      "sha256": "7fc1cd370f4eaf3b7a5ab4828b826b92c7b309d6a3aa061795f4fd72778b8964",
+      "remote_history_status": "APPLIED_SQL_MATCH"
+    },
+    {
+      "filename": "20261028200641_app18_e2e_diagnostic_rpc_volatile_owner_fix.sql",
+      "sha256": "b9129771e6f3efca1cec037c6e8793b30a00d4f480d7ceb2b51f2bf8012e6ebc",
+      "remote_history_status": "APPLIED_SQL_MATCH"
+    },
+    {
+      "filename": "20261028201349_app18_e2e_diagnostic_auth_claim_compat_20261028.sql",
+      "sha256": "09e23ca53d3e456f3a1ad92bab9cfbf4387d643dbcd74bf8788f29935e4645f1",
+      "remote_history_status": "APPLIED_SQL_MATCH"
+    },
+    {
+      "filename": "20261028202616_app18_remove_temporary_e2e_diagnostic_after_success_20261028.sql",
+      "sha256": "518930cc42db04cb6edd3004142fe7283861c7f9a6fa60ffc26e0cc456139984",
+      "remote_history_status": "APPLIED_SQL_MATCH"
+    },
+    {
+      "filename": "20261104194747_winai_shots_sot_paper_storage_20261104.sql",
+      "sha256": "768aae9b8df6ea7070fd9bdb47aefb69becea6eecccb669762b2c032a1e74c2c",
+      "remote_history_status": "APPLIED_SQL_MATCH"
+    },
+    {
+      "filename": "20261104194904_winai_shots_sot_paper_safety_checks_20261104.sql",
+      "sha256": "dc97f1a69e017e0779045f393e2dc8bb5928ad25dce0adaa80cbb9db7c926839",
+      "remote_history_status": "APPLIED_SQL_MATCH"
+    },
+    {
+      "filename": "20261111080243_shb06_3z8_prudent_paper_private_writer.sql",
+      "sha256": "b2a90da3c338e280d8e06d4cf9e8912d577ef94007cd5292f27c336ab8d379f8",
+      "remote_history_status": "APPLIED_SQL_MATCH"
+    },
+    {
+      "filename": "20261117184231_add_fixture_sportmonks_stage_round_ids.sql",
+      "sha256": "b4b7e2e8d1b860e13199de23550bfa77d81b8de05a4873703aecaf94da9ec605",
+      "remote_history_status": "APPLIED_SQL_MATCH"
+    },
+    {
+      "filename": "20261117184408_preserve_missing_fixture_stage_round_payload_keys.sql",
+      "sha256": "374179db27b0e45e69a39be51a5e5aa1b36072ce9058a7e43a270e54e84ada6f",
+      "remote_history_status": "APPLIED_SQL_MATCH"
+    },
+    {
+      "filename": "20261117195201_app09_canonical_matchday_read_models.sql",
+      "sha256": "ef118c540df00e8ecc7136e7fac8210c481e13ff89fb9d63972931f4fc121313",
+      "remote_history_status": "APPLIED_SQL_MATCH"
+    },
+    {
+      "filename": "20261119165237_add_sniper_insert_notify_trigger_with_explicit_execute.sql",
+      "sha256": "b3808fcd161115a9083057e3b5915f6af104be6dd74b1f19e20511feab4dadd3",
+      "remote_history_status": "APPLIED_SQL_MATCH"
     }
   ],
   "hash_policy": {
@@ -997,5 +1295,32 @@
     "basis": "committed Git blob bytes",
     "line_endings": "LF enforced by .gitattributes on Linux and Windows",
     "verification": "npm run verify:migration-manifests"
+  },
+  "current_ledger_observation": {
+    "observed_at_utc": "2026-11-19T17:41:57Z",
+    "project_ref": "qxzlnjjzvljtdyewyjhb",
+    "remote_migration_count": 218,
+    "remote_version_list_sha256": "6f39ddc9677fe42d118c6237966163bbfc038c154337f4eb993466f0f2ca9a32",
+    "latest_version": "20261119165237",
+    "latest_name": "add_sniper_insert_notify_trigger_with_explicit_execute",
+    "versions_through_historical_cutoff": 162,
+    "versions_in_historical_snapshot": 161,
+    "additional_version_explaining_count": "20261008210741",
+    "active_migration_count": 227,
+    "remote_versions_not_in_active_files": [],
+    "local_only_pending_count": 9,
+    "local_only_pending_versions": [
+      "20260905175150",
+      "20260908071836",
+      "20260908090742",
+      "20260908091822",
+      "20260908101545",
+      "20260908204511",
+      "20261004132640",
+      "20261008192940",
+      "20261011193613"
+    ],
+    "fresh_replay": "NOT_RUN",
+    "production_schema_equivalence": "NOT_VERIFIED"
   }
 }

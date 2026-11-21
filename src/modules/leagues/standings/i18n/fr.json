@@ -13,6 +13,25 @@
     "form": "Forme"
   },
   "empty": "Aucune donnée disponible",
+  "context": {
+    "stage": "Phase",
+    "group": "Groupe",
+    "chooseStage": "Choisir une phase",
+    "chooseGroup": "Choisir un groupe",
+    "unnamedStage": "Phase",
+    "unnamedGroup": "Groupe"
+  },
+  "sort": { "title": "Trier par", "reset": "Réinitialiser l’ordre", "position": "Classement" },
+  "state": { "insufficient": "Classement non vérifiable" },
+  "reason": {
+    "generic": "Les données de cette vue sont incomplètes ou ne peuvent pas être vérifiées."
+  },
+  "rank": {
+    "derivedDescription": "Classement statistique : points, différence de buts, buts marqués. Les égalités partagent le rang.",
+    "providerDescription": "Classement du fournisseur ; non vérifié de façon indépendante comme officiel.",
+    "formDescription": "Classement de forme : points de forme, différence de buts, buts marqués.",
+    "formUnranked": "Rang de forme indisponible car les échantillons diffèrent ; les résultats réels et le nombre de matchs sont affichés."
+  },
   "table": {
     "team": "Équipe",
     "played": "J",
@@ -28,7 +47,10 @@
     "over25": "Ov 2.5",
     "btts": "BTTS",
     "lastFive": "5 derniers",
-    "formPoints": "Pts5"
+    "formPoints": "Pts5",
+    "formDetails": "Afficher le détail des matchs récents",
+    "sample": "Échantillon",
+    "scrollHint": "Faites défiler horizontalement pour voir les statistiques"
   },
   "rules": {
     "promotion": "Promotion",
@@ -37,6 +59,17 @@
     "relegation": "Relégation",
     "relegationPlayOff": "Barrage de relégation",
     "promotionPlayOff": "Barrage de promotion",
-    "uefaConferenceLeagueQualifiers": "Qualifications UEFA Conference League"
+    "uefaConferenceLeagueQualifiers": "Qualifications UEFA Conference League",
+    "eighthFinals": "Huitièmes de finale",
+    "sixteenthFinals": "Seizièmes de finale",
+    "conmebolLibertadores": "CONMEBOL Libertadores",
+    "conmebolLibertadoresQualifiers": "Qualifications pour la CONMEBOL Libertadores",
+    "conmebolSudamericana": "CONMEBOL Sudamericana",
+    "finalSeriesPlayoffs": "Barrages de la phase finale",
+    "title": "Légende et qualifications",
+    "expand": "développer",
+    "collapse": "réduire",
+    "unverified": "Les codes fournisseur manquants ou inconnus ne signifient pas qu’il n’y a pas de qualification.",
+    "sourceNote": "Les règles affichées sont associées au classement du fournisseur pour ce contexte."
   }
 }

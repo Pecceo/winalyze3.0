@@ -5,116 +5,171 @@ import React from 'react';
 
 import { baseTheme } from '@/core/theme/theme';
 
+import type { useStandingsViews } from '../hooks/useStandingsViews';
 import { StandingsScreen } from '../screens/StandingsScreen';
 
-type UseStandingsReturn = ReturnType<typeof import('../hooks/useStandings').useStandings>;
-
-const mockUseStandings = jest.fn<
-  UseStandingsReturn,
-  [string, string | number | null | undefined]
->();
+const mockUseStandingsViews = jest.fn();
 const mockTrack = jest.fn();
 const mockPrefetch = jest.fn();
 
 jest.mock('react-native-safe-area-context', () => ({
   useSafeAreaInsets: () => ({ bottom: 0, left: 0, right: 0, top: 0 }),
 }));
-
-jest.mock('../hooks/useStandings', () => ({
-  useStandings: (leagueId: string, seasonId?: string | number | null) =>
-    mockUseStandings(leagueId, seasonId),
+jest.mock('../hooks/useStandingsViews', () => ({
+  useStandingsViews: (...args: unknown[]) => mockUseStandingsViews(...args),
 }));
-
-jest.mock('@/src/core/flags', () => ({
-  isLeaguesStandingsEnabled: () => true,
-}));
-
-jest.mock('@/src/core/analytics', () => ({
-  track: (...args: unknown[]) => mockTrack(...args),
-}));
-
+jest.mock('@/src/core/flags', () => ({ isLeaguesStandingsEnabled: () => true }));
+jest.mock('@/src/core/analytics', () => ({ track: (...args: unknown[]) => mockTrack(...args) }));
 jest.mock('@/src/modules/team/overview/services/prefetch', () => ({
   prefetchTeamOverview: (...args: unknown[]) => mockPrefetch(...args),
 }));
 
-function renderWithClient(ui: React.ReactElement) {
+type HookState = ReturnType<typeof useStandingsViews>;
+
+const teamRow: HookState['rows'][number] = {
+  rowKey: 'stage-group-team-1',
+  contextKey: 'stage-group',
+  teamId: 't1',
+  name: 'Team 1',
+  logo: null,
+  position: 1,
+  rankKind: 'provider',
+  standingRuleId: null,
+  ruleTypeId: null,
+  form: null,
+  formResults: [],
+  formSample: 0,
+  formPoints: null,
+  played: 5,
+  won: 3,
+  draw: 1,
+  lost: 1,
+  goalsFor: 9,
+  goalsAgainst: 4,
+  goalDifference: 5,
+  points: 10,
+  formFixtures: [],
+};
+const context: HookState['contexts'][number] = {
+  key: 'stage-group',
+  stageId: '10',
+  stageName: 'Stage',
+  groupId: '20',
+  groupName: 'Group A',
+  rows: [],
+};
+const otherContext: HookState['contexts'][number] = {
+  key: 'stage-group-b',
+  stageId: '10',
+  stageName: 'Stage',
+  groupId: '21',
+  groupName: 'Group B',
+  rows: [],
+};
+
+function hookState(overrides: Partial<HookState> = {}): HookState {
+  return {
+    contexts: [context, otherContext],
+    stageContexts: [context],
+    selectedContext: context,
+    setContext: jest.fn(),
+    setStage: jest.fn(),
+    view: 'general',
+    setView: jest.fn(),
+    sortColumn: 'position',
+    sortDirection: 'asc',
+    setSort: jest.fn(),
+    resetSort: jest.fn(),
+    rows: [teamRow],
+    state: 'available',
+    generalState: 'available',
+    isLoading: false,
+    error: null,
+    insufficientReason: null,
+    refetch: jest.fn(),
+    fixtureStats: null,
+    comparableFormSample: false,
+    viewStates: {
+      general: 'available',
+      home: 'available',
+      away: 'available',
+      form: 'insufficient',
+    },
+    ...overrides,
+  } as HookState;
+}
+
+function renderScreen() {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false, gcTime: Infinity, staleTime: Infinity } },
   });
   return render(
     <ThemeProvider theme={baseTheme}>
-      <QueryClientProvider client={queryClient}>{ui}</QueryClientProvider>
+      <QueryClientProvider client={queryClient}>
+        <StandingsScreen leagueId="league-1" seasonId="season-1" onNavigateTeam={mockNavigate} />
+      </QueryClientProvider>
     </ThemeProvider>,
   );
 }
+const mockNavigate = jest.fn();
 
-describe('StandingsScreen states', () => {
+describe('StandingsScreen', () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    mockUseStandingsViews.mockReturnValue(hookState());
   });
 
-  it('renders table in happy path and navigates on row press', () => {
-    mockUseStandings.mockReturnValue({
-      data: [
-        {
-          team_id: 't1',
-          league_id: 'l1',
-          team: { id: 't1', name: 'Team 1', logo: null },
-          position: 1,
-          points: 10,
-          played: 5,
-          won: 3,
-          draw: 1,
-          lost: 1,
-          goals_for: 9,
-          goals_against: 4,
-          goalDifference: 5,
-          form: 'WDL',
-        },
-      ],
-      isLoading: false,
-      error: null,
-      rawError: null,
-      sortColumn: 'points',
-      sortDirection: 'desc',
-      setSort: jest.fn(),
-      viewMode: 'full',
-      setViewMode: jest.fn(),
-      refetch: jest.fn(),
-    });
-
-    const onNavigateTeam = jest.fn();
-    const { getByTestId } = renderWithClient(
-      <StandingsScreen leagueId="l1" onNavigateTeam={onNavigateTeam} />,
-    );
-
+  it('renders the table and navigates to a team', () => {
+    const { getByTestId } = renderScreen();
     fireEvent.press(getByTestId('row-0'));
-
     expect(mockPrefetch).toHaveBeenCalled();
     expect(mockTrack).toHaveBeenCalledWith('Leagues.Standings.Navigate.Team', {
-      leagueId: 'l1',
-      seasonId: null,
+      leagueId: 'league-1',
+      seasonId: 'season-1',
       teamId: 't1',
     });
-    expect(onNavigateTeam).toHaveBeenCalledWith('t1');
+    expect(mockNavigate).toHaveBeenCalledWith('t1');
   });
 
-  it('renders empty state when no data', () => {
-    mockUseStandings.mockReturnValue({
-      data: [],
-      isLoading: false,
-      error: null,
-      rawError: null,
-      sortColumn: 'points',
-      sortDirection: 'desc',
-      setSort: jest.fn(),
-      viewMode: 'compact',
-      setViewMode: jest.fn(),
-      refetch: jest.fn(),
-    });
+  it('renders the selected group menu, sort menu and reset action', () => {
+    const state = hookState();
+    mockUseStandingsViews.mockReturnValue(state);
+    const { getByTestId } = renderScreen();
+    fireEvent.press(getByTestId('standings.context.group'));
+    fireEvent.press(getByTestId('standings.picker.option.stage-group-b'));
+    expect(state.setContext).toHaveBeenCalledWith(otherContext);
+    fireEvent.press(getByTestId('standings.sort.open'));
+    expect(getByTestId('standings.picker.option.points')).toBeTruthy();
+    fireEvent.press(getByTestId('standings.sort.reset'));
+    expect(state.resetSort).toHaveBeenCalled();
+  });
 
-    const { getByText } = renderWithClient(<StandingsScreen leagueId="l2" />);
+  it('shows an explicit insufficient-data state', () => {
+    mockUseStandingsViews.mockReturnValue(
+      hookState({
+        state: 'insufficient',
+        rows: [],
+        insufficientReason: 'unverified-form-sequence',
+      }),
+    );
+    const { getByTestId } = renderScreen();
+    expect(getByTestId('screen.league.standings.insufficient')).toBeTruthy();
+  });
 
-    expect(getByText(/Nessun dato disponibile/i)).toBeTruthy();
+  it('opens the context legend and explains missing or unknown rule codes', () => {
+    mockUseStandingsViews.mockReturnValue(
+      hookState({
+        rows: [
+          { ...teamRow, standingRuleId: 'rule-180', ruleTypeId: 180 },
+          { ...teamRow, rowKey: 'stage-group-team-2', teamId: 't2', ruleTypeId: null },
+        ],
+      }),
+    );
+    const { getByTestId, getByText } = renderScreen();
+
+    fireEvent.press(getByTestId('standings.rules.toggle'));
+
+    expect(getByText('UEFA Champions League')).toBeTruthy();
+    expect(getByTestId('standings.rules.unverified')).toBeTruthy();
   });
 });

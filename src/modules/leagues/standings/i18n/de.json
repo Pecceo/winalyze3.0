@@ -13,6 +13,23 @@
     "form": "Form"
   },
   "empty": "Keine Daten verfügbar",
+  "context": {
+    "stage": "Phase",
+    "group": "Gruppe",
+    "chooseStage": "Phase wählen",
+    "chooseGroup": "Gruppe wählen",
+    "unnamedStage": "Phase",
+    "unnamedGroup": "Gruppe"
+  },
+  "sort": { "title": "Sortieren nach", "reset": "Reihenfolge zurücksetzen", "position": "Rang" },
+  "state": { "insufficient": "Tabelle nicht überprüfbar" },
+  "reason": { "generic": "Die Daten für diese Ansicht sind unvollständig oder nicht überprüfbar." },
+  "rank": {
+    "derivedDescription": "Statistische Rangfolge: Punkte, Tordifferenz, erzielte Tore. Gleichstände teilen sich den Rang.",
+    "providerDescription": "Anbietertabelle; nicht unabhängig als offiziell verifiziert.",
+    "formDescription": "Formrang: Formpunkte, Tordifferenz, erzielte Tore.",
+    "formUnranked": "Formrang nicht verfügbar, da die Stichproben abweichen; echte Ergebnisse und Stichproben werden angezeigt."
+  },
   "table": {
     "team": "Team",
     "played": "Sp",
@@ -28,7 +45,10 @@
     "over25": "Üb 2.5",
     "btts": "BTTS",
     "lastFive": "Letzte 5",
-    "formPoints": "Pkt5"
+    "formPoints": "Pkt5",
+    "formDetails": "Details der letzten Spiele anzeigen",
+    "sample": "Stichprobe",
+    "scrollHint": "Horizontal wischen für weitere Statistiken"
   },
   "rules": {
     "promotion": "Aufstieg",
@@ -37,6 +57,17 @@
     "relegation": "Abstieg",
     "relegationPlayOff": "Abstiegs-Play-off",
     "promotionPlayOff": "Aufstiegs-Play-off",
-    "uefaConferenceLeagueQualifiers": "Qualifikation zur UEFA Conference League"
+    "uefaConferenceLeagueQualifiers": "Qualifikation zur UEFA Conference League",
+    "eighthFinals": "Achtelfinale",
+    "sixteenthFinals": "Sechzehntelfinale",
+    "conmebolLibertadores": "CONMEBOL Libertadores",
+    "conmebolLibertadoresQualifiers": "Qualifikation für die CONMEBOL Libertadores",
+    "conmebolSudamericana": "CONMEBOL Sudamericana",
+    "finalSeriesPlayoffs": "Play-offs der Finalrunde",
+    "title": "Legende und Qualifikationen",
+    "expand": "ausklappen",
+    "collapse": "einklappen",
+    "unverified": "Fehlende oder unbekannte Anbieter-Codes gelten nicht als „keine Qualifikation“.",
+    "sourceNote": "Die angezeigten Regeln sind der Anbietertabelle für diesen Kontext zugeordnet."
   }
 }

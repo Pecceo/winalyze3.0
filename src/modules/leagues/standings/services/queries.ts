@@ -3,14 +3,17 @@
 // Responsabilità: Eseguire la select standings per lega e mappare goalDifference.
 // Utilizzo: import { getStandingsByLeague } from './queries';
 
+import { z } from 'zod';
+
 import { getSupabaseClient, mapSupabaseError, type SupabaseClientType } from '@/core/supabase';
 import { track } from '@/src/core/analytics';
 import { getCommonAnalyticsContext } from '@/src/core/analytics/context';
 import { logger } from '@/src/core/logger/logger';
 
-import { StandingSchema, type Standing } from './schemas';
+import { InsufficientStandingsDataError, StandingSchema, type Standing } from './schemas';
 
 const SCOPE = 'leagues.standings';
+const PAGE_SIZE = 500;
 
 export interface GetStandingsByLeagueParams {
   leagueId: string;
@@ -71,95 +74,96 @@ export async function getStandingsByLeague({
     });
     throw new Error(message);
   }
+  if (seasonIdNum === null) {
+    throw new InsufficientStandingsDataError(
+      'Seleziona una stagione per visualizzare la classifica.',
+    );
+  }
 
   try {
-    const from = supabase.from('standings');
-    const maybeAbortable = from as unknown as {
-      abortSignal?: (signal: AbortSignal) => typeof from;
-      select: (cols: string) => typeof from;
-    };
-    const withAbort =
-      signal && maybeAbortable.abortSignal ? maybeAbortable.abortSignal(signal) : from;
-    let query = withAbort
-      .select(
-        'team_id, league_id, season_id, position, points, played, won, draw, lost, goals_for, goals_against, form, standing_rule_type_id, team:teams ( id, name, logo )',
-      )
-      .eq('league_id', leagueIdNum);
-    if (seasonIdNum !== null) {
-      query = query.eq('season_id', seasonIdNum);
+    const pages: unknown[] = [];
+    for (let offset = 0; ; offset += PAGE_SIZE) {
+      const baseQuery = supabase
+        .from('standings')
+        .select(
+          'id, provider_standing_id, team_id, league_id, season_id, stage_id, stage_name, group_id, group_name, standing_rule_id, standing_rule_type_id, last_updated, position, points, played, won, draw, lost, goals_for, goals_against, form, team:teams ( id, name, logo )',
+        )
+        .eq('league_id', leagueIdNum)
+        .eq('season_id', seasonIdNum)
+        .order('id', { ascending: true })
+        .range(offset, offset + PAGE_SIZE - 1);
+      const abortable = baseQuery as typeof baseQuery & {
+        abortSignal?: (abortSignal: AbortSignal) => typeof baseQuery;
+      };
+      const query = signal && abortable.abortSignal ? abortable.abortSignal(signal) : baseQuery;
+      const { data, error } = await query;
+
+      if (error) {
+        const { reason, userMessage } = classifySupabaseError(
+          error as unknown as Record<string, unknown>,
+        );
+        logger.error(`${SCOPE}: standings fetch error`, { error, reason });
+        track('Leagues.Standings.Fetch.Error', {
+          scope: SCOPE,
+          leagueId,
+          seasonId: seasonIdNum,
+          reason,
+          ...common,
+        });
+        throw new Error(userMessage);
+      }
+
+      const page = (data ?? []) as unknown[];
+      pages.push(...page);
+      if (page.length < PAGE_SIZE) break;
     }
-    query = query.order('position', { ascending: true, nullsFirst: false });
-    const { data, error } = await query;
 
-    if (error) {
-      const { reason, userMessage } = classifySupabaseError(
-        error as unknown as Record<string, unknown>,
-      );
-      logger.error(`${SCOPE}: standings fetch error`, { error, reason });
-      track('Leagues.Standings.Fetch.Error', {
-        scope: SCOPE,
-        leagueId,
-        seasonId: seasonIdNum,
-        reason,
-        ...common,
-      });
-      // Propaga un errore con messaggio più chiaro per la UI
-      throw new Error(userMessage);
-    }
-
-    const rows = (data ?? []) as unknown[];
-
-    let invalidCount = 0;
-    const parsed: Standing[] = rows
-      .map((row): Standing | null => {
-        const safe = StandingSchema.safeParse(row);
-        if (!safe.success) {
-          invalidCount += 1;
-          logger.warn(`${SCOPE}: invalid standing row`, safe.error.flatten());
-          return null;
-        }
-
-        const base = safe.data;
-
-        return {
-          team_id: base.team_id,
-          league_id: base.league_id,
-          season_id: base.season_id ?? null,
-          position: base.position ?? null,
-          points: base.points,
-          played: base.played,
-          won: base.won,
-          draw: base.draw,
-          lost: base.lost,
-          goals_for: base.goals_for,
-          goals_against: base.goals_against,
-          form: base.form ?? null,
-          standing_rule_type_id: base.standing_rule_type_id ?? null,
-          team: base.team
-            ? {
-                id: base.team.id,
-                name: base.team.name,
-                logo: base.team.logo ?? null,
-              }
-            : null,
-          goalDifference: base.goals_for - base.goals_against,
-        };
-      })
-      .filter((item: Standing | null): item is Standing => item !== null);
-
-    if (invalidCount > 0) {
-      logger.warn(`${SCOPE}: scartate ${invalidCount} righe standings invalide`, {
-        invalidCount,
-        leagueId,
+    const rows = pages;
+    const parsedResult = z.array(StandingSchema).safeParse(rows);
+    if (!parsedResult.success) {
+      logger.warn(`${SCOPE}: invalid standing rows`, {
+        invalidCount: parsedResult.error.issues.length,
       });
       track('Leagues.Standings.Data.InvalidRow', {
         scope: SCOPE,
         leagueId,
         seasonId: seasonIdNum,
-        invalidCount,
+        invalidCount: parsedResult.error.issues.length,
         ...common,
       });
+      throw new InsufficientStandingsDataError(
+        'I dati della classifica sono incompleti o non validi per questo contesto.',
+      );
     }
+
+    const parsed: Standing[] = parsedResult.data.map((base) => ({
+      ...base,
+      season_id: base.season_id ?? null,
+      stage_id: base.stage_id ?? null,
+      stage_name: base.stage_name ?? null,
+      group_id: base.group_id ?? null,
+      group_name: base.group_name ?? null,
+      provider_standing_id: base.provider_standing_id ?? null,
+      standing_rule_id: base.standing_rule_id ?? null,
+      standing_rule_type_id: base.standing_rule_type_id ?? null,
+      position: base.position ?? null,
+      points: base.points ?? null,
+      played: base.played ?? null,
+      won: base.won ?? null,
+      draw: base.draw ?? null,
+      lost: base.lost ?? null,
+      goals_for: base.goals_for ?? null,
+      goals_against: base.goals_against ?? null,
+      form: base.form ?? null,
+      team: base.team ?? null,
+      goalDifference:
+        base.goals_for !== null &&
+        base.goals_for !== undefined &&
+        base.goals_against !== null &&
+        base.goals_against !== undefined
+          ? base.goals_for - base.goals_against
+          : null,
+    }));
 
     if (parsed.length === 0) {
       track('Leagues.Standings.Fetch.Empty', {
@@ -180,6 +184,9 @@ export async function getStandingsByLeague({
 
     return parsed;
   } catch (err) {
+    if (err instanceof InsufficientStandingsDataError) {
+      throw err;
+    }
     if (isAbortError(err)) {
       // Abort: non tracciare come errore user-facing
       logger.debug?.(`${SCOPE}: fetch aborted`, { leagueId });

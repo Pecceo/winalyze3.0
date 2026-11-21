@@ -3970,6 +3970,7 @@ export type Database = {
           score_away: number | null
           score_home: number | null
           season_id: number | null
+          stage_id: number | null
           status: string | null
           type_id: number | null
         }
@@ -3990,6 +3991,7 @@ export type Database = {
           score_away?: number | null
           score_home?: number | null
           season_id?: number | null
+          stage_id?: number | null
           status?: string | null
           type_id?: number | null
         }
@@ -4010,6 +4012,7 @@ export type Database = {
           score_away?: number | null
           score_home?: number | null
           season_id?: number | null
+          stage_id?: number | null
           status?: string | null
           type_id?: number | null
         }
@@ -9524,6 +9527,8 @@ export type Database = {
           data: Json | null
           draw: number | null
           form: string | null
+          group_id: number | null
+          group_name: string | null
           goals_against: number | null
           goals_for: number | null
           id: number
@@ -9533,7 +9538,12 @@ export type Database = {
           played: number | null
           points: number | null
           position: number | null
+          provider_standing_id: number | null
+          round_id: number | null
           season_id: number | null
+          stage_id: number | null
+          stage_name: string | null
+          standing_rule_id: number | null
           standing_rule_type_id: number | null
           team_id: number | null
           won: number | null
@@ -9542,6 +9552,8 @@ export type Database = {
           data?: Json | null
           draw?: number | null
           form?: string | null
+          group_id?: number | null
+          group_name?: string | null
           goals_against?: number | null
           goals_for?: number | null
           id?: number
@@ -9551,7 +9563,12 @@ export type Database = {
           played?: number | null
           points?: number | null
           position?: number | null
+          provider_standing_id?: number | null
+          round_id?: number | null
           season_id?: number | null
+          stage_id?: number | null
+          stage_name?: string | null
+          standing_rule_id?: number | null
           standing_rule_type_id?: number | null
           team_id?: number | null
           won?: number | null
@@ -9560,6 +9577,8 @@ export type Database = {
           data?: Json | null
           draw?: number | null
           form?: string | null
+          group_id?: number | null
+          group_name?: string | null
           goals_against?: number | null
           goals_for?: number | null
           id?: number
@@ -9569,7 +9588,12 @@ export type Database = {
           played?: number | null
           points?: number | null
           position?: number | null
+          provider_standing_id?: number | null
+          round_id?: number | null
           season_id?: number | null
+          stage_id?: number | null
+          stage_name?: string | null
+          standing_rule_id?: number | null
           standing_rule_type_id?: number | null
           team_id?: number | null
           won?: number | null

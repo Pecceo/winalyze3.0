@@ -64,7 +64,7 @@ describe('useStandings', () => {
       },
     ]);
 
-    const { result } = renderHook(() => useStandings('league-1'), { wrapper });
+    const { result } = renderHook(() => useStandings('league-1', 'season-1'), { wrapper });
     await waitFor(() => expect(result.current.isLoading).toBe(false));
 
     expect(result.current.data.map((item) => item.team_id)).toEqual(['2', '1']);
@@ -95,7 +95,7 @@ describe('useStandings', () => {
       ])
       .mockRejectedValueOnce(new DOMException('Aborted', 'AbortError'));
 
-    const { result } = renderHook(() => useStandings('league-2'), { wrapper });
+    const { result } = renderHook(() => useStandings('league-2', 'season-2'), { wrapper });
     await waitFor(() => expect(result.current.isLoading).toBe(false));
 
     act(() => result.current.setSort('points'));
@@ -115,7 +115,7 @@ describe('useStandings', () => {
     await waitFor(() => expect(result.current.error).toBeNull());
   });
 
-  it('falls back to points and goal statistics when official positions are missing', async () => {
+  it('does not fabricate positions when provider positions are missing', async () => {
     const standing = (
       teamId: string,
       name: string,
@@ -146,17 +146,23 @@ describe('useStandings', () => {
       standing('5', 'Alpha', 25, 10, 20),
     ]);
 
-    const { result } = renderHook(() => useStandings('league-3'), { wrapper });
+    const { result } = renderHook(() => useStandings('league-3', '25533'), { wrapper });
     await waitFor(() => expect(result.current.isLoading).toBe(false));
 
     expect(result.current.data.map((item) => item.team?.name)).toEqual([
+      'Zeta',
+      'Gamma',
       'Beta',
       'Delta',
       'Alpha',
-      'Zeta',
-      'Gamma',
     ]);
-    expect(result.current.data.map((item) => item.position)).toEqual([1, 2, 3, 4, 5]);
+    expect(result.current.data.map((item) => item.position)).toEqual([
+      null,
+      null,
+      null,
+      null,
+      null,
+    ]);
   });
 
   it('flushes last sort analytics event on unmount (debounced)', async () => {
@@ -178,7 +184,7 @@ describe('useStandings', () => {
 
     jest.spyOn(analytics, 'track').mockImplementation(jest.fn());
 
-    const { result, unmount } = renderHook(() => useStandings('league-1'), { wrapper });
+    const { result, unmount } = renderHook(() => useStandings('league-1', 'season-1'), { wrapper });
     await waitFor(() => expect(result.current.isLoading).toBe(false));
 
     act(() => result.current.setSort('played'));

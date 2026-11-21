@@ -18,6 +18,7 @@ export function useStandingsTableStyles() {
       headerLabel: TextStyle;
       headerRow: ViewStyle;
       headerSortContent: ViewStyle;
+      fixedTeam: ViewStyle;
       formResults: ViewStyle;
       formResultChip: ViewStyle;
       formResultText: TextStyle;
@@ -26,6 +27,8 @@ export function useStandingsTableStyles() {
       legendRow: ViewStyle;
       legendText: TextStyle;
       logo: ImageStyle;
+      metricsRow: ViewStyle;
+      metricsScroll: ViewStyle;
       pctStrong: TextStyle;
       points: TextStyle;
       rank: TextStyle;
@@ -33,8 +36,11 @@ export function useStandingsTableStyles() {
       row: ViewStyle;
       rowContent: ViewStyle;
       rowsContent: ViewStyle;
+      scrollHint: ViewStyle;
+      scrollHintText: TextStyle;
       teamCell: ViewStyle;
       teamName: TextStyle;
+      table: ViewStyle;
       zoneBar: ViewStyle;
     } = {
       arrowWrap: { marginLeft: 2 },
@@ -59,6 +65,12 @@ export function useStandingsTableStyles() {
         flexDirection: 'row',
         paddingHorizontal: theme.spacing.sm,
         paddingVertical: theme.spacing.xs,
+      },
+      fixedTeam: {
+        alignItems: 'center',
+        flexDirection: 'row',
+        minWidth: 0,
+        paddingHorizontal: theme.spacing.xs,
       },
       headerSortContent: {
         alignItems: 'center',
@@ -99,6 +111,8 @@ export function useStandingsTableStyles() {
         fontSize: Math.max(9, theme.fontSizes.xs - 1),
       },
       logo: { height: 20, marginRight: theme.spacing.xs, width: 20 },
+      metricsRow: { alignItems: 'center', flexDirection: 'row', minHeight: 38 },
+      metricsScroll: { flex: 1, minWidth: 0 },
       pctStrong: { fontFamily: theme.fonts.bold },
       points: {
         color: theme.colors.textPrimary,
@@ -126,6 +140,16 @@ export function useStandingsTableStyles() {
         paddingVertical: theme.spacing.sm + 1,
       },
       rowsContent: { paddingBottom: theme.spacing['8xl'] + insets.bottom },
+      scrollHint: {
+        alignItems: 'flex-end',
+        paddingHorizontal: theme.spacing.sm,
+        paddingVertical: theme.spacing.xs,
+      },
+      scrollHintText: {
+        color: theme.colors.textMuted,
+        fontFamily: theme.fonts.medium,
+        fontSize: Math.max(9, theme.fontSizes.xs - 1),
+      },
       teamCell: {
         alignItems: 'center',
         flex: 1,
@@ -139,6 +163,7 @@ export function useStandingsTableStyles() {
         fontFamily: theme.fonts.medium,
         fontSize: theme.fontSizes.sm,
       },
+      table: { flex: 1, minHeight: 0 },
       zoneBar: { borderRadius: 2, bottom: 4, left: 0, position: 'absolute', top: 4, width: 3 },
     };
 

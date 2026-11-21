@@ -13,6 +13,23 @@
     "form": "Form"
   },
   "empty": "No data available",
+  "context": {
+    "stage": "Stage",
+    "group": "Group",
+    "chooseStage": "Choose stage",
+    "chooseGroup": "Choose group",
+    "unnamedStage": "Stage",
+    "unnamedGroup": "Group"
+  },
+  "sort": { "title": "Sort by", "reset": "Reset order", "position": "Rank" },
+  "state": { "insufficient": "Standings cannot be verified" },
+  "reason": { "generic": "The data for this view is incomplete or cannot be verified." },
+  "rank": {
+    "derivedDescription": "Statistical ranking: points, goal difference, then goals for. Ties share a rank.",
+    "providerDescription": "Provider standings; not independently verified as official.",
+    "formDescription": "Form ranking: form points, goal difference, then goals for.",
+    "formUnranked": "Form rank unavailable because team samples differ; real results and sample counts are shown."
+  },
   "table": {
     "team": "Team",
     "played": "P",
@@ -28,7 +45,10 @@
     "over25": "Ov 2.5",
     "btts": "BTTS",
     "lastFive": "Last 5",
-    "formPoints": "Pts5"
+    "formPoints": "Pts5",
+    "formDetails": "Show recent match details",
+    "sample": "Sample",
+    "scrollHint": "Scroll horizontally for more statistics"
   },
   "rules": {
     "promotion": "Promotion",
@@ -37,6 +57,17 @@
     "relegation": "Relegation",
     "relegationPlayOff": "Relegation play-off",
     "promotionPlayOff": "Promotion play-off",
-    "uefaConferenceLeagueQualifiers": "UEFA Conference League qualifiers"
+    "uefaConferenceLeagueQualifiers": "UEFA Conference League qualifiers",
+    "eighthFinals": "Round of 16",
+    "sixteenthFinals": "Round of 32",
+    "conmebolLibertadores": "CONMEBOL Libertadores",
+    "conmebolLibertadoresQualifiers": "CONMEBOL Libertadores qualifiers",
+    "conmebolSudamericana": "CONMEBOL Sudamericana",
+    "finalSeriesPlayoffs": "Final Series play-offs",
+    "title": "Legend and qualifications",
+    "expand": "expand",
+    "collapse": "collapse",
+    "unverified": "Missing or unrecognized provider codes are not treated as “no qualification”.",
+    "sourceNote": "Rules shown are attached to the provider standings for this context."
   }
 }

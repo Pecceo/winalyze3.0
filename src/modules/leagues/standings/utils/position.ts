@@ -3,7 +3,7 @@
 
 import type { Standing } from '../services/schemas';
 
-export function resolveStandingPosition(item: Pick<Standing, 'position'>, fallbackIndex: number) {
+export function resolveStandingPosition(item: Pick<Standing, 'position'>): number | null {
   const position = Number(item.position);
-  return Number.isInteger(position) && position > 0 ? position : fallbackIndex + 1;
+  return Number.isInteger(position) && position > 0 ? position : null;
 }

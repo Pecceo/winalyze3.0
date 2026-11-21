@@ -13,6 +13,23 @@
     "form": "Forma"
   },
   "empty": "No hay datos disponibles",
+  "context": {
+    "stage": "Fase",
+    "group": "Grupo",
+    "chooseStage": "Elegir fase",
+    "chooseGroup": "Elegir grupo",
+    "unnamedStage": "Fase",
+    "unnamedGroup": "Grupo"
+  },
+  "sort": { "title": "Ordenar por", "reset": "Restablecer orden", "position": "Posición" },
+  "state": { "insufficient": "Clasificación no verificable" },
+  "reason": { "generic": "Los datos de esta vista están incompletos o no se pueden verificar." },
+  "rank": {
+    "derivedDescription": "Rango estadístico: puntos, diferencia de goles y goles a favor. Los empates comparten rango.",
+    "providerDescription": "Clasificación del proveedor; no verificada de forma independiente como oficial.",
+    "formDescription": "Rango de forma: puntos de forma, diferencia de goles y goles a favor.",
+    "formUnranked": "Rango de forma no disponible porque las muestras difieren; se muestran resultados reales y el número de partidos."
+  },
   "table": {
     "team": "Equipo",
     "played": "PJ",
@@ -28,7 +45,10 @@
     "over25": "Ov 2.5",
     "btts": "BTTS",
     "lastFive": "Últimos 5",
-    "formPoints": "Pts5"
+    "formPoints": "Pts5",
+    "formDetails": "Mostrar detalles de partidos recientes",
+    "sample": "Muestra",
+    "scrollHint": "Desliza horizontalmente para ver más estadísticas"
   },
   "rules": {
     "promotion": "Ascenso",
@@ -37,6 +57,17 @@
     "relegation": "Descenso",
     "relegationPlayOff": "Play-off de descenso",
     "promotionPlayOff": "Play-off de ascenso",
-    "uefaConferenceLeagueQualifiers": "Clasificación a la UEFA Conference League"
+    "uefaConferenceLeagueQualifiers": "Clasificación a la UEFA Conference League",
+    "eighthFinals": "Octavos de final",
+    "sixteenthFinals": "Dieciseisavos de final",
+    "conmebolLibertadores": "CONMEBOL Libertadores",
+    "conmebolLibertadoresQualifiers": "Clasificación para la CONMEBOL Libertadores",
+    "conmebolSudamericana": "CONMEBOL Sudamericana",
+    "finalSeriesPlayoffs": "Play-offs de la fase final",
+    "title": "Leyenda y clasificaciones",
+    "expand": "ampliar",
+    "collapse": "contraer",
+    "unverified": "Los códigos de proveedor ausentes o desconocidos no se interpretan como ausencia de clasificación.",
+    "sourceNote": "Las reglas mostradas están asociadas a la clasificación del proveedor para este contexto."
   }
 }

@@ -22,10 +22,12 @@ function createSupabaseMock(data: unknown, error: unknown = null) {
     column: string;
     options: { ascending?: boolean; nullsFirst?: boolean } | undefined;
   }> = [];
+  const rangeCalls: Array<[number, number]> = [];
   type Builder = {
     eq: jest.Mock<Builder, [string, unknown]>;
     order: jest.Mock<Builder, [string, { ascending?: boolean; nullsFirst?: boolean } | undefined]>;
     select: jest.Mock<Builder, [string]>;
+    range: jest.Mock<Builder, [number, number]>;
     then: Promise<{ data: unknown; error: unknown }>['then'];
   };
   const builder = {} as Builder;
@@ -40,12 +42,39 @@ function createSupabaseMock(data: unknown, error: unknown = null) {
     eqCalls.push({ column, value });
     return builder;
   });
+  builder.range = jest.fn((from: number, to: number) => {
+    rangeCalls.push([from, to]);
+    return builder;
+  });
   builder.then = Promise.resolve({ data, error }).then.bind(Promise.resolve({ data, error }));
-  const select = builder.select;
-  const from = jest.fn().mockReturnValue({ select });
-  return { from, __eqCalls: eqCalls, __orderCalls: orderCalls } as unknown as Parameters<
-    typeof getStandingsByLeague
-  >[0]['client'] & { __eqCalls: typeof eqCalls; __orderCalls: typeof orderCalls };
+  const from = jest.fn().mockReturnValue(builder);
+  return {
+    from,
+    __eqCalls: eqCalls,
+    __orderCalls: orderCalls,
+    __rangeCalls: rangeCalls,
+  } as unknown as Parameters<typeof getStandingsByLeague>[0]['client'] & {
+    __eqCalls: typeof eqCalls;
+    __orderCalls: typeof orderCalls;
+    __rangeCalls: typeof rangeCalls;
+  };
+}
+
+function createRejectedClient(reason: unknown) {
+  type Builder = {
+    eq: (column: string, value: unknown) => Builder;
+    order: (column: string, options: { ascending: boolean }) => Builder;
+    range: (from: number, to: number) => Builder;
+    then: Promise<{ data: unknown; error: unknown }>['then'];
+  };
+  const builder = {} as Builder;
+  builder.eq = () => builder;
+  builder.order = () => builder;
+  builder.range = () => builder;
+  builder.then = (_resolve, reject) => Promise.reject(reason).then(undefined, reject);
+  return { from: () => ({ select: () => builder }) } as unknown as NonNullable<
+    Parameters<typeof getStandingsByLeague>[0]['client']
+  >;
 }
 
 describe('getStandingsByLeague', () => {
@@ -79,11 +108,19 @@ describe('getStandingsByLeague', () => {
     );
   });
 
-  it('tracks invalid rows count when schema parse fails', async () => {
+  it('rejects the full result when a returned row is invalid', async () => {
     const client = createSupabaseMock([
       {
+        id: 101,
+        provider_standing_id: 501,
         team_id: '1',
         league_id: 9,
+        season_id: 10,
+        stage_id: null,
+        stage_name: null,
+        group_id: null,
+        group_name: null,
+        standing_rule_id: null,
         position: 1,
         points: 10,
         played: 5,
@@ -95,8 +132,16 @@ describe('getStandingsByLeague', () => {
         standing_rule_type_id: 180,
       },
       {
+        id: 102,
+        provider_standing_id: 502,
         team_id: '2',
         league_id: 9,
+        season_id: 10,
+        stage_id: null,
+        stage_name: null,
+        group_id: null,
+        group_name: null,
+        standing_rule_id: null,
         points: 0,
         played: 0,
         won: 0,
@@ -104,22 +149,22 @@ describe('getStandingsByLeague', () => {
         lost: 0,
         goals_for: 0,
         goals_against: 0,
-        team: { id: '2', name: null }, // name null fa fallire lo schema
+        team: { id: '2', name: 'Team 2', logo: null },
+        unexpected: true,
       },
     ]) as NonNullable<Parameters<typeof getStandingsByLeague>[0]['client']>;
 
-    const result = await getStandingsByLeague({ leagueId: '9', client });
-
-    expect(result).toHaveLength(1);
-    expect(result[0]?.goalDifference).toBe(4);
-    expect(result[0]?.position).toBe(1);
-    expect(result[0]?.standing_rule_type_id).toBe(180);
+    await expect(getStandingsByLeague({ leagueId: '9', seasonId: 10, client })).rejects.toThrow(
+      'incompleti o non validi',
+    );
 
     const invalidEvents = (track as jest.Mock).mock.calls.filter(
       ([event]) => event === 'Leagues.Standings.Data.InvalidRow',
     );
     expect(invalidEvents.length).toBe(1);
-    expect(invalidEvents[0]?.[1]).toEqual(expect.objectContaining({ invalidCount: 1 }));
+    expect(invalidEvents[0]?.[1]).toEqual(
+      expect.objectContaining({ invalidCount: expect.any(Number) }),
+    );
     expect(logger.warn).toHaveBeenCalled();
   });
 
@@ -128,7 +173,7 @@ describe('getStandingsByLeague', () => {
       Parameters<typeof getStandingsByLeague>[0]['client']
     >;
 
-    const result = await getStandingsByLeague({ leagueId: '10', client });
+    const result = await getStandingsByLeague({ leagueId: '10', seasonId: 10, client });
 
     expect(result).toEqual([]);
     expect(track).toHaveBeenCalledWith(
@@ -140,9 +185,16 @@ describe('getStandingsByLeague', () => {
   it('filters standings by season when seasonId is provided', async () => {
     const client = createSupabaseMock([
       {
+        id: 201,
+        provider_standing_id: 601,
         team_id: '1',
         league_id: 82,
         season_id: 25646,
+        stage_id: null,
+        stage_name: null,
+        group_id: null,
+        group_name: null,
+        standing_rule_id: null,
         position: 1,
         points: 10,
         played: 5,
@@ -163,12 +215,69 @@ describe('getStandingsByLeague', () => {
     expect(client.from('standings').select).toHaveBeenCalledWith(
       expect.stringContaining('position'),
     );
-    expect(client.__orderCalls).toEqual([
-      { column: 'position', options: { ascending: true, nullsFirst: false } },
-    ]);
+    expect(client.__orderCalls).toEqual([{ column: 'id', options: { ascending: true } }]);
+    expect(client.__rangeCalls).toEqual([[0, 499]]);
     expect(client.__eqCalls).toEqual([
       { column: 'league_id', value: 82 },
       { column: 'season_id', value: 25646 },
+    ]);
+  });
+
+  it('paginates standings beyond 500 rows without omission or duplication', async () => {
+    const row = (id: number) => ({
+      id,
+      provider_standing_id: `provider-${id}`,
+      team_id: String(id),
+      league_id: 9,
+      season_id: 10,
+      stage_id: 100,
+      stage_name: 'League',
+      group_id: null,
+      group_name: null,
+      standing_rule_id: null,
+      standing_rule_type_id: null,
+      last_updated: '2026-11-01T00:00:00.000Z',
+      position: id,
+      points: 0,
+      played: 0,
+      won: 0,
+      draw: 0,
+      lost: 0,
+      goals_for: 0,
+      goals_against: 0,
+      form: null,
+      team: { id: String(id), name: `Team ${id}`, logo: null },
+    });
+    const pages = [Array.from({ length: 500 }, (_, index) => row(index + 1)), [row(501)]];
+    const ranges: Array<[number, number]> = [];
+    let requestedPage = 0;
+    const builder: any = {
+      select: () => builder,
+      eq: () => builder,
+      order: () => builder,
+      range: (from: number, to: number) => {
+        ranges.push([from, to]);
+        requestedPage = ranges.length - 1;
+        return builder;
+      },
+      abortSignal: () => builder,
+      then: (resolve: (value: unknown) => unknown, reject: (reason: unknown) => unknown) =>
+        Promise.resolve({ data: pages[requestedPage], error: null }).then(resolve, reject),
+    };
+    const client = { from: () => builder };
+
+    const result = await getStandingsByLeague({
+      leagueId: '9',
+      seasonId: 10,
+      client: client as never,
+    });
+
+    expect(result).toHaveLength(501);
+    expect(new Set(result.map((standing) => standing.id)).size).toBe(501);
+    expect(result.at(-1)?.id).toBe(501);
+    expect(ranges).toEqual([
+      [0, 499],
+      [500, 999],
     ]);
   });
 
@@ -178,7 +287,7 @@ describe('getStandingsByLeague', () => {
       Parameters<typeof getStandingsByLeague>[0]['client']
     >;
 
-    await expect(getStandingsByLeague({ leagueId: '9', client })).rejects.toThrow(
+    await expect(getStandingsByLeague({ leagueId: '9', seasonId: 1, client })).rejects.toThrow(
       'Si è verificato un errore imprevisto.',
     );
 
@@ -195,7 +304,7 @@ describe('getStandingsByLeague', () => {
       Parameters<typeof getStandingsByLeague>[0]['client']
     >;
 
-    await expect(getStandingsByLeague({ leagueId: '16', client })).rejects.toThrow(
+    await expect(getStandingsByLeague({ leagueId: '16', seasonId: 1, client })).rejects.toThrow(
       'Si è verificato un errore imprevisto.',
     );
 
@@ -211,7 +320,7 @@ describe('getStandingsByLeague', () => {
       Parameters<typeof getStandingsByLeague>[0]['client']
     >;
 
-    await expect(getStandingsByLeague({ leagueId: '11', client })).rejects.toThrow(
+    await expect(getStandingsByLeague({ leagueId: '11', seasonId: 1, client })).rejects.toThrow(
       'Si è verificato un errore imprevisto.',
     );
 
@@ -227,7 +336,7 @@ describe('getStandingsByLeague', () => {
       Parameters<typeof getStandingsByLeague>[0]['client']
     >;
 
-    await expect(getStandingsByLeague({ leagueId: '12', client })).rejects.toThrow(
+    await expect(getStandingsByLeague({ leagueId: '12', seasonId: 1, client })).rejects.toThrow(
       'Si è verificato un errore imprevisto.',
     );
 
@@ -243,7 +352,7 @@ describe('getStandingsByLeague', () => {
       Parameters<typeof getStandingsByLeague>[0]['client']
     >;
 
-    await expect(getStandingsByLeague({ leagueId: '13', client })).rejects.toThrow(
+    await expect(getStandingsByLeague({ leagueId: '13', seasonId: 1, client })).rejects.toThrow(
       'Si è verificato un errore imprevisto.',
     );
 
@@ -255,19 +364,11 @@ describe('getStandingsByLeague', () => {
 
   it('propagates abort errors without tracking', async () => {
     const abortErr = new DOMException('Aborted', 'AbortError');
-    const builder = {
-      eq: jest.fn(),
-      order: jest.fn(),
-    };
-    builder.eq.mockReturnValue(builder);
-    builder.order.mockRejectedValue(abortErr);
-    const select = jest.fn().mockReturnValue(builder);
-    const from = jest.fn().mockReturnValue({ select });
-    const client = { from } as unknown as NonNullable<
-      Parameters<typeof getStandingsByLeague>[0]['client']
-    >;
+    const client = createRejectedClient(abortErr);
 
-    await expect(getStandingsByLeague({ leagueId: '5', client })).rejects.toThrow(abortErr);
+    await expect(getStandingsByLeague({ leagueId: '5', seasonId: 1, client })).rejects.toThrow(
+      abortErr,
+    );
 
     expect(track).not.toHaveBeenCalledWith(
       'Leagues.Standings.Fetch.Error',
@@ -276,19 +377,9 @@ describe('getStandingsByLeague', () => {
   });
 
   it('classifies unexpected network errors', async () => {
-    const builder = {
-      eq: jest.fn(),
-      order: jest.fn(),
-    };
-    builder.eq.mockReturnValue(builder);
-    builder.order.mockRejectedValue(new Error('network timeout'));
-    const select = jest.fn().mockReturnValue(builder);
-    const from = jest.fn().mockReturnValue({ select });
-    const client = { from } as unknown as NonNullable<
-      Parameters<typeof getStandingsByLeague>[0]['client']
-    >;
+    const client = createRejectedClient(new Error('network timeout'));
 
-    await expect(getStandingsByLeague({ leagueId: '7', client })).rejects.toThrow(
+    await expect(getStandingsByLeague({ leagueId: '7', seasonId: 1, client })).rejects.toThrow(
       'Problema di rete. Controlla la connessione e riprova.',
     );
 
@@ -299,19 +390,9 @@ describe('getStandingsByLeague', () => {
   });
 
   it('classifies unexpected non-network errors', async () => {
-    const builder = {
-      eq: jest.fn(),
-      order: jest.fn(),
-    };
-    builder.eq.mockReturnValue(builder);
-    builder.order.mockRejectedValue(new Error('boom'));
-    const select = jest.fn().mockReturnValue(builder);
-    const from = jest.fn().mockReturnValue({ select });
-    const client = { from } as unknown as NonNullable<
-      Parameters<typeof getStandingsByLeague>[0]['client']
-    >;
+    const client = createRejectedClient(new Error('boom'));
 
-    await expect(getStandingsByLeague({ leagueId: '8', client })).rejects.toThrow(
+    await expect(getStandingsByLeague({ leagueId: '8', seasonId: 1, client })).rejects.toThrow(
       'Si è verificato un errore imprevisto.',
     );
 
@@ -327,7 +408,7 @@ describe('getStandingsByLeague', () => {
       Parameters<typeof getStandingsByLeague>[0]['client']
     >;
 
-    await expect(getStandingsByLeague({ leagueId: '14', client })).rejects.toThrow(
+    await expect(getStandingsByLeague({ leagueId: '14', seasonId: 1, client })).rejects.toThrow(
       'Si è verificato un errore imprevisto.',
     );
 
@@ -343,7 +424,7 @@ describe('getStandingsByLeague', () => {
       Parameters<typeof getStandingsByLeague>[0]['client']
     >;
 
-    await expect(getStandingsByLeague({ leagueId: '15', client })).rejects.toThrow(
+    await expect(getStandingsByLeague({ leagueId: '15', seasonId: 1, client })).rejects.toThrow(
       'Si è verificato un errore imprevisto.',
     );
 

@@ -1,30 +1,26 @@
-// File: src/modules/leagues/standings/screens/StandingsScreen.tsx
-// Descrizione: Orchestratore della tab "Classifica" per il dominio leagues.
-// Responsabilità: Collegare hook di dati, logger/analytics e render table + toggle view.
-// Utilizzo: import { StandingsScreen } from '@/src/modules/leagues/standings/screens/StandingsScreen';
-
-// Import librerie di base
 import { useQueryClient } from '@tanstack/react-query';
-import React, { useEffect, useMemo } from 'react';
-import { View } from 'react-native';
-import type { ViewStyle } from 'react-native';
+import React, { useEffect, useMemo, useState } from 'react';
+import { Modal, Pressable, ScrollView, View } from 'react-native';
+import type { TextStyle, ViewStyle } from 'react-native';
 
-// Import helper/utilità
 import { useLeaguePerfOpen } from '@/modules/leagues/utils/useLeaguePerfOpen';
-import { AppEmptyState, AppErrorState, QueryState } from '@/shared/ui/states';
+import { AppEmptyState, AppErrorState } from '@/shared/ui/states';
 import { track } from '@/src/core/analytics';
 import { isLeaguesStandingsEnabled } from '@/src/core/flags';
 import { t } from '@/src/core/i18n';
-import { useAppTheme } from '@/src/core/theme';
-// Prefetch Team Overview (per navigazione più rapida dalla classifica)
+import { Text, useAppTheme } from '@/src/core/theme';
 import { prefetchTeamOverview } from '@/src/modules/team/overview/services/prefetch';
 import { FeatureDisabledView } from '@/src/shared/components/FeatureDisabledView';
 
-// Import componenti/moduli interni
 import { LoadingState } from '../components/LoadingState';
+import { StandingRuleLegend } from '../components/StandingRuleLegend';
 import { StandingsTable } from '../components/StandingsTable';
 import { ViewModeToggle } from '../components/ViewModeToggle';
-import { useStandingsViews } from '../hooks/useStandingsViews';
+import {
+  useStandingsViews,
+  type StandingsView,
+  type ViewSortColumn,
+} from '../hooks/useStandingsViews';
 import { registerStandingsI18n, st } from '../i18n/register';
 
 export interface StandingsScreenProps {
@@ -33,137 +29,432 @@ export interface StandingsScreenProps {
   onNavigateTeam?: (teamId: string) => void;
 }
 
+type PickerOption = { key: string; label: string };
+type PickerKind = 'stage' | 'group' | 'sort' | null;
+
+const SORT_COLUMNS: Record<StandingsView, ViewSortColumn[]> = {
+  general: [
+    'position',
+    'played',
+    'won',
+    'draw',
+    'lost',
+    'goalsFor',
+    'goalsAgainst',
+    'goalDifference',
+    'points',
+  ],
+  home: [
+    'position',
+    'played',
+    'won',
+    'draw',
+    'lost',
+    'goalsFor',
+    'goalsAgainst',
+    'goalDifference',
+    'points',
+  ],
+  away: [
+    'position',
+    'played',
+    'won',
+    'draw',
+    'lost',
+    'goalsFor',
+    'goalsAgainst',
+    'goalDifference',
+    'points',
+  ],
+  form: [
+    'formPoints',
+    'played',
+    'won',
+    'draw',
+    'lost',
+    'goalsFor',
+    'goalsAgainst',
+    'goalDifference',
+  ],
+};
+
+function sortLabel(column: ViewSortColumn): string {
+  const labels: Record<ViewSortColumn, string> = {
+    position: st('sort.position', 'Rank'),
+    played: st('table.played', 'Played'),
+    won: st('table.won', 'Won'),
+    draw: st('table.draw', 'Drawn'),
+    lost: st('table.lost', 'Lost'),
+    goalsFor: st('table.goalsFor', 'Goals for'),
+    goalsAgainst: st('table.goalsAgainst', 'Goals against'),
+    goalDifference: st('table.goalDiff', 'Goal difference'),
+    points: st('table.points', 'Points'),
+    formPoints: st('table.formPoints', 'Form points'),
+  };
+  return labels[column];
+}
+
 export function StandingsScreen({ leagueId, seasonId, onNavigateTeam }: StandingsScreenProps) {
   registerStandingsI18n();
   const s = useStandingsViews(leagueId, seasonId);
   const queryClient = useQueryClient();
   const theme = useAppTheme();
   const enabled = isLeaguesStandingsEnabled();
-  const styles = useMemo(() => {
-    const next: { container: ViewStyle } = {
-      container: { backgroundColor: theme.colors.transparent, flex: 1, padding: theme.spacing.lg },
-    };
-    return next;
-  }, [theme]);
+  const [picker, setPicker] = useState<PickerKind>(null);
+  const [detailsRow, setDetailsRow] = useState<(typeof s.rows)[number] | null>(null);
+  const styles = useMemo(
+    () => ({
+      container: {
+        backgroundColor: theme.colors.transparent,
+        flex: 1,
+        minHeight: 0,
+        padding: theme.spacing.lg,
+      } as ViewStyle,
+      selectorRow: {
+        flexDirection: 'row',
+        gap: theme.spacing.sm,
+        marginBottom: theme.spacing.md,
+      } as ViewStyle,
+      selector: {
+        alignItems: 'center',
+        borderColor: theme.colors.border,
+        borderRadius: theme.radius.md,
+        borderWidth: 1,
+        flex: 1,
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        padding: theme.spacing.sm,
+      } as ViewStyle,
+      actionRow: {
+        alignItems: 'center',
+        flexDirection: 'row',
+        gap: theme.spacing.sm,
+        justifyContent: 'flex-end',
+        marginBottom: theme.spacing.sm,
+      } as ViewStyle,
+      action: {
+        borderColor: theme.colors.border,
+        borderRadius: theme.radius.md,
+        borderWidth: 1,
+        paddingHorizontal: theme.spacing.md,
+        paddingVertical: theme.spacing.sm,
+      } as ViewStyle,
+      modalBackdrop: {
+        alignItems: 'center',
+        backgroundColor: 'rgba(0,0,0,0.55)',
+        flex: 1,
+        justifyContent: 'center',
+        padding: theme.spacing.xl,
+      } as ViewStyle,
+      modalCard: {
+        backgroundColor: theme.colors.surface,
+        borderRadius: theme.radius.lg,
+        maxHeight: '80%',
+        padding: theme.spacing.lg,
+        width: '100%',
+      } as ViewStyle,
+      modalTitle: {
+        color: theme.colors.textPrimary,
+        fontFamily: theme.fonts.bold,
+        fontSize: theme.fontSizes.lg,
+        marginBottom: theme.spacing.md,
+      } as const,
+      modalOption: {
+        borderBottomColor: theme.colors.border,
+        borderBottomWidth: 1,
+        paddingVertical: theme.spacing.md,
+      } as ViewStyle,
+      status: {
+        alignItems: 'center',
+        flex: 1,
+        justifyContent: 'center',
+        padding: theme.spacing.lg,
+      } as ViewStyle,
+      detailRow: {
+        borderBottomColor: theme.colors.border,
+        borderBottomWidth: 1,
+        paddingVertical: theme.spacing.sm,
+      } as ViewStyle,
+      statusMessage: {
+        color: theme.colors.textMuted,
+        marginTop: theme.spacing.sm,
+        textAlign: 'center',
+      } as TextStyle,
+      rankingNote: {
+        color: theme.colors.textMuted,
+        fontSize: theme.fontSizes.xs,
+        marginBottom: theme.spacing.sm,
+      } as TextStyle,
+    }),
+    [theme],
+  );
 
-  // Calcola una piccola shortlist di team su cui fare prefetch (top N)
-  const shortlist = useMemo(() => {
-    if (!s.rows || s.rows.length === 0) return [] as Array<{ id: string; name?: string }>;
-    // Nota: con max ~20 squadre, prefetch limitato a 6 mantiene costi bassi e buon impatto UX
-    return s.rows.slice(0, 6).map((row) => ({ id: row.teamId, name: row.name }));
-  }, [s.rows]);
+  const selectedStage = s.selectedContext?.stageId ?? null;
+  const stageOptions = s.stageContexts.map((context) => ({
+    key: context.key,
+    label: context.stageName?.trim() || context.stageId || st('context.unnamedStage', 'Stage'),
+  }));
+  const groupContexts = s.contexts.filter((context) => context.stageId === selectedStage);
+  const groupOptions = groupContexts.map((context) => ({
+    key: context.key,
+    label: context.groupName?.trim() || context.groupId || st('context.unnamedGroup', 'Group'),
+  }));
+  const sortOptions: PickerOption[] = SORT_COLUMNS[s.view].map((column) => ({
+    key: column,
+    label: sortLabel(column),
+  }));
+  const pickerOptions =
+    picker === 'stage' ? stageOptions : picker === 'group' ? groupOptions : sortOptions;
+  const pickerTitle =
+    picker === 'stage'
+      ? st('context.chooseStage', 'Choose stage')
+      : picker === 'group'
+        ? st('context.chooseGroup', 'Choose group')
+        : st('sort.title', 'Sort by');
 
-  const standingsPerf = useMemo(() => {
-    const rowsCount = s.rows?.length ?? 0;
-    const status = !enabled
-      ? 'disabled'
-      : s.error
-        ? 'error'
-        : rowsCount === 0
-          ? 'empty'
-          : 'success';
-
-    return {
-      metrics: {
-        prefetchTeamsCount: shortlist.length,
-        rowsCount,
-        viewMode: s.view,
-      },
-      status,
-    } as const;
-  }, [enabled, s.rows?.length, s.error, s.view, shortlist.length]);
-
+  const shortlist = useMemo(
+    () => s.rows.slice(0, 6).map((row) => ({ id: row.teamId, name: row.name })),
+    [s.rows],
+  );
+  const perfStatus = !enabled
+    ? 'disabled'
+    : s.state === 'error'
+      ? 'error'
+      : s.state === 'available'
+        ? 'success'
+        : 'empty';
   useLeaguePerfOpen({
     analyticsEvent: 'Leagues.Standings.Perf.Open',
-    loading: enabled ? s.isLoading : false,
-    metrics: standingsPerf.metrics,
+    loading: enabled && s.isLoading,
+    metrics: { prefetchTeamsCount: shortlist.length, rowsCount: s.rows.length, viewMode: s.view },
     scope: 'leagues.standings',
-    status: standingsPerf.status,
+    status: perfStatus,
   });
 
   useEffect(() => {
-    if (!enabled) return;
-    track('Leagues.Standings.Opened', { leagueId, seasonId: seasonId ?? null });
+    if (enabled) track('Leagues.Standings.Opened', { leagueId, seasonId: seasonId ?? null });
   }, [enabled, leagueId, seasonId]);
-
-  // Prefetch dei dati principali della schermata Team Overview per i primi team in classifica
   useEffect(() => {
-    if (!shortlist.length) return;
-    shortlist.forEach(({ id, name }) => {
-      void prefetchTeamOverview(queryClient, { teamId: id, teamName: name });
-    });
+    shortlist.forEach(
+      ({ id, name }) => void prefetchTeamOverview(queryClient, { teamId: id, teamName: name }),
+    );
   }, [queryClient, shortlist]);
 
   if (!enabled) {
     return (
       <View style={styles.container} testID="screen.league.standings.disabled">
         <FeatureDisabledView
-          title={st('disabled.title', 'Classifica non disponibile')}
-          description={st('disabled.description', 'La classifica è temporaneamente disabilitata.')}
+          title={st('disabled.title', 'Standings not available')}
+          description={st('disabled.description', 'Standings are temporarily disabled.')}
         />
       </View>
     );
   }
 
+  const selectOption = (key: string) => {
+    if (picker === 'stage') {
+      const context = s.stageContexts.find((item) => item.key === key);
+      if (context) s.setStage(context.stageId);
+    } else if (picker === 'group') {
+      const context = s.contexts.find((item) => item.key === key);
+      if (context) s.setContext(context);
+    } else if (picker === 'sort') {
+      s.setSort(key as ViewSortColumn);
+    }
+    setPicker(null);
+  };
+
+  const statePanel =
+    s.state === 'loading' ? (
+      <View style={styles.status} testID="screen.league.standings.loading">
+        <LoadingState />
+      </View>
+    ) : s.state === 'error' ? (
+      <View style={styles.status} testID="screen.league.standings.error">
+        <AppErrorState
+          title={t('common.errorTitle', 'Error')}
+          subtitle={s.error ?? t('common.error', 'An error occurred')}
+          onRetry={() => void s.refetch()}
+          retryLabel={t('common.retry', 'Retry')}
+          debugMessage={s.error ?? undefined}
+          retryTestID="standings.error.retry"
+        />
+      </View>
+    ) : s.state === 'empty' ? (
+      <View style={styles.status} testID="screen.league.standings.empty">
+        <AppEmptyState title={st('empty', 'No data available')} />
+      </View>
+    ) : s.state === 'insufficient' ? (
+      <View style={styles.status} testID="screen.league.standings.insufficient">
+        <AppEmptyState title={st('state.insufficient', 'Standings cannot be verified')} />
+        <Text style={styles.statusMessage}>
+          {st(
+            `reason.${s.insufficientReason ?? 'generic'}`,
+            'The data for this view is incomplete or cannot be verified.',
+          )}
+        </Text>
+      </View>
+    ) : null;
+
   return (
-    <QueryState
-      isLoading={s.isLoading}
-      error={s.error ?? null}
-      isEmpty={!s.rows || s.rows.length === 0}
-      renderLoading={() => (
-        <View style={styles.container} testID="screen.league.standings.loading">
-          <LoadingState />
-        </View>
-      )}
-      renderError={(error) => (
-        <View style={styles.container} testID="screen.league.standings.error">
-          <AppErrorState
-            title={t('common.errorTitle', 'Errore')}
-            subtitle={
-              typeof error === 'string'
-                ? error
-                : (s.error ?? t('common.error', 'Si è verificato un errore'))
-            }
-            onRetry={() => s.refetch()}
-            retryLabel={t('common.retry', 'Riprova')}
-            debugMessage={typeof error === 'string' ? error : undefined}
-            retryTestID="standings.error.retry"
-          />
-        </View>
-      )}
-      renderEmpty={() => (
-        <View style={styles.container} testID="screen.league.standings.empty">
-          <AppEmptyState title={st('empty', 'Nessun dato disponibile')} />
-        </View>
-      )}
-    >
-      <View style={styles.container} testID="screen.league.standings">
-        <ViewModeToggle view={s.view} onChange={s.setView} splitsReady={s.splitsReady} />
+    <View style={styles.container} testID="screen.league.standings">
+      <View style={styles.selectorRow}>
+        {stageOptions.length > 1 ? (
+          <Pressable
+            style={styles.selector}
+            accessibilityRole="button"
+            onPress={() => setPicker('stage')}
+            testID="standings.context.stage"
+          >
+            <Text style={{ color: theme.colors.textPrimary }}>
+              {st('context.stage', 'Stage')}:{' '}
+              {s.selectedContext?.stageName || s.selectedContext?.stageId}
+            </Text>
+            <Text style={{ color: theme.colors.textMuted }}>⌄</Text>
+          </Pressable>
+        ) : null}
+        {groupOptions.length > 1 ? (
+          <Pressable
+            style={styles.selector}
+            accessibilityRole="button"
+            onPress={() => setPicker('group')}
+            testID="standings.context.group"
+          >
+            <Text style={{ color: theme.colors.textPrimary }}>
+              {st('context.group', 'Group')}:{' '}
+              {s.selectedContext?.groupName || s.selectedContext?.groupId}
+            </Text>
+            <Text style={{ color: theme.colors.textMuted }}>⌄</Text>
+          </Pressable>
+        ) : null}
+      </View>
+      <ViewModeToggle view={s.view} onChange={s.setView} />
+      <View style={styles.actionRow}>
+        <Pressable
+          style={styles.action}
+          accessibilityRole="button"
+          onPress={() => setPicker('sort')}
+          testID="standings.sort.open"
+        >
+          <Text style={{ color: theme.colors.textPrimary }}>
+            {st('sort.title', 'Sort by')}: {sortLabel(s.sortColumn)} (
+            {s.sortDirection === 'asc' ? '↑' : '↓'})
+          </Text>
+        </Pressable>
+        <Pressable
+          style={styles.action}
+          accessibilityRole="button"
+          onPress={s.resetSort}
+          testID="standings.sort.reset"
+        >
+          <Text style={{ color: theme.colors.textPrimary }}>{st('sort.reset', 'Reset order')}</Text>
+        </Pressable>
+      </View>
+      {s.state === 'available' && s.view === 'general' ? (
+        <Text style={styles.rankingNote}>
+          {st(
+            'rank.providerDescription',
+            'Provider standings; not independently verified as official.',
+          )}
+        </Text>
+      ) : s.state === 'available' && s.view !== 'general' ? (
+        <Text style={styles.rankingNote}>
+          {s.view === 'form'
+            ? s.comparableFormSample
+              ? st(
+                  'rank.formDescription',
+                  'Form ranking: form points, goal difference, then goals for.',
+                )
+              : st(
+                  'rank.formUnranked',
+                  'Form rank unavailable because team samples differ; real results and sample counts are shown.',
+                )
+            : st(
+                'rank.derivedDescription',
+                'Statistical ranking: points, goal difference, then goals for. Ties share a rank.',
+              )}
+        </Text>
+      ) : null}
+      {statePanel ?? (
         <StandingsTable
           rows={s.rows}
           view={s.view}
           sortColumn={s.sortColumn}
           sortDirection={s.sortDirection}
           onSort={s.setSort}
-          onRowPress={(tid) => {
-            if (tid) {
-              const row = s.rows.find((r) => r.teamId === tid);
-              void prefetchTeamOverview(queryClient, {
-                teamId: tid,
-                teamName: row?.name,
-                force: true,
-                cooldownMs: 0,
-              });
-            }
+          onFormDetailsPress={setDetailsRow}
+          onRowPress={(teamId) => {
+            const row = s.rows.find((item) => item.teamId === teamId);
+            void prefetchTeamOverview(queryClient, {
+              teamId,
+              teamName: row?.name,
+              force: true,
+              cooldownMs: 0,
+            });
             track('Leagues.Standings.Navigate.Team', {
               leagueId,
               seasonId: seasonId ?? null,
-              teamId: tid,
+              teamId,
             });
-            onNavigateTeam?.(tid);
+            onNavigateTeam?.(teamId);
           }}
         />
-      </View>
-    </QueryState>
+      )}
+      {s.state === 'available' && s.view === 'general' ? (
+        <StandingRuleLegend rows={s.rows} />
+      ) : null}
+
+      <Modal
+        visible={picker !== null}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setPicker(null)}
+      >
+        <Pressable style={styles.modalBackdrop} onPress={() => setPicker(null)}>
+          <Pressable style={styles.modalCard} onPress={(event) => event.stopPropagation()}>
+            <Text style={styles.modalTitle}>{pickerTitle}</Text>
+            <ScrollView>
+              {pickerOptions.map((option) => (
+                <Pressable
+                  key={option.key}
+                  style={styles.modalOption}
+                  onPress={() => selectOption(option.key)}
+                  testID={`standings.picker.option.${option.key}`}
+                >
+                  <Text style={{ color: theme.colors.textPrimary }}>{option.label}</Text>
+                </Pressable>
+              ))}
+            </ScrollView>
+          </Pressable>
+        </Pressable>
+      </Modal>
+
+      <Modal
+        visible={detailsRow !== null}
+        transparent
+        animationType="slide"
+        onRequestClose={() => setDetailsRow(null)}
+      >
+        <Pressable style={styles.modalBackdrop} onPress={() => setDetailsRow(null)}>
+          <Pressable style={styles.modalCard} onPress={(event) => event.stopPropagation()}>
+            <Text style={styles.modalTitle}>
+              {detailsRow?.name} · {st('table.lastFive', 'Last 5')}
+            </Text>
+            <ScrollView>
+              {detailsRow?.formFixtures.map((fixture) => (
+                <View key={fixture.fixtureId} style={styles.detailRow}>
+                  <Text style={{ color: theme.colors.textPrimary }}>
+                    {fixture.result} · {fixture.opponentName} · {fixture.score}
+                  </Text>
+                  <Text style={{ color: theme.colors.textMuted }}>
+                    {new Date(fixture.date).toLocaleString()}
+                  </Text>
+                </View>
+              ))}
+            </ScrollView>
+          </Pressable>
+        </Pressable>
+      </Modal>
+    </View>
   );
 }

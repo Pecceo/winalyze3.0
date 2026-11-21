@@ -1,10 +1,6 @@
-// File: src/modules/leagues/standings/__tests__/StandingsTable.ui.spec.tsx
-// Descrizione: Test UI per StandingsTable (viste, forma, sort, row press e legenda).
-
 import { ThemeProvider } from '@shopify/restyle';
 import { fireEvent, render } from '@testing-library/react-native';
 import React from 'react';
-import { StyleSheet } from 'react-native';
 
 import { baseTheme } from '@/core/theme/theme';
 
@@ -15,15 +11,19 @@ jest.mock('react-native-safe-area-context', () => ({
   useSafeAreaInsets: () => ({ bottom: 0, left: 0, right: 0, top: 0 }),
 }));
 
-const row = (over: Partial<StandingsViewRow> = {}): StandingsViewRow => ({
+const makeRow = (overrides: Partial<StandingsViewRow> = {}): StandingsViewRow => ({
+  rowKey: '10:20:1',
+  contextKey: '10:20',
   teamId: '1',
   name: 'Team A',
   logo: null,
   position: 1,
-  officialPosition: 1,
+  rankKind: 'provider',
+  standingRuleId: null,
   ruleTypeId: null,
   form: 'WWDLW',
   formResults: ['W', 'W', 'D', 'L', 'W'],
+  formSample: 5,
   formPoints: 10,
   played: 10,
   won: 8,
@@ -33,117 +33,125 @@ const row = (over: Partial<StandingsViewRow> = {}): StandingsViewRow => ({
   goalsAgainst: 12,
   goalDifference: 12,
   points: 25,
-  avgGoals: 3.1,
-  over25Pct: 70,
-  bttsPct: 40,
-  ...over,
+  formFixtures: [
+    {
+      fixtureId: 'fixture-1',
+      date: '2026-11-19T12:00:00.000Z',
+      result: 'W',
+      opponentId: '2',
+      opponentName: 'Team B',
+      score: '2-0',
+      venue: 'home',
+      goalsFor: 2,
+      goalsAgainst: 0,
+    },
+  ],
+  ...overrides,
 });
 
-const rows: StandingsViewRow[] = [
-  row({ ruleTypeId: 180 }),
-  row({
+const rows = [
+  makeRow(),
+  makeRow({
+    rowKey: '10:20:2',
     teamId: '2',
     name: 'Team B',
     position: 2,
-    officialPosition: 2,
     goalDifference: -3,
     points: 14,
-    avgGoals: 2.2,
-    over25Pct: 40,
-    bttsPct: 30,
   }),
 ];
 
-describe('StandingsTable UI', () => {
+describe('StandingsTable', () => {
   const renderWithTheme = (ui: React.ReactElement) =>
     render(<ThemeProvider theme={baseTheme}>{ui}</ThemeProvider>);
 
-  it('renders general view with result and goal columns', () => {
-    const onSort = jest.fn();
+  it('keeps team and rank fixed while the metrics pane scrolls horizontally', () => {
     const onRowPress = jest.fn();
-    const { getByTestId, getByText, queryByText } = renderWithTheme(
+    const { getByTestId, getByText, queryByTestId } = renderWithTheme(
       <StandingsTable
         rows={rows}
         view="general"
         sortColumn="position"
         sortDirection="asc"
-        onSort={onSort}
+        onSort={jest.fn()}
         onRowPress={onRowPress}
       />,
     );
 
     expect(getByText('Team A')).toBeTruthy();
     expect(getByText('25')).toBeTruthy();
-    for (const column of ['G', 'V', 'N', 'P', 'GF', 'GS', 'Pt']) {
-      expect(getByText(column)).toBeTruthy();
-    }
-    expect(getByTestId('sort-won')).toBeTruthy();
-    expect(getByTestId('sort-draw')).toBeTruthy();
-    expect(getByTestId('sort-lost')).toBeTruthy();
-    expect(getByTestId('sort-goalsFor')).toBeTruthy();
-    expect(getByTestId('sort-goalsAgainst')).toBeTruthy();
-    expect(StyleSheet.flatten(getByTestId('standings.row.1').props.style).backgroundColor).toBe(
-      baseTheme.colors.transparent,
-    );
-    expect(getByTestId('standings.rankHeader')).toBeTruthy();
     expect(getByTestId('standings.rank.1')).toBeTruthy();
-    expect(queryByText('Forma')).toBeNull();
-    expect(queryByText('DR')).toBeNull();
-    // legenda presente (una riga ha rule 180 -> Champions League)
-    expect(getByTestId('standings.legend')).toBeTruthy();
-
-    fireEvent.press(getByTestId('sort-points'));
-    expect(onSort).toHaveBeenCalledWith('points');
-
+    expect(getByTestId('standings.scroll.header')).toBeTruthy();
+    expect(getByTestId('standings.scroll.1')).toBeTruthy();
+    expect(queryByTestId('sort-points')).toBeNull();
     fireEvent.press(getByTestId('row-0'));
     expect(onRowPress).toHaveBeenCalledWith('1');
   });
 
-  it('renders form view with transparent result chips and form points', () => {
-    const { getAllByTestId, getByText, queryByTestId, getByTestId } = renderWithTheme(
+  it('shows identified Form details, sample points and the statistical rank column', () => {
+    const onFormDetailsPress = jest.fn();
+    const formRows = rows.map((row) => ({ ...row, rankKind: 'statistical' as const, position: 1 }));
+    const { getByTestId } = renderWithTheme(
       <StandingsTable
-        rows={rows}
+        rows={formRows}
         view="form"
         sortColumn="formPoints"
         sortDirection="desc"
         onSort={jest.fn()}
         onRowPress={jest.fn()}
+        onFormDetailsPress={onFormDetailsPress}
       />,
     );
-
-    expect(getByText('Ultime 5')).toBeTruthy();
-    expect(getByText('Pt5')).toBeTruthy();
-    expect(getByText('Squadra')).toBeTruthy();
-    expect(queryByTestId('standings.legend')).toBeNull();
-    expect(queryByTestId('standings.rankHeader')).toBeNull();
-    expect(queryByTestId('standings.rank.1')).toBeNull();
-    expect(StyleSheet.flatten(getByTestId('standings.row.1').props.style).backgroundColor).toBe(
-      baseTheme.colors.transparent,
-    );
-    expect(getByTestId('standings.form.1')).toBeTruthy();
-    expect(getByTestId('sort-formPoints')).toBeTruthy();
-    expect(queryByTestId('sort-over25')).toBeNull();
-
-    getAllByTestId(/standings\.formResult\./).forEach((chip) => {
-      expect(StyleSheet.flatten(chip.props.style).backgroundColor).toBe(
-        baseTheme.colors.transparent,
-      );
-    });
+    expect(getByTestId('standings.header.formResults')).toBeTruthy();
+    expect(getByTestId('standings.header.formPoints')).toBeTruthy();
+    expect(getByTestId('standings.rankHeader')).toBeTruthy();
+    expect(getByTestId('standings.rank.1')).toBeTruthy();
+    fireEvent.press(getByTestId('standings.form.1'));
+    expect(onFormDetailsPress).toHaveBeenCalledWith(formRows[0]);
   });
 
-  it('renders venue view without form column', () => {
-    const { queryByTestId, getByTestId } = renderWithTheme(
+  it('marks a team when a known provider qualification rule is present', () => {
+    const { getByTestId } = renderWithTheme(
       <StandingsTable
-        rows={rows}
-        view="home"
-        sortColumn="points"
-        sortDirection="desc"
+        rows={[makeRow({ standingRuleId: 'rule-180', ruleTypeId: 180 })]}
+        view="general"
+        sortColumn="position"
+        sortDirection="asc"
         onSort={jest.fn()}
         onRowPress={jest.fn()}
       />,
     );
 
-    expect(getByTestId('sort-goalDifference')).toBeTruthy();
-    expect(queryByTestId('standings.legend')).toBeNull();
+    expect(getByTestId('row-0').props.accessibilityLabel).toContain('UEFA Champions League');
+  });
+
+  it('does not mark a team when the provider rule reference is missing', () => {
+    const { getByTestId } = renderWithTheme(
+      <StandingsTable
+        rows={[makeRow({ ruleTypeId: 180 })]}
+        view="general"
+        sortColumn="position"
+        sortDirection="asc"
+        onSort={jest.fn()}
+        onRowPress={jest.fn()}
+      />,
+    );
+
+    expect(getByTestId('row-0').props.accessibilityLabel).toBe('1: Team A; Pt 25');
+  });
+
+  it('does not apply provider qualification zones to derived views', () => {
+    const { getByTestId } = renderWithTheme(
+      <StandingsTable
+        rows={[makeRow({ standingRuleId: 'rule-180', ruleTypeId: 180, rankKind: 'statistical' })]}
+        view="home"
+        sortColumn="position"
+        sortDirection="asc"
+        onSort={jest.fn()}
+        onRowPress={jest.fn()}
+      />,
+    );
+
+    expect(getByTestId('row-0').props.accessibilityLabel).toBe('1: Team A; Pt 25');
   });
 });

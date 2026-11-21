@@ -1,0 +1,94 @@
+# APP-10 execution index
+
+## Normative source
+
+The direct source of truth for this work is the user-approved, untracked package in the untouched primary checkout at `C:\winalyze\provvisoria\app10\`:
+
+- `00_LEGGIMI_PRIMA.md` for package scope and authority.
+- `Documenti/APP-10_Decisioni_APPROVATE.md` for D-01–D-10.
+- `Documenti/APP-10_Matrice_Test_e_Gate.md` for G1–G3, T01–T16, and the documented completion gates.
+- `Documenti/APP-10_Evidenze_e_Dipendenze.md` for audit findings and dependencies.
+
+The package is deliberately absent from this clean worktree; do not copy it into or edit it from this worktree. Read the source files at the path above. Those documents remain the sole functional specification and must not be changed by this work. This index only locates the approved material, records the executable file perimeter below, and makes the user's latest instruction explicit: implement APP-10 and complete technical verification; the user participates in final aesthetic refinement.
+
+## Allowed files
+
+- `src/modules/leagues/standings/**`
+- `app/league/[id]/(tabs)/standings.tsx`
+- `src/types/supabase.ts` only for narrowly scoped, necessary type alignment; no unrelated generated churn.
+- Targeted tests under `src/modules/leagues/standings/**/__tests__/**` and its route test when touched behavior requires it.
+- This execution index.
+
+## Exclusions and gates
+
+- Do not edit `C:\winalyze\provvisoria\app10\**` or copy its untracked/user-owned files into this worktree.
+- Keep APP-08, APP-09, shared scroll/navigation interfaces, other modules, and global design tokens unchanged. If an indispensable change outside the allowed files is found, document the evidence and stop for a scope decision.
+- Use the current Supabase schema read-only. No SQL/schema/RLS/data mutation, provider writer/scheduler change, workflow change, release, deploy, OTA, TestFlight distribution, commit, push, PR, merge, or publication in this execution bundle.
+- Implement required functional UI, including D-08 horizontal scrolling and fixed position/team columns. Use the approved mockup for structure. Leave aesthetic restyling (including gradients, glow, shadows, and decorative artwork) and final visual approval to the user.
+- Never copy illustrative mockup data. Keep provider, verified official, statistical rank, and UI sort distinct; preserve NULL, errors, empty, and insufficient states.
+- Gate derived availability per `league_id + season_id + stage_id + group_id + view`. Validate whole team membership before ranking, and validate Home/Away separately, including eligible fixtures, W/D/L, GF/GA and special statuses. Unsupported scope returns unavailable/insufficient, never a fabricated zero or a guessed rule.
+- Reuse current shared interfaces. If APP-08/09 regression or a required cross-module change becomes necessary, stop and review scope before editing outside this bundle.
+
+## Validation and completion
+
+- Run targeted standings tests and `npm run module:verify -- leagues-standings`; record exact commands and actual results.
+- Assess T01–T16 from the normative matrix against available evidence. Mark each PASS, FAIL, NOT RUN, or NOT VERIFIABLE; synthetic data does not prove remote/provider behavior.
+- Verify pagination and full-set ranking, context-switch/cache races, view-specific calculation gates, locale coverage, table interactions/accessibility, and no APP-08/09 regression.
+- Complete this execution bundle when the applicable functional outcomes and executable validations pass, all T01–T16 statuses are honestly recorded, and visual aesthetic review is explicitly returned to the user. A failed required validation or unresolved blocking sporting-data rule means it is not complete.
+- Work only in the isolated APP-10 worktree; preserve the main checkout and its existing dirty work. GitHub closeout and release gates remain separate.
+
+## Execution evidence — 2026-11-20
+
+### Implemented
+
+- APP-10 query/data handling, context checks, General/Home/Away/Form views, ranking, sort/reset, error and empty states, table scrolling, identified Form details, zone legend and six locales are implemented within the allowlist. The only shared type change is the narrow APP-10 alignment in `src/types/supabase.ts`.
+- Form comes from identified fixtures in the selected stage. `standings.last_updated` is only a plausibility check; it does not prove when SportMonks supplied the results. In current read-only samples, Form matches in Serie A, Brazil, La Liga, Liga MX Apertura, Argentina Clausura A/B and MLS East/West. It differs for 2 teams in Argentina Apertura A and 4 in Apertura B. The runtime gates Form as insufficient when the fixture sequence and provider string disagree; General, Home and Away remain independently available when their own checks pass.
+- Home/Away totals reconcile to provider standings in the six Argentina/MLS contexts and the sampled Serie A, Brazil, La Liga and Liga MX Apertura contexts. This is snapshot evidence, not a guarantee for every season or future update. `fixtures.stage_id` exists in the current schema; there is no structured `fixtures.group_id`.
+- D-05 displays a zone only in General when that row has both a standing-rule ID and a recognized type. The legend contains only displayed rules; missing and unknown codes remain unclassified and are explained. Current queried associations include Serie A and La Liga UEFA/relegation rules; Brazil Libertadores/Sudamericana rules; Argentina phase groups; MLS conferences; and Liga MX Apertura playoff rules. The Liga MX playoff stages have fixtures but no standings, so no ranking is generated. These are provider classifications, not independent certification of official or mathematically secured qualification.
+- A targeted SELECT for Italy Serie A 2026/27 found type 182 only at positions 18–20 (Monza, Venezia, Udinese), each with its own rule ID in the same stage; no position-17 anomaly was present in this snapshot.
+- D-06 shows no adjustment because no correction/penalty table or covered source is available to APP-10. This does not mean that no penalties exist. The reviewer considers this conservative behavior acceptable with the coverage limit kept explicit; no database/API change was made.
+
+### Local validation
+
+- `npm run module:verify -- leagues-standings` — **PASS**, exit 0; latest run: 13 suites, 66 tests. The module runner includes lint and typecheck. Coverage report: statements 84.95%, branches 69.19%, functions 87.65%, lines 88.47%; no module threshold is asserted.
+- `npx jest --config jest.config.cjs --runInBand --runTestsByPath 'app/league/[id]/(tabs)/__tests__/standings.route.test.tsx'` — **PASS**, exit 0; 1 suite, 2 tests.
+- Targeted tests cover 501-row fixture pagination, stage/group/view cache-key scope, stage switching, Form sequence mismatch and view isolation, identified Form details, sorting/reset, rule labels and accessibility text, unknown/missing rules, legend behavior, and no synthetic ranking when a stage has no standings. The added sort check confirms that a row’s provider rule stays with its team when the order changes. Synthetic tests do not certify every live provider response or device gesture.
+- `npx prettier --write` on the added/changed sort test — **PASS**. `git diff --check` — **PASS** (no whitespace errors).
+
+### T01–T16 assessment
+
+| Test | Status | Evidence / remaining limit |
+| ---- | ------ | --------------------------- |
+| T01 | NOT VERIFIABLE | Current Serie A sample has 20 provider rows, contiguous positions and queried rules; no complete on-device check or broader season history. |
+| T02 | NOT VERIFIABLE | Current La Liga sample was checked; the historical provider-vs-legacy comparison was not completed. |
+| T03 | NOT VERIFIABLE | Four Argentina phase/group contexts and their rows were checked. Apertura A/B Form mismatches are safely gated. Device group switching and all live interactions remain open. |
+| T04 | NOT VERIFIABLE | MLS East/West data and sampled Home/Away totals were checked; conference/inter-conference rules and device switching were not fully exercised. |
+| T05 | NOT VERIFIABLE | Liga MX Apertura rows and playoff stages without standings were checked. No synthetic standings are produced. Other multi-phase competition behavior was not fully exercised. |
+| T06 | NOT VERIFIABLE | Sampled ordinary FT totals reconcile; special-status handling has local tests. Full live competition fixture coverage and device behavior remain open. |
+| T07 | NOT VERIFIABLE | Live Form comparisons and the insufficient-data gate were checked. Fixture-detail behavior was partly seen on the earlier AVD run; not all contexts and device interactions were retested on the current source. |
+| T08 | PASS | Provider and statistical ranking, tie ranks, sort/reset, and row-to-rule association after sorting have local test coverage; sample provider positions are complete. |
+| T09 | PASS | D-05 logic and automatic tests cover recognized, missing and unknown rule codes, context-derived legend, accessibility wording and suppression in derived views. Reviewer accepted the live rule/position evidence. |
+| T10 | NOT VERIFIABLE | Adjustments are suppressed because this app has no verified correction source or coverage. No claim is made that penalties are absent; full adjustment display cannot be certified from current data. |
+| T11 | PASS | Local tests cover separate loading/error/empty/insufficient states and retry behavior. |
+| T12 | NOT VERIFIABLE | Pagination, cache scoping and stage-switch tests pass. Rapid live group changes with a request in flight were not tested end-to-end. |
+| T13 | NOT VERIFIABLE | Component tests cover fixed rank/team columns and horizontal metric panes. Current iPhone gestures, larger text, VoiceOver and visual approval are pending. |
+| T14 | NOT VERIFIABLE | An earlier partial AVD check observed Serie A 2026/27, four views, Form details and vertical scrolling. Sort/reset action, horizontal gestures, fixed-column behavior, group switching, insufficient Form and TalkBack remain open. Latest Maestro launch failed before exercising the screen. |
+| T15 | PASS | No APP-08/09 or shared navigation code was changed. The route suite and team-row navigation test pass. A full cross-module device regression was not run. |
+| T16 | NOT RUN | CI and release/device approval were not run. The user’s iPhone visual review and any later OTA are separate gates. No commit, PR or release was made. |
+
+### State and open gates
+
+- **Local implementation and automated verification: COMPLETE.** No required local test is failing, and the reviewer found no demonstrated code blocker. This is not a claim that every T01–T16 live/device criterion passed.
+- **APP-10 overall audit: PARTIALLY VERIFIED.** T01–T07, T10 and T12–T14 retain the exact limits above. The earlier Android observation is partial. A new Maestro flow could not start the installed app. A later attempt to load the current worktree into the emulator hit an Expo development-server connection error before app code ran; this was an environment failure, not evidence of an APP-10 defect. The separate 8081 Metro process belongs to the dirty primary checkout and was not used. The emulator was left at the Expo development launcher; no app data was cleared or written.
+- Reviewer ChatGPT reviewed the D-05 associations and the latest test evidence. It approved D-05 for the verified provider rules, accepted the 18–20 Serie A range, the sort association test and the no-synthetic-ranking test, and accepted the conservative D-06 behavior with limited coverage. It kept partial Android QA, CI and iPhone visual review distinct from local implementation closure.
+- **Returned to the user:** final visual/aesthetic review on iPhone. The approved mockup remains the reference. Production OTA is not part of this worktree execution bundle.
+- The first isolated worktree (`codex/app10-standings`, based on `f2ddc73475f838ca96f88f9665e7447887a78587`) remains preserved after being found 19 commits behind `origin/master`. This worktree is based on the then-current `origin/master` `4d1a6d3b2b7856671309c980c53d150c504c322d`; its working tree contains only the APP-10 allowlist changes plus this execution index. No commit or remote publication was made.
+- Primary checkout `C:\winalyze` was not modified. Its pre-existing dirty files and untracked material remain; it was not reset, cleaned, stashed or synchronized.
+
+### Scope amendment — 2026-11-21
+
+- At the user's explicit request, the scope is amended only to allow a local commit of the APP-10 allowlist and one EAS Update for `ios` on the `production` channel/environment, so the user can begin visual QA on iPhone. The required local commit is part of preparing that OTA; no push, PR, merge, Android update, Supabase/database change, or TestFlight action is authorized by this amendment.
+- The `production` channel is shared by compatible iOS installations; the OTA is not private to the user's phone. The user's installed build itself cannot be inspected from this environment, so receipt/installation must be confirmed on the iPhone.
+- The last known production iOS update before this amendment is group `30477f20-9735-44e2-af56-894b4600f254`, runtime `1.0.3`, published 2026-11-18. The latest finished production iOS build inspected on 2026-11-21 is build `e6ce4e38-a53d-403b-bbd7-ff23a47e14e4`, version/runtime `1.0.3` (build 34). These establish the current production target and rollback source; they do not prove the version installed on the user's device.
+- Rollback, if needed, is by republishing the previous iOS update group above to `production` using `eas update:republish --group 30477f20-9735-44e2-af56-894b4600f254 --destination-channel production --platform ios --message "Rollback APP-10 visual QA"`. This command was checked with `eas update:republish --help`; it has not been run. Rollback is not instantaneous on devices that already fetched the OTA.
+- Publication proceeds only after a successful production-environment iOS export from the isolated APP-10 worktree and confirmation that its source commit contains only the allowlist. Publication ID, URL, result and source SHA are to be recorded after the command.

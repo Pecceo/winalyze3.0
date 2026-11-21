@@ -121,6 +121,7 @@ describe('StandingsScreen', () => {
 
   it('renders the table and navigates to a team', () => {
     const { getByTestId } = renderScreen();
+    expect(getByTestId('standings.page.scroll')).toBeTruthy();
     fireEvent.press(getByTestId('row-0'));
     expect(mockPrefetch).toHaveBeenCalled();
     expect(mockTrack).toHaveBeenCalledWith('Leagues.Standings.Navigate.Team', {
@@ -156,7 +157,7 @@ describe('StandingsScreen', () => {
     expect(getByTestId('screen.league.standings.insufficient')).toBeTruthy();
   });
 
-  it('opens the context legend and explains missing or unknown rule codes', () => {
+  it('opens the legend without the removed explanatory notes', () => {
     mockUseStandingsViews.mockReturnValue(
       hookState({
         rows: [
@@ -165,11 +166,25 @@ describe('StandingsScreen', () => {
         ],
       }),
     );
-    const { getByTestId, getByText } = renderScreen();
+    const { getByTestId, getByText, queryByTestId, queryByText } = renderScreen();
 
     fireEvent.press(getByTestId('standings.rules.toggle'));
 
     expect(getByText('UEFA Champions League')).toBeTruthy();
-    expect(getByTestId('standings.rules.unverified')).toBeTruthy();
+    expect(queryByTestId('standings.rules.unverified')).toBeNull();
+    expect(queryByTestId('standings.rules.source-note')).toBeNull();
+    expect(
+      queryByText('Classifica del provider; non verificata in modo indipendente come ufficiale.'),
+    ).toBeNull();
+    expect(
+      queryByText(
+        'Le regole mostrate sono associate alla classifica del provider per questo contesto.',
+      ),
+    ).toBeNull();
+    expect(
+      queryByText(
+        'I codici mancanti o non riconosciuti non vengono interpretati come assenza di qualificazione.',
+      ),
+    ).toBeNull();
   });
 });

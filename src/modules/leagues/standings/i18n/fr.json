@@ -28,7 +28,6 @@
   },
   "rank": {
     "derivedDescription": "Classement statistique : points, différence de buts, buts marqués. Les égalités partagent le rang.",
-    "providerDescription": "Classement du fournisseur ; non vérifié de façon indépendante comme officiel.",
     "formDescription": "Classement de forme : points de forme, différence de buts, buts marqués.",
     "formUnranked": "Rang de forme indisponible car les échantillons diffèrent ; les résultats réels et le nombre de matchs sont affichés."
   },
@@ -68,8 +67,6 @@
     "finalSeriesPlayoffs": "Barrages de la phase finale",
     "title": "Légende et qualifications",
     "expand": "développer",
-    "collapse": "réduire",
-    "unverified": "Les codes fournisseur manquants ou inconnus ne signifient pas qu’il n’y a pas de qualification.",
-    "sourceNote": "Les règles affichées sont associées au classement du fournisseur pour ce contexte."
+    "collapse": "réduire"
   }
 }

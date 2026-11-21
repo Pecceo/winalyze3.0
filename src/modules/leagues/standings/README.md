@@ -18,7 +18,7 @@ Cosa offre, in breve:
   ufficiale) e produce righe per la vista attiva con sort per colonna.
 - Servizi `getStandingsByLeague` + `fetchSeasonFixtureStats` con fetch da **Supabase**,
   validazione runtime con **Zod**, logging e analytics.
-- UI modulare: `StandingsTable` (lista verticale unica, niente scroll orizzontale),
+- UI modulare: una sola scroll verticale di pagina; la `StandingsTable` mantiene fisse posizione e squadra e usa un unico swipe orizzontale per le statistiche,
   `ViewModeToggle` (4 pill), `LoadingState` + stati condivisi (`AppErrorState`,
   `AppEmptyState` via `QueryState`).
 
@@ -167,7 +167,7 @@ Riferimento: `./screens/StandingsScreen.tsx`
 Componenti principali e responsabilità:
 
 - `./components/StandingsTable.tsx`
-  - Tabella scrollabile orizzontale con header sticky verticale.
+  - Tabella integrata nella scroll verticale di pagina, con colonne posizione/squadra fisse e un'unica area orizzontale condivisa tra intestazione e righe statistiche.
   - Header ordinabili via `onSort(col)`.
   - Gestisce la visibilità di colonne extra quando `viewMode === 'full'`.
   - A11y + testID per sorting (`testID="sort-${col}"`).

@@ -26,7 +26,6 @@
   "reason": { "generic": "Die Daten für diese Ansicht sind unvollständig oder nicht überprüfbar." },
   "rank": {
     "derivedDescription": "Statistische Rangfolge: Punkte, Tordifferenz, erzielte Tore. Gleichstände teilen sich den Rang.",
-    "providerDescription": "Anbietertabelle; nicht unabhängig als offiziell verifiziert.",
     "formDescription": "Formrang: Formpunkte, Tordifferenz, erzielte Tore.",
     "formUnranked": "Formrang nicht verfügbar, da die Stichproben abweichen; echte Ergebnisse und Stichproben werden angezeigt."
   },
@@ -66,8 +65,6 @@
     "finalSeriesPlayoffs": "Play-offs der Finalrunde",
     "title": "Legende und Qualifikationen",
     "expand": "ausklappen",
-    "collapse": "einklappen",
-    "unverified": "Fehlende oder unbekannte Anbieter-Codes gelten nicht als „keine Qualifikation“.",
-    "sourceNote": "Die angezeigten Regeln sind der Anbietertabelle für diesen Kontext zugeordnet."
+    "collapse": "einklappen"
   }
 }

@@ -26,7 +26,6 @@
   "reason": { "generic": "The data for this view is incomplete or cannot be verified." },
   "rank": {
     "derivedDescription": "Statistical ranking: points, goal difference, then goals for. Ties share a rank.",
-    "providerDescription": "Provider standings; not independently verified as official.",
     "formDescription": "Form ranking: form points, goal difference, then goals for.",
     "formUnranked": "Form rank unavailable because team samples differ; real results and sample counts are shown."
   },
@@ -66,8 +65,6 @@
     "finalSeriesPlayoffs": "Final Series play-offs",
     "title": "Legend and qualifications",
     "expand": "expand",
-    "collapse": "collapse",
-    "unverified": "Missing or unrecognized provider codes are not treated as “no qualification”.",
-    "sourceNote": "Rules shown are attached to the provider standings for this context."
+    "collapse": "collapse"
   }
 }

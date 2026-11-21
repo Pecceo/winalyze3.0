@@ -1,6 +1,7 @@
 import { ThemeProvider } from '@shopify/restyle';
 import { fireEvent, render } from '@testing-library/react-native';
 import React from 'react';
+import { StyleSheet } from 'react-native';
 
 import { baseTheme } from '@/core/theme/theme';
 
@@ -65,7 +66,7 @@ describe('StandingsTable', () => {
   const renderWithTheme = (ui: React.ReactElement) =>
     render(<ThemeProvider theme={baseTheme}>{ui}</ThemeProvider>);
 
-  it('keeps team and rank fixed while the metrics pane scrolls horizontally', () => {
+  it('keeps team and rank fixed with one horizontal statistics pane', () => {
     const onRowPress = jest.fn();
     const { getByTestId, getByText, queryByTestId } = renderWithTheme(
       <StandingsTable
@@ -81,11 +82,46 @@ describe('StandingsTable', () => {
     expect(getByText('Team A')).toBeTruthy();
     expect(getByText('25')).toBeTruthy();
     expect(getByTestId('standings.rank.1')).toBeTruthy();
-    expect(getByTestId('standings.scroll.header')).toBeTruthy();
-    expect(getByTestId('standings.scroll.1')).toBeTruthy();
+    expect(getByTestId('standings.scroll.metrics')).toBeTruthy();
+    expect(queryByTestId('standings.scroll.header')).toBeNull();
+    expect(queryByTestId('standings.scroll.1')).toBeNull();
     expect(queryByTestId('sort-points')).toBeNull();
     fireEvent.press(getByTestId('row-0'));
     expect(onRowPress).toHaveBeenCalledWith('1');
+  });
+
+  it('renders a full league without adding a second vertical scrolling list', () => {
+    const leagueRows = Array.from({ length: 50 }, (_, index) =>
+      makeRow({
+        rowKey: `10:20:${index + 1}`,
+        teamId: String(index + 1),
+        name: `Team ${index + 1}`,
+        position: index + 1,
+      }),
+    );
+    const { getAllByTestId, getByTestId, queryByTestId } = renderWithTheme(
+      <StandingsTable
+        rows={leagueRows}
+        view="general"
+        sortColumn="position"
+        sortDirection="asc"
+        onSort={jest.fn()}
+        onRowPress={jest.fn()}
+      />,
+    );
+
+    expect(getAllByTestId(/^standings\.row\./)).toHaveLength(50);
+    expect(queryByTestId('standings.scroll.rows')).toBeNull();
+    expect(StyleSheet.flatten(getByTestId('standings.header.fixed').props.style).height).toBe(
+      StyleSheet.flatten(getByTestId('standings.header.metrics').props.style).height,
+    );
+    for (const index of [0, 49]) {
+      const identity = getByTestId(`row-${index}`);
+      const metrics = getByTestId(`standings.row.${index + 1}`);
+      expect(StyleSheet.flatten(identity.props.style).height).toBe(
+        StyleSheet.flatten(metrics.props.style).height,
+      );
+    }
   });
 
   it('shows identified Form details, sample points and the statistical rank column', () => {

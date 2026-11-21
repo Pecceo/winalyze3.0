@@ -26,7 +26,6 @@
   "reason": { "generic": "Los datos de esta vista están incompletos o no se pueden verificar." },
   "rank": {
     "derivedDescription": "Rango estadístico: puntos, diferencia de goles y goles a favor. Los empates comparten rango.",
-    "providerDescription": "Clasificación del proveedor; no verificada de forma independiente como oficial.",
     "formDescription": "Rango de forma: puntos de forma, diferencia de goles y goles a favor.",
     "formUnranked": "Rango de forma no disponible porque las muestras difieren; se muestran resultados reales y el número de partidos."
   },
@@ -66,8 +65,6 @@
     "finalSeriesPlayoffs": "Play-offs de la fase final",
     "title": "Leyenda y clasificaciones",
     "expand": "ampliar",
-    "collapse": "contraer",
-    "unverified": "Los códigos de proveedor ausentes o desconocidos no se interpretan como ausencia de clasificación.",
-    "sourceNote": "Las reglas mostradas están asociadas a la clasificación del proveedor para este contexto."
+    "collapse": "contraer"
   }
 }

@@ -12,4 +12,8 @@ describe('standing rule lookup', () => {
     expect(getStandingRuleConfig(null)).toBeNull();
     expect(getStandingRuleConfig(999999)).toBeNull();
   });
+
+  it('uses a softer, visible green for the Champions League zone', () => {
+    expect(getStandingRuleConfig(180)?.color).toBe('#69C99A');
+  });
 });

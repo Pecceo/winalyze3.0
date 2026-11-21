@@ -33,35 +33,38 @@ export function StandingRuleLegend({ rows }: { rows: StandingsViewRow[] }) {
         fontFamily: theme.fonts.semibold,
         fontSize: theme.fontSizes.sm,
       } as TextStyle,
-      item: {
-        alignItems: 'center',
+      items: {
         flexDirection: 'row',
+        flexWrap: 'wrap',
         gap: theme.spacing.sm,
+        paddingBottom: theme.spacing.sm,
       } as ViewStyle,
-      note: {
-        color: theme.colors.textMuted,
+      itemLabel: {
+        color: theme.colors.textSecondary,
+        flexShrink: 1,
         fontSize: theme.fontSizes.xs,
-        lineHeight: theme.fontSizes.sm + 4,
-        paddingHorizontal: theme.spacing.xs,
-        paddingTop: theme.spacing.md,
       } as TextStyle,
-      ruleMark: { borderRadius: 2, height: 10, width: 4 } as ViewStyle,
+      ruleMark: { borderRadius: 3, height: 14, width: 5 } as ViewStyle,
+      ruleRow: {
+        alignItems: 'center',
+        flexBasis: '48%',
+        flexDirection: 'row',
+        flexGrow: 1,
+        gap: theme.spacing.xs,
+        minHeight: 28,
+      } as ViewStyle,
     }),
     [theme],
   );
 
-  const { items, hasUnverifiedRule } = useMemo(() => {
+  const items = useMemo(() => {
     const seen = new Set<number>();
     const items: { id: number; color: string; label: string }[] = [];
-    let hasUnverifiedRule = false;
 
     for (const row of rows) {
       if (row.rankKind !== 'provider') continue;
       const config = getStandingRuleConfig(row.ruleTypeId);
-      if (!row.standingRuleId || !config) {
-        hasUnverifiedRule = true;
-        continue;
-      }
+      if (!row.standingRuleId || !config) continue;
       if (seen.has(row.ruleTypeId!)) continue;
       seen.add(row.ruleTypeId!);
       items.push({
@@ -71,10 +74,10 @@ export function StandingRuleLegend({ rows }: { rows: StandingsViewRow[] }) {
       });
     }
 
-    return { items, hasUnverifiedRule };
+    return items;
   }, [rows]);
 
-  if (rows.length === 0) return null;
+  if (rows.length === 0 || items.length === 0) return null;
 
   return (
     <View style={styles.container} testID="standings.rules">
@@ -96,38 +99,18 @@ export function StandingRuleLegend({ rows }: { rows: StandingsViewRow[] }) {
         />
       </Pressable>
       {expanded ? (
-        <>
-          {items.length > 0 ? (
-            <View style={{ gap: theme.spacing.sm, paddingBottom: theme.spacing.sm }}>
-              {items.map((item) => (
-                <View key={item.id} style={styles.item}>
-                  <View
-                    accessibilityElementsHidden
-                    importantForAccessibility="no"
-                    style={[styles.ruleMark, { backgroundColor: item.color }]}
-                  />
-                  <Text style={{ color: theme.colors.textSecondary, fontSize: theme.fontSizes.xs }}>
-                    {item.label}
-                  </Text>
-                </View>
-              ))}
-              <Text style={styles.note} testID="standings.rules.source-note">
-                {st(
-                  'rules.sourceNote',
-                  'Rules shown are attached to the provider standings for this context.',
-                )}
-              </Text>
+        <View style={styles.items}>
+          {items.map((item) => (
+            <View key={item.id} style={styles.ruleRow}>
+              <View
+                accessibilityElementsHidden
+                importantForAccessibility="no"
+                style={[styles.ruleMark, { backgroundColor: item.color }]}
+              />
+              <Text style={styles.itemLabel}>{item.label}</Text>
             </View>
-          ) : null}
-          {hasUnverifiedRule ? (
-            <Text style={styles.note} testID="standings.rules.unverified">
-              {st(
-                'rules.unverified',
-                'Missing or unrecognized provider codes are not treated as “no qualification”.',
-              )}
-            </Text>
-          ) : null}
-        </>
+          ))}
+        </View>
       ) : null}
     </View>
   );

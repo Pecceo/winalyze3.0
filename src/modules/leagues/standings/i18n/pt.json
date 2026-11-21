@@ -26,7 +26,6 @@
   "reason": { "generic": "Os dados desta vista estão incompletos ou não podem ser verificados." },
   "rank": {
     "derivedDescription": "Classificação estatística: pontos, saldo de gols e gols marcados. Empates compartilham a posição.",
-    "providerDescription": "Classificação do fornecedor; não verificada de forma independente como oficial.",
     "formDescription": "Classificação de forma: pontos de forma, saldo de gols e gols marcados.",
     "formUnranked": "Classificação de forma indisponível porque as amostras diferem; resultados reais e número de jogos são exibidos."
   },
@@ -66,8 +65,6 @@
     "finalSeriesPlayoffs": "Play-offs da fase final",
     "title": "Legenda e qualificações",
     "expand": "expandir",
-    "collapse": "recolher",
-    "unverified": "Códigos de fornecedor ausentes ou desconhecidos não significam que não exista qualificação.",
-    "sourceNote": "As regras exibidas estão associadas à classificação do fornecedor para este contexto."
+    "collapse": "recolher"
   }
 }

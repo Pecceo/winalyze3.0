@@ -26,7 +26,6 @@
   "reason": { "generic": "I dati di questa vista sono incompleti o non verificabili." },
   "rank": {
     "derivedDescription": "Rango statistico: punti, differenza reti e gol fatti. Le parità condividono il rango.",
-    "providerDescription": "Classifica del provider; non verificata in modo indipendente come ufficiale.",
     "formDescription": "Rango Forma: punti nelle ultime partite, differenza reti e gol fatti.",
     "formUnranked": "Rango Forma non disponibile: i campioni differiscono. Sono mostrati risultati reali e numero di partite."
   },
@@ -66,8 +65,6 @@
     "finalSeriesPlayoffs": "Play-off della fase finale",
     "title": "Legenda e qualificazioni",
     "expand": "espandi",
-    "collapse": "riduci",
-    "unverified": "I codici mancanti o non riconosciuti non vengono interpretati come assenza di qualificazione.",
-    "sourceNote": "Le regole mostrate sono associate alla classifica del provider per questo contesto."
+    "collapse": "riduci"
   }
 }

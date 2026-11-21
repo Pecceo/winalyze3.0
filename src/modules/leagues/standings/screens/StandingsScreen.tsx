@@ -2,8 +2,10 @@ import { useQueryClient } from '@tanstack/react-query';
 import React, { useEffect, useMemo, useState } from 'react';
 import { Modal, Pressable, ScrollView, View } from 'react-native';
 import type { TextStyle, ViewStyle } from 'react-native';
+import Animated from 'react-native-reanimated';
 
 import { useLeaguePerfOpen } from '@/modules/leagues/utils/useLeaguePerfOpen';
+import { useLeagueTabScroll } from '@/shared/hooks/useLeagueTabScroll';
 import { AppEmptyState, AppErrorState } from '@/shared/ui/states';
 import { track } from '@/src/core/analytics';
 import { isLeaguesStandingsEnabled } from '@/src/core/flags';
@@ -99,6 +101,7 @@ export function StandingsScreen({ leagueId, seasonId, onNavigateTeam }: Standing
   const s = useStandingsViews(leagueId, seasonId);
   const queryClient = useQueryClient();
   const theme = useAppTheme();
+  const leagueScroll = useLeagueTabScroll();
   const enabled = isLeaguesStandingsEnabled();
   const [picker, setPicker] = useState<PickerKind>(null);
   const [detailsRow, setDetailsRow] = useState<(typeof s.rows)[number] | null>(null);
@@ -109,6 +112,16 @@ export function StandingsScreen({ leagueId, seasonId, onNavigateTeam }: Standing
         flex: 1,
         minHeight: 0,
         padding: theme.spacing.lg,
+      } as ViewStyle,
+      page: {
+        backgroundColor: theme.colors.transparent,
+        flex: 1,
+        minHeight: 0,
+      } as ViewStyle,
+      scrollContent: {
+        flexGrow: 1,
+        padding: theme.spacing.lg,
+        paddingBottom: theme.spacing['8xl'],
       } as ViewStyle,
       selectorRow: {
         flexDirection: 'row',
@@ -125,6 +138,10 @@ export function StandingsScreen({ leagueId, seasonId, onNavigateTeam }: Standing
         justifyContent: 'space-between',
         padding: theme.spacing.sm,
       } as ViewStyle,
+      selectorLabel: {
+        color: theme.colors.textPrimary,
+        flex: 1,
+      } as TextStyle,
       actionRow: {
         alignItems: 'center',
         flexDirection: 'row',
@@ -297,112 +314,115 @@ export function StandingsScreen({ leagueId, seasonId, onNavigateTeam }: Standing
     ) : null;
 
   return (
-    <View style={styles.container} testID="screen.league.standings">
-      <View style={styles.selectorRow}>
-        {stageOptions.length > 1 ? (
+    <View style={styles.page} testID="screen.league.standings">
+      <Animated.ScrollView
+        {...leagueScroll}
+        contentContainerStyle={styles.scrollContent}
+        showsVerticalScrollIndicator={false}
+        testID="standings.page.scroll"
+      >
+        <View style={styles.selectorRow}>
+          {stageOptions.length > 1 ? (
+            <Pressable
+              style={styles.selector}
+              accessibilityRole="button"
+              onPress={() => setPicker('stage')}
+              testID="standings.context.stage"
+            >
+              <Text numberOfLines={1} ellipsizeMode="tail" style={styles.selectorLabel}>
+                {st('context.stage', 'Stage')}:{' '}
+                {s.selectedContext?.stageName || s.selectedContext?.stageId}
+              </Text>
+              <Text style={{ color: theme.colors.textMuted }}>⌄</Text>
+            </Pressable>
+          ) : null}
+          {groupOptions.length > 1 ? (
+            <Pressable
+              style={styles.selector}
+              accessibilityRole="button"
+              onPress={() => setPicker('group')}
+              testID="standings.context.group"
+            >
+              <Text numberOfLines={1} ellipsizeMode="tail" style={styles.selectorLabel}>
+                {st('context.group', 'Group')}:{' '}
+                {s.selectedContext?.groupName || s.selectedContext?.groupId}
+              </Text>
+              <Text style={{ color: theme.colors.textMuted }}>⌄</Text>
+            </Pressable>
+          ) : null}
+        </View>
+        <ViewModeToggle view={s.view} onChange={s.setView} />
+        <View style={styles.actionRow}>
           <Pressable
-            style={styles.selector}
+            style={styles.action}
             accessibilityRole="button"
-            onPress={() => setPicker('stage')}
-            testID="standings.context.stage"
+            onPress={() => setPicker('sort')}
+            testID="standings.sort.open"
           >
             <Text style={{ color: theme.colors.textPrimary }}>
-              {st('context.stage', 'Stage')}:{' '}
-              {s.selectedContext?.stageName || s.selectedContext?.stageId}
+              {st('sort.title', 'Sort by')}: {sortLabel(s.sortColumn)} (
+              {s.sortDirection === 'asc' ? '↑' : '↓'})
             </Text>
-            <Text style={{ color: theme.colors.textMuted }}>⌄</Text>
           </Pressable>
-        ) : null}
-        {groupOptions.length > 1 ? (
           <Pressable
-            style={styles.selector}
+            style={styles.action}
             accessibilityRole="button"
-            onPress={() => setPicker('group')}
-            testID="standings.context.group"
+            onPress={s.resetSort}
+            testID="standings.sort.reset"
           >
             <Text style={{ color: theme.colors.textPrimary }}>
-              {st('context.group', 'Group')}:{' '}
-              {s.selectedContext?.groupName || s.selectedContext?.groupId}
+              {st('sort.reset', 'Reset order')}
             </Text>
-            <Text style={{ color: theme.colors.textMuted }}>⌄</Text>
           </Pressable>
-        ) : null}
-      </View>
-      <ViewModeToggle view={s.view} onChange={s.setView} />
-      <View style={styles.actionRow}>
-        <Pressable
-          style={styles.action}
-          accessibilityRole="button"
-          onPress={() => setPicker('sort')}
-          testID="standings.sort.open"
-        >
-          <Text style={{ color: theme.colors.textPrimary }}>
-            {st('sort.title', 'Sort by')}: {sortLabel(s.sortColumn)} (
-            {s.sortDirection === 'asc' ? '↑' : '↓'})
-          </Text>
-        </Pressable>
-        <Pressable
-          style={styles.action}
-          accessibilityRole="button"
-          onPress={s.resetSort}
-          testID="standings.sort.reset"
-        >
-          <Text style={{ color: theme.colors.textPrimary }}>{st('sort.reset', 'Reset order')}</Text>
-        </Pressable>
-      </View>
-      {s.state === 'available' && s.view === 'general' ? (
-        <Text style={styles.rankingNote}>
-          {st(
-            'rank.providerDescription',
-            'Provider standings; not independently verified as official.',
-          )}
-        </Text>
-      ) : s.state === 'available' && s.view !== 'general' ? (
-        <Text style={styles.rankingNote}>
-          {s.view === 'form'
-            ? s.comparableFormSample
-              ? st(
-                  'rank.formDescription',
-                  'Form ranking: form points, goal difference, then goals for.',
-                )
+        </View>
+        {s.state === 'available' && s.view !== 'general' ? (
+          <Text style={styles.rankingNote}>
+            {s.view === 'form'
+              ? s.comparableFormSample
+                ? st(
+                    'rank.formDescription',
+                    'Form ranking: form points, goal difference, then goals for.',
+                  )
+                : st(
+                    'rank.formUnranked',
+                    'Form rank unavailable because team samples differ; real results and sample counts are shown.',
+                  )
               : st(
-                  'rank.formUnranked',
-                  'Form rank unavailable because team samples differ; real results and sample counts are shown.',
-                )
-            : st(
-                'rank.derivedDescription',
-                'Statistical ranking: points, goal difference, then goals for. Ties share a rank.',
-              )}
-        </Text>
-      ) : null}
-      {statePanel ?? (
-        <StandingsTable
-          rows={s.rows}
-          view={s.view}
-          sortColumn={s.sortColumn}
-          sortDirection={s.sortDirection}
-          onSort={s.setSort}
-          onFormDetailsPress={setDetailsRow}
-          onRowPress={(teamId) => {
-            const row = s.rows.find((item) => item.teamId === teamId);
-            void prefetchTeamOverview(queryClient, {
-              teamId,
-              teamName: row?.name,
-              force: true,
-              cooldownMs: 0,
-            });
-            track('Leagues.Standings.Navigate.Team', {
-              leagueId,
-              seasonId: seasonId ?? null,
-              teamId,
-            });
-            onNavigateTeam?.(teamId);
-          }}
-        />
-      )}
-      {s.state === 'available' && s.view === 'general' ? (
-        <StandingRuleLegend rows={s.rows} />
-      ) : null}
+                  'rank.derivedDescription',
+                  'Statistical ranking: points, goal difference, then goals for. Ties share a rank.',
+                )}
+          </Text>
+        ) : null}
+        {statePanel ?? (
+          <StandingsTable
+            key={`${s.selectedContext?.key ?? 'none'}:${s.view}`}
+            rows={s.rows}
+            view={s.view}
+            sortColumn={s.sortColumn}
+            sortDirection={s.sortDirection}
+            onSort={s.setSort}
+            onFormDetailsPress={setDetailsRow}
+            onRowPress={(teamId) => {
+              const row = s.rows.find((item) => item.teamId === teamId);
+              void prefetchTeamOverview(queryClient, {
+                teamId,
+                teamName: row?.name,
+                force: true,
+                cooldownMs: 0,
+              });
+              track('Leagues.Standings.Navigate.Team', {
+                leagueId,
+                seasonId: seasonId ?? null,
+                teamId,
+              });
+              onNavigateTeam?.(teamId);
+            }}
+          />
+        )}
+        {s.state === 'available' && s.view === 'general' ? (
+          <StandingRuleLegend rows={s.rows} />
+        ) : null}
+      </Animated.ScrollView>
 
       <Modal
         visible={picker !== null}

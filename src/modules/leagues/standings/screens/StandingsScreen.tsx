@@ -1,4 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query';
+import { ArrowDownWideNarrow } from 'lucide-react-native';
 import React, { useEffect, useMemo, useState } from 'react';
 import { Modal, Pressable, ScrollView, View } from 'react-native';
 import type { TextStyle, ViewStyle } from 'react-native';
@@ -24,6 +25,7 @@ import {
   type ViewSortColumn,
 } from '../hooks/useStandingsViews';
 import { registerStandingsI18n, st } from '../i18n/register';
+import { formatStandingGroupLabel, formatStandingStageLabel } from '../utils/contextLabels';
 
 export interface StandingsScreenProps {
   leagueId: string;
@@ -68,30 +70,30 @@ const SORT_COLUMNS: Record<StandingsView, ViewSortColumn[]> = {
     'goalDifference',
     'points',
   ],
-  form: [
-    'formPoints',
-    'played',
-    'won',
-    'draw',
-    'lost',
-    'goalsFor',
-    'goalsAgainst',
-    'goalDifference',
-  ],
+  form: ['formPoints', 'played'],
 };
+
+const SIMPLE_SORT_COLUMNS: ViewSortColumn[] = [
+  'position',
+  'played',
+  'won',
+  'draw',
+  'lost',
+  'points',
+];
 
 function sortLabel(column: ViewSortColumn): string {
   const labels: Record<ViewSortColumn, string> = {
-    position: st('sort.position', 'Rank'),
-    played: st('table.played', 'Played'),
-    won: st('table.won', 'Won'),
-    draw: st('table.draw', 'Drawn'),
-    lost: st('table.lost', 'Lost'),
-    goalsFor: st('table.goalsFor', 'Goals for'),
-    goalsAgainst: st('table.goalsAgainst', 'Goals against'),
-    goalDifference: st('table.goalDiff', 'Goal difference'),
-    points: st('table.points', 'Points'),
-    formPoints: st('table.formPoints', 'Form points'),
+    position: st('sort.position', 'Position'),
+    played: st('sort.played', 'Partite giocate'),
+    won: st('sort.won', 'Vittorie'),
+    draw: st('sort.draw', 'Pareggi'),
+    lost: st('sort.lost', 'Sconfitte'),
+    goalsFor: st('sort.goalsFor', 'Gol fatti'),
+    goalsAgainst: st('sort.goalsAgainst', 'Gol subiti'),
+    goalDifference: st('sort.goalDifference', 'Differenza reti'),
+    points: st('sort.points', 'Punti'),
+    formPoints: st('sort.formPoints', 'Punti forma'),
   };
   return labels[column];
 }
@@ -104,6 +106,7 @@ export function StandingsScreen({ leagueId, seasonId, onNavigateTeam }: Standing
   const leagueScroll = useLeagueTabScroll();
   const enabled = isLeaguesStandingsEnabled();
   const [picker, setPicker] = useState<PickerKind>(null);
+  const [statsMode, setStatsMode] = useState<'simple' | 'full'>('full');
   const [detailsRow, setDetailsRow] = useState<(typeof s.rows)[number] | null>(null);
   const styles = useMemo(
     () => ({
@@ -146,15 +149,33 @@ export function StandingsScreen({ leagueId, seasonId, onNavigateTeam }: Standing
         alignItems: 'center',
         flexDirection: 'row',
         gap: theme.spacing.sm,
-        justifyContent: 'flex-end',
+        justifyContent: 'space-between',
         marginBottom: theme.spacing.sm,
+      } as ViewStyle,
+      actionRowEnd: {
+        justifyContent: 'flex-end',
       } as ViewStyle,
       action: {
         borderColor: theme.colors.border,
         borderRadius: theme.radius.md,
         borderWidth: 1,
+        paddingHorizontal: theme.spacing.sm,
+        paddingVertical: theme.spacing.sm,
+      } as ViewStyle,
+      modeToggle: {
+        alignItems: 'center',
+        borderColor: theme.colors.accent,
+        borderRadius: theme.radius.md,
+        borderWidth: 1,
+        flexDirection: 'row',
+        gap: theme.spacing.xs,
         paddingHorizontal: theme.spacing.md,
         paddingVertical: theme.spacing.sm,
+      } as ViewStyle,
+      sortButtonContent: {
+        alignItems: 'center',
+        flexDirection: 'row',
+        gap: theme.spacing.xs,
       } as ViewStyle,
       modalBackdrop: {
         alignItems: 'center',
@@ -207,19 +228,45 @@ export function StandingsScreen({ leagueId, seasonId, onNavigateTeam }: Standing
   );
 
   const selectedStage = s.selectedContext?.stageId ?? null;
+  const groupLabels = {
+    group: st('context.group', 'Group'),
+    championship: st('context.championshipGroup', 'Championship group'),
+    relegation: st('context.relegationGroup', 'Relegation group'),
+    easternConference: st('context.easternConference', 'Eastern Conference'),
+    westernConference: st('context.westernConference', 'Western Conference'),
+  };
   const stageOptions = s.stageContexts.map((context) => ({
     key: context.key,
-    label: context.stageName?.trim() || context.stageId || st('context.unnamedStage', 'Stage'),
+    label: formatStandingStageLabel(context.stageName, context.stageId),
   }));
   const groupContexts = s.contexts.filter((context) => context.stageId === selectedStage);
   const groupOptions = groupContexts.map((context) => ({
     key: context.key,
-    label: context.groupName?.trim() || context.groupId || st('context.unnamedGroup', 'Group'),
+    label: formatStandingGroupLabel(context.groupName, context.groupId, groupLabels),
   }));
-  const sortOptions: PickerOption[] = SORT_COLUMNS[s.view].map((column) => ({
-    key: column,
-    label: sortLabel(column),
-  }));
+  const availableSortColumns =
+    s.view === 'form' || statsMode === 'full'
+      ? SORT_COLUMNS[s.view]
+      : SORT_COLUMNS[s.view].filter((column) => SIMPLE_SORT_COLUMNS.includes(column));
+  const sortOptions: PickerOption[] = [
+    {
+      key: 'default',
+      label:
+        s.view === 'general'
+          ? st('sort.defaultStandings', 'Standings order')
+          : st('sort.defaultView', 'Default order'),
+    },
+    ...availableSortColumns.map((column) => ({ key: column, label: sortLabel(column) })),
+  ];
+  const selectedStageLabel = formatStandingStageLabel(
+    s.selectedContext?.stageName,
+    s.selectedContext?.stageId,
+  );
+  const selectedGroupLabel = formatStandingGroupLabel(
+    s.selectedContext?.groupName,
+    s.selectedContext?.groupId,
+    groupLabels,
+  );
   const pickerOptions =
     picker === 'stage' ? stageOptions : picker === 'group' ? groupOptions : sortOptions;
   const pickerTitle =
@@ -276,7 +323,8 @@ export function StandingsScreen({ leagueId, seasonId, onNavigateTeam }: Standing
       const context = s.contexts.find((item) => item.key === key);
       if (context) s.setContext(context);
     } else if (picker === 'sort') {
-      s.setSort(key as ViewSortColumn);
+      if (key === 'default') s.resetSort();
+      else s.setSort(key as ViewSortColumn);
     }
     setPicker(null);
   };
@@ -330,8 +378,7 @@ export function StandingsScreen({ leagueId, seasonId, onNavigateTeam }: Standing
               testID="standings.context.stage"
             >
               <Text numberOfLines={1} ellipsizeMode="tail" style={styles.selectorLabel}>
-                {st('context.stage', 'Stage')}:{' '}
-                {s.selectedContext?.stageName || s.selectedContext?.stageId}
+                {selectedStageLabel}
               </Text>
               <Text style={{ color: theme.colors.textMuted }}>⌄</Text>
             </Pressable>
@@ -344,35 +391,50 @@ export function StandingsScreen({ leagueId, seasonId, onNavigateTeam }: Standing
               testID="standings.context.group"
             >
               <Text numberOfLines={1} ellipsizeMode="tail" style={styles.selectorLabel}>
-                {st('context.group', 'Group')}:{' '}
-                {s.selectedContext?.groupName || s.selectedContext?.groupId}
+                {selectedGroupLabel}
               </Text>
               <Text style={{ color: theme.colors.textMuted }}>⌄</Text>
             </Pressable>
           ) : null}
         </View>
         <ViewModeToggle view={s.view} onChange={s.setView} />
-        <View style={styles.actionRow}>
+        <View style={[styles.actionRow, s.view === 'form' ? styles.actionRowEnd : null]}>
+          {s.view !== 'form' ? (
+            <Pressable
+              style={styles.modeToggle}
+              accessibilityRole="switch"
+              accessibilityState={{ checked: statsMode === 'full' }}
+              accessibilityLabel={st(
+                statsMode === 'full' ? 'view.switchToSimple' : 'view.switchToFull',
+                statsMode === 'full' ? 'Switch to simple standings' : 'Switch to full standings',
+              )}
+              onPress={() => {
+                if (
+                  statsMode === 'full' &&
+                  !SIMPLE_SORT_COLUMNS.includes(s.sortColumn as ViewSortColumn)
+                ) {
+                  s.resetSort();
+                }
+                setStatsMode((current) => (current === 'full' ? 'simple' : 'full'));
+              }}
+              testID="standings.mode.toggle"
+            >
+              <Text style={{ color: theme.colors.textPrimary }}>
+                {statsMode === 'full' ? st('view.full', 'Completa') : st('view.simple', 'Semplice')}
+              </Text>
+            </Pressable>
+          ) : null}
           <Pressable
             style={styles.action}
             accessibilityRole="button"
+            accessibilityLabel={st('sort.open', 'Ordina')}
             onPress={() => setPicker('sort')}
             testID="standings.sort.open"
           >
-            <Text style={{ color: theme.colors.textPrimary }}>
-              {st('sort.title', 'Sort by')}: {sortLabel(s.sortColumn)} (
-              {s.sortDirection === 'asc' ? '↑' : '↓'})
-            </Text>
-          </Pressable>
-          <Pressable
-            style={styles.action}
-            accessibilityRole="button"
-            onPress={s.resetSort}
-            testID="standings.sort.reset"
-          >
-            <Text style={{ color: theme.colors.textPrimary }}>
-              {st('sort.reset', 'Reset order')}
-            </Text>
+            <View style={styles.sortButtonContent}>
+              <ArrowDownWideNarrow color={theme.colors.textPrimary} size={18} />
+              <Text style={{ color: theme.colors.textPrimary }}>{st('sort.open', 'Ordina')}</Text>
+            </View>
           </Pressable>
         </View>
         {s.state === 'available' && s.view !== 'general' ? (
@@ -398,6 +460,7 @@ export function StandingsScreen({ leagueId, seasonId, onNavigateTeam }: Standing
             key={`${s.selectedContext?.key ?? 'none'}:${s.view}`}
             rows={s.rows}
             view={s.view}
+            showFullStats={statsMode === 'full'}
             sortColumn={s.sortColumn}
             sortDirection={s.sortDirection}
             onSort={s.setSort}

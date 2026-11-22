@@ -126,3 +126,27 @@ The package is deliberately absent from this clean worktree; do not copy it into
 - Published group `d64b8b05-7f68-43b6-9e84-ca386332abbd`; iOS update `01a1fe27-94a6-772b-be2c-190957a14721`; branch/channel `production`; runtime `1.0.3`; source commit `5432fdf920d579764623a933836b81d1b3a15b27`; manifest `https://u.expo.dev/update/01a1fe27-94a6-772b-be2c-190957a14721`.
 - Read-only `eas update:view` and `eas channel:view production` confirmed the group, update ID, branch, platform, runtime, source commit, and that this group is the latest production update. Compatible iOS clients share this channel; receipt/installation on the user's phone is not confirmed here.
 - No Android update, database change, push, PR, or merge was performed. The main checkout was not used. The audit remains open for iPhone interaction/accessibility and visual approval.
+
+### UI follow-up — 2026-11-22 (review pending)
+
+- Read-only production Supabase snapshot: the six distinct non-null `group_name` values are `Championship Group`, `Eastern Conference`, `Group A`, `Group B`, `Relegation Group`, and `Western Conference`. UI labels now localize the group/conference distinction across all six supported locales.
+- Read-only rule check: `standing_rule_type_id=147` is named `Promotion` in `public.type`, with linked rows in 2. Bundesliga, Championship, La Liga 2, Ligue 2, and Serie B. ID `284` is named `AFC Champions League` with rows in J1 League and Pro League. Kept those current DB meanings; no remote writes. All 24 currently used non-null IDs have explicit, distinct palette entries; UEFA Champions/Europa/Conference colors are blue/orange/green.
+- UI follow-up: localized stage/group filters without generic provider prefixes; simple/full stat toggle; full-word localized sort menu including default standings order; reset to default if a hidden full-only stat was selected before switching to Simple; translated context names; provider rank-1 “Capolista” badge only in General; team names may wrap to three lines; horizontal-scroll helper removed.
+- `npm run module:verify -- leagues-standings` — **PASS**, 15 suites / 94 tests; includes module lint/typecheck.
+- `npx jest --config jest.config.cjs --runInBand --runTestsByPath 'app/league/[id]/(tabs)/__tests__/standings.route.test.tsx'` — **PASS**, 2 tests.
+- `git diff --check` — **PASS**.
+- Reviewer follow-up for this UI pass is pending. iPhone receipt, gestures, large-font/VoiceOver clipping, fluidity, and final mockup comparison remain **NOT VERIFIED** pending the user's visual QA.
+
+### Reviewer gate correction — 2026-11-22
+
+- Applied reviewer feedback: rule 147 is labeled as promotion places/zones, not as an achieved promotion; current production `public.type` confirms ID 111385 is named `UEFA Conference League`.
+- Default-sort menu label distinguishes General (`Ordine classifica`) from Home/Away/Form (`Ordine predefinito`); the hook restores position order for General/Home/Away and form-points descending for Form. Unknown future group strings are shown as received.
+- `npm run module:verify -- leagues-standings` — **PASS**, 15 suites / 95 tests (includes module lint and typecheck).
+- Route test — **PASS**, 2 tests. `git diff --check` — **PASS**.
+- The reviewer has been asked to confirm these corrections; response pending. Production channel preflight confirms the existing latest OTA is still group `d64b8b05-7f68-43b6-9e84-ca386332abbd`, runtime `1.0.3`, iOS. No new upload yet.
+
+### Reviewer final functional gate — 2026-11-22
+
+- Reviewer confirms no remaining functional blocker and approves moving to the EAS preflight. Its opinion is theoretical, based on the evidence shared; it did not inspect or test the repository.
+- Reviewer specifically checked the `position` semantics described from `useStandingsViews`: Home/Away rank independently using view statistics; Form ranks only with a comparable sample; insufficient Form returns no synthetic ranking. Existing tests cover these behaviors.
+- Publication remains conditional on a clean identified source commit, successful production iOS export, compatible runtime `1.0.3`, correct production channel/branch, scoped files only, and recorded previous OTA for rollback.

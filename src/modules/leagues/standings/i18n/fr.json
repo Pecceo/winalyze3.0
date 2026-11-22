@@ -6,6 +6,8 @@
   "view": {
     "simple": "Simple",
     "full": "Complet",
+    "switchToSimple": "Passer au classement simple",
+    "switchToFull": "Passer au classement complet",
     "general": "Général",
     "home": "Domicile",
     "away": "Extérieur",
@@ -16,12 +18,32 @@
   "context": {
     "stage": "Phase",
     "group": "Groupe",
+    "championshipGroup": "Groupe championnat",
+    "relegationGroup": "Groupe de relégation",
+    "easternConference": "Conférence Est",
+    "westernConference": "Conférence Ouest",
     "chooseStage": "Choisir une phase",
     "chooseGroup": "Choisir un groupe",
-    "unnamedStage": "Phase",
+    "unnamedStage": "—",
     "unnamedGroup": "Groupe"
   },
-  "sort": { "title": "Trier par", "reset": "Réinitialiser l’ordre", "position": "Classement" },
+  "sort": {
+    "title": "Trier par",
+    "open": "Trier",
+    "reset": "Réinitialiser l’ordre",
+    "defaultStandings": "Ordre du classement",
+    "defaultView": "Ordre par défaut",
+    "position": "Position",
+    "played": "Matchs joués",
+    "won": "Victoires",
+    "draw": "Matchs nuls",
+    "lost": "Défaites",
+    "goalsFor": "Buts marqués",
+    "goalsAgainst": "Buts encaissés",
+    "goalDifference": "Différence de buts",
+    "points": "Points",
+    "formPoints": "Points de forme"
+  },
   "state": { "insufficient": "Classement non vérifiable" },
   "reason": {
     "generic": "Les données de cette vue sont incomplètes ou ne peuvent pas être vérifiées."
@@ -29,7 +51,8 @@
   "rank": {
     "derivedDescription": "Classement statistique : points, différence de buts, buts marqués. Les égalités partagent le rang.",
     "formDescription": "Classement de forme : points de forme, différence de buts, buts marqués.",
-    "formUnranked": "Rang de forme indisponible car les échantillons diffèrent ; les résultats réels et le nombre de matchs sont affichés."
+    "formUnranked": "Rang de forme indisponible car les échantillons diffèrent ; les résultats réels et le nombre de matchs sont affichés.",
+    "leader": "1re au classement"
   },
   "table": {
     "team": "Équipe",
@@ -48,23 +71,33 @@
     "lastFive": "5 derniers",
     "formPoints": "Pts5",
     "formDetails": "Afficher le détail des matchs récents",
-    "sample": "Échantillon",
-    "scrollHint": "Faites défiler horizontalement pour voir les statistiques"
+    "sample": "Échantillon"
   },
   "rules": {
-    "promotion": "Promotion",
+    "promotion": "Places de promotion",
     "uefaChampionsLeague": "UEFA Champions League",
     "uefaEuropaLeague": "UEFA Europa League",
+    "uefaChampionsLeagueQualifiers": "Qualifications UEFA Champions League",
+    "uefaEuropaLeagueQualifiers": "Qualifications UEFA Europa League",
+    "uefaConferenceLeague": "UEFA Conference League",
     "relegation": "Relégation",
+    "championshipRound": "Poule de championnat",
+    "relegationRound": "Poule de relégation",
     "relegationPlayOff": "Barrage de relégation",
     "promotionPlayOff": "Barrage de promotion",
+    "middlePlayOff": "Barrage intermédiaire",
     "uefaConferenceLeagueQualifiers": "Qualifications UEFA Conference League",
+    "uefaConferenceLeaguePlayoffs": "Barrages UEFA Conference League",
+    "uefaConferenceLeagueQualifiersPlayoff": "Barrage de qualification UEFA Conference League",
     "eighthFinals": "Huitièmes de finale",
     "sixteenthFinals": "Seizièmes de finale",
     "conmebolLibertadores": "CONMEBOL Libertadores",
     "conmebolLibertadoresQualifiers": "Qualifications pour la CONMEBOL Libertadores",
     "conmebolSudamericana": "CONMEBOL Sudamericana",
     "finalSeriesPlayoffs": "Barrages de la phase finale",
+    "finalSeries": "Phase finale",
+    "afcChampionsLeague": "AFC Champions League",
+    "playoffs": "Barrages",
     "title": "Légende et qualifications",
     "expand": "développer",
     "collapse": "réduire"

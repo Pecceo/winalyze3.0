@@ -16,6 +16,7 @@ import { useStandingsTableStyles } from './useStandingsTableStyles';
 export interface StandingsTableProps {
   rows: StandingsViewRow[];
   view: StandingsView;
+  showFullStats?: boolean;
   sortColumn: ViewSortColumn;
   sortDirection: 'asc' | 'desc';
   onSort: (col: ViewSortColumn) => void;
@@ -27,8 +28,8 @@ type DisplayColumnKey = ViewSortColumn | 'formResults';
 type ColumnDef = { key: DisplayColumnKey; label: string; width: number };
 
 const BASE_RANK_WIDTH = 22;
-const TEAM_WIDTH_MIN = 116;
-const TEAM_WIDTH_MAX = 142;
+const TEAM_WIDTH_MIN = 176;
+const TEAM_WIDTH_MAX = 220;
 
 function resultLabel(result: FormResult | undefined) {
   if (result === 'W') return st('table.won', 'W');
@@ -46,6 +47,7 @@ const StandingIdentity = memo(function StandingIdentity({
   styles,
   rankWidth,
   rowHeight,
+  isLeader,
 }: {
   row: StandingsViewRow;
   index: number;
@@ -55,6 +57,7 @@ const StandingIdentity = memo(function StandingIdentity({
   styles: ReturnType<typeof useStandingsTableStyles>;
   rankWidth: number;
   rowHeight: number;
+  isLeader: boolean;
 }) {
   const rule = showRuleZones && row.standingRuleId ? getStandingRuleConfig(row.ruleTypeId) : null;
 
@@ -62,7 +65,7 @@ const StandingIdentity = memo(function StandingIdentity({
     <Pressable
       style={[styles.fixedTeam, styles.dataRow, { height: rowHeight, width }]}
       accessibilityRole="button"
-      accessibilityLabel={`${row.position ?? '–'}: ${row.name}; ${st('table.points', 'Pts')} ${row.points ?? '–'}${rule ? `; ${st(rule.labelKey, rule.labelFallback)}` : ''}`}
+      accessibilityLabel={`${row.position ?? '–'}: ${row.name}; ${st('table.points', 'Pts')} ${row.points ?? '–'}${isLeader ? `; ${st('rank.leader', 'Leader')}` : ''}${rule ? `; ${st(rule.labelKey, rule.labelFallback)}` : ''}`}
       testID={`row-${index}`}
       onPress={() => onRowPress(row.teamId)}
     >
@@ -90,9 +93,12 @@ const StandingIdentity = memo(function StandingIdentity({
           contentFit="contain"
           cachePolicy="memory-disk"
         />
-        <Text style={styles.teamName} numberOfLines={1} ellipsizeMode="tail">
-          {row.name || '–'}
-        </Text>
+        <View style={styles.teamInfo}>
+          <Text style={styles.teamName} numberOfLines={3} ellipsizeMode="tail">
+            {row.name || '–'}
+          </Text>
+          {isLeader ? <Text style={styles.leaderLabel}>{st('rank.leader', 'Leader')}</Text> : null}
+        </View>
       </View>
     </Pressable>
   );
@@ -228,6 +234,7 @@ const StandingMetrics = memo(function StandingMetrics({
 export function StandingsTable({
   rows,
   view,
+  showFullStats = true,
   sortColumn,
   sortDirection,
   onSort,
@@ -240,14 +247,14 @@ export function StandingsTable({
 
   // Keep the team and rank readable while fitting as many statistic columns as possible.
   const tableWidth = Math.max(0, windowWidth - theme.spacing.lg * 2);
+  const textScale = Math.max(1, fontScale);
   const fixedTeamWidth = Math.min(
-    TEAM_WIDTH_MAX,
-    Math.max(TEAM_WIDTH_MIN, Math.round(tableWidth * 0.39)),
+    tableWidth * 0.72,
+    Math.max(TEAM_WIDTH_MIN, Math.min(TEAM_WIDTH_MAX, Math.round(tableWidth * 0.55))) * textScale,
   );
   const metricsViewportWidth = Math.max(0, tableWidth - fixedTeamWidth);
-  const textScale = Math.max(1, fontScale);
   const rankWidth = Math.round(BASE_RANK_WIDTH * textScale);
-  const rowHeight = Math.max(44, Math.ceil(28 * textScale + 12));
+  const rowHeight = Math.max(62, Math.ceil(52 * textScale + 12));
   const headerHeight = Math.max(44, Math.ceil(20 * textScale + 12));
   const compactColumn = Math.round(
     Math.max(24, Math.min(32, Math.floor((metricsViewportWidth - 62) / 6))) * textScale,
@@ -276,12 +283,32 @@ export function StandingsTable({
       { key: 'won', label: st('table.won', 'V'), width: compactColumn },
       { key: 'draw', label: st('table.draw', 'N'), width: compactColumn },
       { key: 'lost', label: st('table.lost', 'P'), width: compactColumn },
-      { key: 'goalsFor', label: st('table.goalsFor', 'GF'), width: compactColumn },
-      { key: 'goalsAgainst', label: st('table.goalsAgainst', 'GA'), width: compactColumn },
-      { key: 'goalDifference', label: st('table.goalDiff', 'DR'), width: differenceColumn },
+      ...(showFullStats
+        ? [
+            { key: 'goalsFor' as const, label: st('table.goalsFor', 'GF'), width: compactColumn },
+            {
+              key: 'goalsAgainst' as const,
+              label: st('table.goalsAgainst', 'GA'),
+              width: compactColumn,
+            },
+            {
+              key: 'goalDifference' as const,
+              label: st('table.goalDiff', 'DR'),
+              width: differenceColumn,
+            },
+          ]
+        : []),
       { key: 'points', label: st('table.points', 'Pt'), width: pointsColumn },
     ];
-  }, [compactColumn, differenceColumn, metricsViewportWidth, pointsColumn, textScale, view]);
+  }, [
+    compactColumn,
+    differenceColumn,
+    metricsViewportWidth,
+    pointsColumn,
+    showFullStats,
+    textScale,
+    view,
+  ]);
 
   const hasHorizontalOverflow =
     columns.reduce((total, column) => total + column.width, 0) > metricsViewportWidth + 1;
@@ -309,6 +336,7 @@ export function StandingsTable({
               styles={styles}
               rankWidth={rankWidth}
               rowHeight={rowHeight}
+              isLeader={view === 'general' && row.rankKind === 'provider' && row.position === 1}
               width={fixedTeamWidth}
             />
           ))}
@@ -354,13 +382,6 @@ export function StandingsTable({
           </View>
         </ScrollView>
       </View>
-      {hasHorizontalOverflow ? (
-        <View style={styles.scrollHint} accessibilityRole="text">
-          <Text style={styles.scrollHintText}>
-            ↔ {st('table.scrollHint', 'Scorri per altre statistiche')}
-          </Text>
-        </View>
-      ) : null}
     </View>
   );
 }

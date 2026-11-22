@@ -17,6 +17,7 @@ export function useStandingsTableStyles() {
       formResultChip: ViewStyle;
       formResultText: TextStyle;
       headerLabel: TextStyle;
+      leaderLabel: TextStyle;
       logo: ImageStyle;
       metricsHeader: ViewStyle;
       metricsRow: ViewStyle;
@@ -24,11 +25,10 @@ export function useStandingsTableStyles() {
       points: TextStyle;
       rank: TextStyle;
       rankTop: TextStyle;
-      scrollHint: ViewStyle;
-      scrollHintText: TextStyle;
       table: ViewStyle;
       tableColumns: ViewStyle;
       teamCell: ViewStyle;
+      teamInfo: ViewStyle;
       teamName: TextStyle;
       zoneBar: ViewStyle;
     } = {
@@ -114,15 +114,13 @@ export function useStandingsTableStyles() {
         textAlign: 'center',
       },
       rankTop: { color: theme.colors.textPrimary, fontFamily: theme.fonts.bold },
-      scrollHint: {
-        alignItems: 'flex-end',
-        paddingHorizontal: theme.spacing.sm,
-        paddingVertical: theme.spacing.xs,
-      },
-      scrollHintText: {
-        color: theme.colors.textMuted,
-        fontFamily: theme.fonts.medium,
-        fontSize: Math.max(9, theme.fontSizes.xs - 1),
+      leaderLabel: {
+        color: theme.colors.accent,
+        fontFamily: theme.fonts.bold,
+        fontSize: Math.max(8, theme.fontSizes.xs - 3),
+        letterSpacing: 0.4,
+        marginTop: 2,
+        textTransform: 'uppercase',
       },
       table: {
         borderColor: theme.colors.border,
@@ -135,6 +133,11 @@ export function useStandingsTableStyles() {
         alignItems: 'center',
         flex: 1,
         flexDirection: 'row',
+        minWidth: 0,
+      },
+      teamInfo: {
+        flex: 1,
+        justifyContent: 'center',
         minWidth: 0,
       },
       teamName: {

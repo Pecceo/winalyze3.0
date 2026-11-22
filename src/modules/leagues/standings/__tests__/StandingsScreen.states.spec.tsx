@@ -132,17 +132,55 @@ describe('StandingsScreen', () => {
     expect(mockNavigate).toHaveBeenCalledWith('t1');
   });
 
-  it('renders the selected group menu, sort menu and reset action', () => {
+  it('renders localized group labels and restores standings order from the sort menu', () => {
     const state = hookState();
     mockUseStandingsViews.mockReturnValue(state);
-    const { getByTestId } = renderScreen();
+    const { getByTestId, getByText, queryByTestId } = renderScreen();
+    expect(getByText('Gruppo A')).toBeTruthy();
     fireEvent.press(getByTestId('standings.context.group'));
     fireEvent.press(getByTestId('standings.picker.option.stage-group-b'));
     expect(state.setContext).toHaveBeenCalledWith(otherContext);
     fireEvent.press(getByTestId('standings.sort.open'));
     expect(getByTestId('standings.picker.option.points')).toBeTruthy();
-    fireEvent.press(getByTestId('standings.sort.reset'));
+    expect(getByTestId('standings.picker.option.default')).toBeTruthy();
+    expect(getByText('Partite giocate')).toBeTruthy();
+    expect(getByText('Ordine classifica')).toBeTruthy();
+    expect(queryByTestId('standings.sort.reset')).toBeNull();
+    fireEvent.press(getByTestId('standings.picker.option.default'));
     expect(state.resetSort).toHaveBeenCalled();
+  });
+
+  it('switches between simple and complete standings without changing the view', () => {
+    const { getByTestId, getByText, queryByTestId } = renderScreen();
+
+    expect(getByTestId('standings.header.goalsFor')).toBeTruthy();
+    fireEvent.press(getByTestId('standings.mode.toggle'));
+    expect(getByText('Semplice')).toBeTruthy();
+    expect(getByTestId('standings.header.points')).toBeTruthy();
+    expect(queryByTestId('standings.header.goalsFor')).toBeNull();
+    expect(queryByTestId('standings.header.goalsAgainst')).toBeNull();
+    expect(queryByTestId('standings.header.goalDifference')).toBeNull();
+    fireEvent.press(getByTestId('standings.mode.toggle'));
+    expect(getByTestId('standings.header.goalsFor')).toBeTruthy();
+  });
+
+  it('restores a hidden sort column when switching to simple standings', () => {
+    const state = hookState({ sortColumn: 'goalsFor' });
+    mockUseStandingsViews.mockReturnValue(state);
+    const { getByTestId } = renderScreen();
+
+    fireEvent.press(getByTestId('standings.mode.toggle'));
+
+    expect(state.resetSort).toHaveBeenCalled();
+  });
+
+  it('labels the default order as statistical outside the general standings', () => {
+    mockUseStandingsViews.mockReturnValue(hookState({ view: 'home' }));
+    const { getByTestId, getByText } = renderScreen();
+
+    fireEvent.press(getByTestId('standings.sort.open'));
+
+    expect(getByText('Ordine predefinito')).toBeTruthy();
   });
 
   it('shows an explicit insufficient-data state', () => {

@@ -68,7 +68,7 @@ describe('StandingsTable', () => {
 
   it('keeps team and rank fixed with one horizontal statistics pane', () => {
     const onRowPress = jest.fn();
-    const { getByTestId, getByText, queryByTestId } = renderWithTheme(
+    const { getByTestId, getByText, queryByTestId, queryByText } = renderWithTheme(
       <StandingsTable
         rows={rows}
         view="general"
@@ -83,11 +83,34 @@ describe('StandingsTable', () => {
     expect(getByText('25')).toBeTruthy();
     expect(getByTestId('standings.rank.1')).toBeTruthy();
     expect(getByTestId('standings.scroll.metrics')).toBeTruthy();
+    expect(getByText('1ª in classifica')).toBeTruthy();
+    expect(queryByText('Scorri in orizzontale per altre statistiche')).toBeNull();
     expect(queryByTestId('standings.scroll.header')).toBeNull();
     expect(queryByTestId('standings.scroll.1')).toBeNull();
     expect(queryByTestId('sort-points')).toBeNull();
     fireEvent.press(getByTestId('row-0'));
     expect(onRowPress).toHaveBeenCalledWith('1');
+  });
+
+  it('shows only the five requested columns in simple standings mode', () => {
+    const { getByTestId, queryByTestId } = renderWithTheme(
+      <StandingsTable
+        rows={rows}
+        view="general"
+        showFullStats={false}
+        sortColumn="position"
+        sortDirection="asc"
+        onSort={jest.fn()}
+        onRowPress={jest.fn()}
+      />,
+    );
+
+    for (const column of ['played', 'won', 'draw', 'lost', 'points']) {
+      expect(getByTestId(`standings.header.${column}`)).toBeTruthy();
+    }
+    for (const column of ['goalsFor', 'goalsAgainst', 'goalDifference']) {
+      expect(queryByTestId(`standings.header.${column}`)).toBeNull();
+    }
   });
 
   it('renders a full league without adding a second vertical scrolling list', () => {
@@ -173,7 +196,9 @@ describe('StandingsTable', () => {
       />,
     );
 
-    expect(getByTestId('row-0').props.accessibilityLabel).toBe('1: Team A; Pt 25');
+    expect(getByTestId('row-0').props.accessibilityLabel).toBe(
+      '1: Team A; Pt 25; 1ª in classifica',
+    );
   });
 
   it('does not apply provider qualification zones to derived views', () => {

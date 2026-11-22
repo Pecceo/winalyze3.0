@@ -150,3 +150,22 @@ The package is deliberately absent from this clean worktree; do not copy it into
 - Reviewer confirms no remaining functional blocker and approves moving to the EAS preflight. Its opinion is theoretical, based on the evidence shared; it did not inspect or test the repository.
 - Reviewer specifically checked the `position` semantics described from `useStandingsViews`: Home/Away rank independently using view statistics; Form ranks only with a comparable sample; insufficient Form returns no synthetic ranking. Existing tests cover these behaviors.
 - Publication remains conditional on a clean identified source commit, successful production iOS export, compatible runtime `1.0.3`, correct production channel/branch, scoped files only, and recorded previous OTA for rollback.
+
+### iOS production OTA — 2026-11-22
+
+- Source commit: `a7d4f2249f9af0d12401b25eba1782d69680ced9`; only the 17 scoped APP-10 files were published. The source worktree was clean before EAS export/update.
+- Production iOS export — **PASS**, exit 0. The iOS Hermes bundle (13 MB in the export report) and 93 assets were generated; no dependency or native changes were included.
+- `eas update --channel production --platform ios --environment production --message "APP-10 Standings - visual QA refinements" --non-interactive` — **PASS**.
+- Published group `b0658478-bad8-48cc-9f0d-3a3c453f4e06`; iOS update `01a202dd-3837-73c0-bad1-22568c28ca09`; branch/channel `production`; runtime `1.0.3`; source commit `a7d4f2249f9af0d12401b25eba1782d69680ced9`.
+- Read-only `eas update:view <group> --json` confirmed the update ID, group, platform, runtime, message, and source commit. Read-only `eas channel:view production --json` confirmed this is the latest update on the production branch.
+- Previous compatible iOS OTA retained as a rollback reference: group `d64b8b05-7f68-43b6-9e84-ca386332abbd`, update `01a1fe27-94a6-772b-be2c-190957a14721`. Rollback procedure itself is not tested.
+- The production channel is shared and can reach all compatible iOS clients. No Android update, database write, push, PR, merge, or deploy was performed.
+- **Still NOT VERIFIED:** receipt/installation on the user's iPhone, the final rendered appearance versus mockup, swipe and scroll behavior, long team names on-device, large font sizes, VoiceOver, and actual scroll fluidity. These remain the user's joint visual QA gate.
+- Reviewer was sent the verified metadata; final post-publication reply is pending.
+
+### Reviewer post-publication confirmation — 2026-11-22
+
+- Reviewer checked the reported `eas update:view` and `eas channel:view` values and confirms the publication gate is closed with no metadata issue. The reviewer did not query Expo independently.
+- Reviewer final status: **OTA PUBLISHED; iPhone QA OPEN; GitHub integration OPEN**. Keep source commit `a7d4f2249f9af0d12401b25eba1782d69680ced9` for later reconciliation with `origin/master`; no GitHub action was requested or performed here.
+- Additional data limitations retained from the audit: Form is not certified for Argentina Apertura A/B; penalty handling coverage (D-06) is not attested. These do not block this visual QA OTA but must not be reported as verified.
+- Device checks still open: OTA receipt, single vertical scroll, horizontal statistics swipe, row alignment, long team-name legibility, filter/sort/simple-full interactions, colors/mockup, large text, VoiceOver, and fluidity. Rollback reference is preserved; the rollback procedure is not tested.

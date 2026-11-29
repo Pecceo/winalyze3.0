@@ -209,11 +209,10 @@ export function deriveContextFixtureStats(
   }
 
   let totalMismatch = false;
+  const totalsMatchByTeam = new Map<string, boolean>();
   let formDetailsComplete = true;
   const sampleSizes: number[] = [];
-  const snapshotTimes = standings.map((standing) => Date.parse(standing.last_updated ?? ''));
-  const hasValidSnapshot = snapshotTimes.every(Number.isFinite);
-  const earliestSnapshot = hasValidSnapshot ? Math.min(...snapshotTimes) : null;
+  const formHasTeamMismatch = new Map<string, boolean>();
   for (const [teamId, standing] of standingByTeam) {
     const stats = teamStats[teamId]!;
     const totalPlayed = stats.home.played + stats.away.played;
@@ -242,18 +241,26 @@ export function deriveContextFixtureStats(
       totalGoalsAgainst,
       totalPoints,
     ];
-    if (expectedValues.some((value, index) => value === null || value !== computedValues[index])) {
+    const teamTotalsMatch = expectedValues.every(
+      (value, index) => value !== null && value === computedValues[index],
+    );
+    totalsMatchByTeam.set(teamId, teamTotalsMatch);
+    if (!teamTotalsMatch) {
       totalMismatch = true;
     }
 
     stats.recentForm.sort(
       (a, b) => Date.parse(b.date) - Date.parse(a.date) || b.fixtureId.localeCompare(a.fixtureId),
     );
-    if (stats.recentForm.some((fixture) => !fixture.opponentName.trim())) {
+    const recent = stats.recentForm.slice(0, 5);
+    if (
+      recent.some((fixture) => !fixture.opponentName.trim()) ||
+      standing.played === null ||
+      (standing.played > 0 && recent.length === 0) ||
+      stats.home.played + stats.away.played < standing.played
+    ) {
       formDetailsComplete = false;
     }
-    const recent = stats.recentForm.slice(0, 5);
-    stats.recentForm = recent;
     sampleSizes.push(recent.length);
 
     const storedForm = (standing.form ?? '').toUpperCase().slice(0, recent.length);
@@ -262,16 +269,45 @@ export function deriveContextFixtureStats(
       (fixture, index) =>
         index > 0 && Date.parse(fixture.date) === Date.parse(recent[index - 1]!.date),
     );
+    const venueHasAmbiguousTimestamp = (venue: 'home' | 'away') => {
+      const venueRecent = stats.recentForm.filter((fixture) => fixture.venue === venue).slice(0, 5);
+      return venueRecent.some(
+        (fixture, index) =>
+          index > 0 && Date.parse(fixture.date) === Date.parse(venueRecent[index - 1]!.date),
+      );
+    };
     if (
       hasAmbiguousTimestamp ||
-      (standing.form && (storedForm.length < recent.length || /[^WDL]/.test(storedForm))) ||
-      (storedForm && fixtureForm.slice(0, storedForm.length) !== storedForm)
+      venueHasAmbiguousTimestamp('home') ||
+      venueHasAmbiguousTimestamp('away')
     ) {
       formDetailsComplete = false;
     }
-  }
 
-  if (totalMismatch) return failed('fixture-coverage-mismatch');
+    // Compare provider Form only when the timestamp and reconciled totals make the periods
+    // plausibly comparable. The timestamp alone does not prove the provider ingested the fixture.
+    const snapshotTime = Date.parse(standing.last_updated ?? '');
+    const latestFixtureTime = stats.recentForm[0]
+      ? Date.parse(stats.recentForm[0].date)
+      : Number.NaN;
+    const snapshotAfterLatestFixture =
+      Number.isFinite(snapshotTime) &&
+      Number.isFinite(latestFixtureTime) &&
+      latestFixtureTime <= snapshotTime;
+    const providerFormMismatch =
+      snapshotAfterLatestFixture &&
+      teamTotalsMatch &&
+      Boolean(standing.form) &&
+      (storedForm.length < recent.length ||
+        /[^WDL]/.test(storedForm) ||
+        fixtureForm.slice(0, storedForm.length) !== storedForm);
+    formHasTeamMismatch.set(
+      teamId,
+      providerFormMismatch || (snapshotAfterLatestFixture && !totalsMatchByTeam.get(teamId)),
+    );
+
+    // Retain the full dated sequence so Casa/Trasferta can select their own latest five.
+  }
 
   const onlyNoGames = !hasEligibleMatches && standings.every((standing) => standing.played === 0);
   if (onlyNoGames) {
@@ -296,36 +332,22 @@ export function deriveContextFixtureStats(
       (!fixture.date || !Number.isFinite(Date.parse(fixture.date)))
     );
   });
-  const latestEligibleFixtureTime = Math.max(
-    ...fixtures
-      .filter((fixture) => {
-        const involvesContextTeam =
-          standingByTeam.has(toId(fixture.home_team_id) ?? '') ||
-          standingByTeam.has(toId(fixture.away_team_id) ?? '');
-        return fixture.status?.toUpperCase() === VERIFIED_FINAL_STATUS && involvesContextTeam;
-      })
-      .map((fixture) => (fixture.date ? Date.parse(fixture.date) : Number.NaN))
-      .filter(Number.isFinite),
-  );
-  const snapshotCoversFixtures =
-    earliestSnapshot !== null &&
-    Number.isFinite(latestEligibleFixtureTime) &&
-    latestEligibleFixtureTime <= earliestSnapshot;
-  const formAvailable = formDetailsComplete && !hasUndatedFixture && snapshotCoversFixtures;
+  const formAvailable =
+    formDetailsComplete && !hasUndatedFixture && ![...formHasTeamMismatch.values()].some(Boolean);
   const homeHasGames = Object.values(teamStats).some((stats) => stats.home.played > 0);
   const awayHasGames = Object.values(teamStats).some((stats) => stats.away.played > 0);
 
   return {
     byTeam: teamStats,
-    homeStatus: homeHasGames ? 'available' : 'empty',
-    awayStatus: awayHasGames ? 'available' : 'empty',
-    formStatus: formAvailable ? (hasEligibleMatches ? 'available' : 'empty') : 'insufficient',
+    homeStatus: totalMismatch ? 'insufficient' : homeHasGames ? 'available' : 'empty',
+    awayStatus: totalMismatch ? 'insufficient' : awayHasGames ? 'available' : 'empty',
+    formStatus: formAvailable
+      ? hasEligibleMatches
+        ? 'available'
+        : 'insufficient'
+      : 'insufficient',
     comparableFormSample,
-    reason: formAvailable
-      ? null
-      : snapshotCoversFixtures
-        ? 'unverified-form-sequence'
-        : 'incoherent-snapshot-time',
+    reason: formAvailable ? null : 'unverified-form-sequence',
   };
 }
 

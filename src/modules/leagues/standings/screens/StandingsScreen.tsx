@@ -20,7 +20,9 @@ import { StandingRuleLegend } from '../components/StandingRuleLegend';
 import { StandingsTable } from '../components/StandingsTable';
 import { ViewModeToggle } from '../components/ViewModeToggle';
 import {
+  buildFormScopeRows,
   useStandingsViews,
+  type FormScope,
   type StandingsView,
   type ViewSortColumn,
 } from '../hooks/useStandingsViews';
@@ -107,7 +109,9 @@ export function StandingsScreen({ leagueId, seasonId, onNavigateTeam }: Standing
   const enabled = isLeaguesStandingsEnabled();
   const [picker, setPicker] = useState<PickerKind>(null);
   const [statsMode, setStatsMode] = useState<'simple' | 'full'>('simple');
+  const [formScope, setFormScope] = useState<FormScope>('general');
   const [detailsRow, setDetailsRow] = useState<(typeof s.rows)[number] | null>(null);
+  const formRows = useMemo(() => buildFormScopeRows(s.rows, formScope), [formScope, s.rows]);
   const styles = useMemo(
     () => ({
       container: {
@@ -152,8 +156,19 @@ export function StandingsScreen({ leagueId, seasonId, onNavigateTeam }: Standing
         justifyContent: 'space-between',
         marginBottom: theme.spacing.sm,
       } as ViewStyle,
-      actionRowEnd: {
-        justifyContent: 'flex-end',
+      formScopeRow: {
+        flexDirection: 'row',
+        gap: theme.spacing.xs,
+        marginBottom: theme.spacing.sm,
+      } as ViewStyle,
+      formScopeOption: {
+        alignItems: 'center',
+        borderColor: theme.colors.border,
+        borderRadius: theme.radius.md,
+        borderWidth: 1,
+        flex: 1,
+        paddingHorizontal: theme.spacing.xs,
+        paddingVertical: theme.spacing.sm,
       } as ViewStyle,
       action: {
         borderColor: theme.colors.border,
@@ -393,8 +408,37 @@ export function StandingsScreen({ leagueId, seasonId, onNavigateTeam }: Standing
           ) : null}
         </View>
         <ViewModeToggle view={s.view} onChange={s.setView} />
-        <View style={[styles.actionRow, s.view === 'form' ? styles.actionRowEnd : null]}>
-          {s.view !== 'form' ? (
+        {s.view === 'form' ? (
+          <View style={styles.formScopeRow} testID="standings.form.scope">
+            {(['general', 'home', 'away'] as const).map((scope) => {
+              const selected = formScope === scope;
+              return (
+                <Pressable
+                  key={scope}
+                  accessibilityRole="radio"
+                  accessibilityState={{ checked: selected }}
+                  accessibilityLabel={st(`formScope.${scope}`, scope)}
+                  onPress={() => setFormScope(scope)}
+                  style={[
+                    styles.formScopeOption,
+                    selected ? { borderColor: theme.colors.accent } : null,
+                  ]}
+                  testID={`standings.form.scope.${scope}`}
+                >
+                  <Text
+                    style={{
+                      color: selected ? theme.colors.accent : theme.colors.textPrimary,
+                    }}
+                  >
+                    {st(`formScope.${scope}`, scope)}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </View>
+        ) : null}
+        {s.view !== 'form' ? (
+          <View style={styles.actionRow}>
             <Pressable
               style={styles.modeToggle}
               accessibilityRole="switch"
@@ -418,24 +462,24 @@ export function StandingsScreen({ leagueId, seasonId, onNavigateTeam }: Standing
                 {statsMode === 'full' ? st('view.full', 'Completa') : st('view.simple', 'Semplice')}
               </Text>
             </Pressable>
-          ) : null}
-          <Pressable
-            style={styles.action}
-            accessibilityRole="button"
-            accessibilityLabel={st('sort.open', 'Ordina')}
-            onPress={() => setPicker('sort')}
-            testID="standings.sort.open"
-          >
-            <View style={styles.sortButtonContent}>
-              <ArrowDownWideNarrow color={theme.colors.textPrimary} size={18} />
-              <Text style={{ color: theme.colors.textPrimary }}>{st('sort.open', 'Ordina')}</Text>
-            </View>
-          </Pressable>
-        </View>
+            <Pressable
+              style={styles.action}
+              accessibilityRole="button"
+              accessibilityLabel={st('sort.open', 'Ordina')}
+              onPress={() => setPicker('sort')}
+              testID="standings.sort.open"
+            >
+              <View style={styles.sortButtonContent}>
+                <ArrowDownWideNarrow color={theme.colors.textPrimary} size={18} />
+                <Text style={{ color: theme.colors.textPrimary }}>{st('sort.open', 'Ordina')}</Text>
+              </View>
+            </Pressable>
+          </View>
+        ) : null}
         {statePanel ?? (
           <StandingsTable
             key={`${s.selectedContext?.key ?? 'none'}:${s.view}`}
-            rows={s.rows}
+            rows={s.view === 'form' ? formRows : s.rows}
             view={s.view}
             showFullStats={statsMode === 'full'}
             sortColumn={s.sortColumn}

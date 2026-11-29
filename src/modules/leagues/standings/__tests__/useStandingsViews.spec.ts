@@ -1,6 +1,6 @@
 import { act, renderHook } from '@testing-library/react-native';
 
-import { useStandingsViews } from '../hooks/useStandingsViews';
+import { buildFormScopeRows, useStandingsViews } from '../hooks/useStandingsViews';
 import type { Standing } from '../services/schemas';
 
 jest.mock('@/src/core/analytics', () => ({ track: jest.fn() }));
@@ -223,6 +223,61 @@ describe('useStandingsViews', () => {
     act(() => result.current.resetSort());
     expect(result.current.sortColumn).toBe('formPoints');
     expect(result.current.sortDirection).toBe('desc');
+  });
+
+  it('builds home and away form from each venue’s own latest five fixtures', () => {
+    const { result } = setup();
+    act(() => result.current.setView('form'));
+    const source = result.current.rows[0]!;
+    const fixtures = Array.from({ length: 10 }, (_, index) => ({
+      fixtureId: `venue-${index}`,
+      date: `2026-02-${String(index + 1).padStart(2, '0')}T12:00:00.000Z`,
+      result: 'W' as const,
+      opponentId: `opponent-${index}`,
+      opponentName: `Opponent ${index}`,
+      score: '1-0',
+      venue: index % 2 === 0 ? ('home' as const) : ('away' as const),
+      goalsFor: 1,
+      goalsAgainst: 0,
+    })).reverse();
+    const rows = [{ ...source, formFixtures: fixtures }];
+
+    const home = buildFormScopeRows(rows, 'home')[0]!;
+    const away = buildFormScopeRows(rows, 'away')[0]!;
+
+    expect(home.formFixtures.map((fixture) => fixture.fixtureId)).toEqual([
+      'venue-8',
+      'venue-6',
+      'venue-4',
+      'venue-2',
+      'venue-0',
+    ]);
+    expect(away.formFixtures.map((fixture) => fixture.fixtureId)).toEqual([
+      'venue-9',
+      'venue-7',
+      'venue-5',
+      'venue-3',
+      'venue-1',
+    ]);
+    expect(home.formResults).toEqual(['W', 'W', 'W', 'W', 'W']);
+    expect(home.position).toBe(1);
+    expect(home.rankKind).toBe('statistical');
+  });
+
+  it('does not show a synthetic position when a venue sample is shorter than five', () => {
+    const { result } = setup();
+    act(() => result.current.setView('form'));
+
+    const home = buildFormScopeRows(result.current.rows, 'home');
+
+    expect(home.some((row) => row.formFixtures.length === 5)).toBe(true);
+    expect(home.some((row) => row.formFixtures.length < 5)).toBe(true);
+    expect(home.every((row) => row.position === null && row.rankKind === 'unavailable')).toBe(true);
+    expect(home.map((row) => row.teamId)).toEqual(
+      [...home]
+        .sort((left, right) => (left.providerPosition ?? 999) - (right.providerPosition ?? 999))
+        .map((row) => row.teamId),
+    );
   });
 
   it('assigns the same descriptive rank to teams tied on all Form criteria', () => {

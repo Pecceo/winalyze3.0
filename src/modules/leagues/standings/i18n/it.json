@@ -14,6 +14,11 @@
     "goals": "Gol",
     "form": "Forma"
   },
+  "formScope": {
+    "general": "Generale",
+    "home": "In casa",
+    "away": "In trasferta"
+  },
   "empty": "Nessun dato disponibile",
   "context": {
     "stage": "Fase",

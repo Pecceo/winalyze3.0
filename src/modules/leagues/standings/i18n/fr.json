@@ -14,6 +14,11 @@
     "goals": "Buts",
     "form": "Forme"
   },
+  "formScope": {
+    "general": "Générale",
+    "home": "À domicile",
+    "away": "À l’extérieur"
+  },
   "empty": "Aucune donnée disponible",
   "context": {
     "stage": "Phase",

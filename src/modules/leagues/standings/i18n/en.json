@@ -14,6 +14,11 @@
     "goals": "Goals",
     "form": "Form"
   },
+  "formScope": {
+    "general": "Overall",
+    "home": "At home",
+    "away": "Away"
+  },
   "empty": "No data available",
   "context": {
     "stage": "Stage",

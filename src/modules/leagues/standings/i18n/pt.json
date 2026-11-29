@@ -14,6 +14,11 @@
     "goals": "Gols",
     "form": "Forma"
   },
+  "formScope": {
+    "general": "Geral",
+    "home": "Em casa",
+    "away": "Fora"
+  },
   "empty": "Nenhum dado disponível",
   "context": {
     "stage": "Fase",

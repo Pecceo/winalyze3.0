@@ -17,6 +17,7 @@ jest.mock('react-native-safe-area-context', () => ({
 }));
 jest.mock('../hooks/useStandingsViews', () => ({
   useStandingsViews: (...args: unknown[]) => mockUseStandingsViews(...args),
+  buildFormScopeRows: (rows: unknown[]) => rows,
 }));
 jest.mock('@/src/core/flags', () => ({ isLeaguesStandingsEnabled: () => true }));
 jest.mock('@/src/core/analytics', () => ({ track: (...args: unknown[]) => mockTrack(...args) }));
@@ -33,6 +34,7 @@ const teamRow: HookState['rows'][number] = {
   name: 'Team 1',
   logo: null,
   position: 1,
+  providerPosition: 1,
   rankKind: 'provider',
   standingRuleId: null,
   ruleTypeId: null,
@@ -185,6 +187,22 @@ describe('StandingsScreen', () => {
     fireEvent.press(getByTestId('standings.sort.open'));
 
     expect(getByText('Ordine predefinito')).toBeTruthy();
+  });
+
+  it('shows the Form scope selector and hides sorting in Form', () => {
+    mockUseStandingsViews.mockReturnValue(hookState({ view: 'form' }));
+    const { getByTestId, getAllByText, queryByTestId } = renderScreen();
+
+    expect(getByTestId('standings.form.scope')).toBeTruthy();
+    expect(getByTestId('standings.form.scope.general')).toBeTruthy();
+    expect(getByTestId('standings.form.scope.home')).toBeTruthy();
+    expect(getByTestId('standings.form.scope.away')).toBeTruthy();
+    expect(getAllByText('Generale').length).toBeGreaterThan(0);
+    expect(getAllByText('In casa').length).toBeGreaterThan(0);
+    expect(getAllByText('In trasferta').length).toBeGreaterThan(0);
+    expect(queryByTestId('standings.sort.open')).toBeNull();
+
+    fireEvent.press(getByTestId('standings.form.scope.home'));
   });
 
   it('does not show the removed statistical-rank notes in derived views', () => {

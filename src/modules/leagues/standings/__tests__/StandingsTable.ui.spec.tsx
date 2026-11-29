@@ -19,6 +19,7 @@ const makeRow = (overrides: Partial<StandingsViewRow> = {}): StandingsViewRow =>
   name: 'Team A',
   logo: null,
   position: 1,
+  providerPosition: 1,
   rankKind: 'provider',
   standingRuleId: null,
   ruleTypeId: null,

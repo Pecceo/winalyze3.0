@@ -26,6 +26,7 @@ import { getFormSummary, type FormResult } from '../utils/formDots';
 import { useStandings } from './useStandings';
 
 export type StandingsView = 'general' | 'home' | 'away' | 'form';
+export type FormScope = 'general' | 'home' | 'away';
 
 export type ViewSortColumn =
   | 'position'
@@ -48,6 +49,7 @@ export type StandingsViewRow = {
   name: string;
   logo: string | null;
   position: number | null;
+  providerPosition: number | null;
   rankKind: 'provider' | 'statistical' | 'unavailable';
   standingRuleId: string | null;
   ruleTypeId: number | null;
@@ -95,6 +97,7 @@ function baseRow(standing: Standing, context: StandingContext): StandingsViewRow
     name: standing.team?.name ?? '',
     logo: standing.team?.logo ?? null,
     position: standing.position,
+    providerPosition: standing.position,
     rankKind: standing.position === null ? 'unavailable' : 'provider',
     standingRuleId: standing.standing_rule_id,
     ruleTypeId: standing.standing_rule_type_id,
@@ -166,7 +169,8 @@ function buildDerivedRows(
       };
     }
 
-    const results = stats.recentForm.map((fixture) => fixture.result);
+    const recent = stats.recentForm.slice(0, 5);
+    const results = recent.map((fixture) => fixture.result);
     const summary = getFormSummary(results.join(''));
     return {
       ...row,
@@ -179,9 +183,9 @@ function buildDerivedRows(
       won: results.filter((result) => result === 'W').length,
       draw: results.filter((result) => result === 'D').length,
       lost: results.filter((result) => result === 'L').length,
-      goalsFor: stats.recentForm.reduce((total, fixture) => total + fixture.goalsFor, 0),
-      goalsAgainst: stats.recentForm.reduce((total, fixture) => total + fixture.goalsAgainst, 0),
-      goalDifference: stats.recentForm.reduce(
+      goalsFor: recent.reduce((total, fixture) => total + fixture.goalsFor, 0),
+      goalsAgainst: recent.reduce((total, fixture) => total + fixture.goalsAgainst, 0),
+      goalDifference: recent.reduce(
         (total, fixture) => total + fixture.goalsFor - fixture.goalsAgainst,
         0,
       ),
@@ -201,6 +205,51 @@ function buildDerivedRows(
     ]);
   }
   return base.map((row) => ({ ...row, position: null, rankKind: 'unavailable' }));
+}
+
+export function buildFormScopeRows(rows: StandingsViewRow[], scope: FormScope): StandingsViewRow[] {
+  const scopedRows = rows.map((row) => {
+    const fixtures = row.formFixtures
+      .filter((fixture) => scope === 'general' || fixture.venue === scope)
+      .slice(0, 5);
+    const results = fixtures.map((fixture) => fixture.result);
+    const summary = getFormSummary(results.join(''));
+    return {
+      ...row,
+      position: null,
+      rankKind: 'unavailable' as const,
+      form: results.join(''),
+      formResults: results,
+      formSample: results.length,
+      formPoints: summary.points,
+      formFixtures: fixtures,
+      played: results.length,
+      won: results.filter((result) => result === 'W').length,
+      draw: results.filter((result) => result === 'D').length,
+      lost: results.filter((result) => result === 'L').length,
+      goalsFor: fixtures.reduce((total, fixture) => total + fixture.goalsFor, 0),
+      goalsAgainst: fixtures.reduce((total, fixture) => total + fixture.goalsAgainst, 0),
+      goalDifference: fixtures.reduce(
+        (total, fixture) => total + fixture.goalsFor - fixture.goalsAgainst,
+        0,
+      ),
+      points: summary.points,
+    };
+  });
+
+  const comparable = scopedRows.length > 0 && scopedRows.every((row) => row.formSample === 5);
+  if (comparable) {
+    return rankRows(scopedRows, (row) => [
+      row.formPoints ?? 0,
+      row.goalDifference ?? 0,
+      row.goalsFor ?? 0,
+    ]);
+  }
+  return scopedRows.sort(
+    (left, right) =>
+      (left.providerPosition ?? Number.MAX_SAFE_INTEGER) -
+      (right.providerPosition ?? Number.MAX_SAFE_INTEGER),
+  );
 }
 
 function sortValue(row: StandingsViewRow, column: ViewSortColumn): number | null {

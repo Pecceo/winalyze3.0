@@ -90,7 +90,7 @@ describe('deriveContextFixtureStats', () => {
     expect(output.reason).toBe('unverified-form-sequence');
   });
 
-  it('keeps Home/Away available but gates Form when snapshot timing or fixture dates are insufficient', () => {
+  it('does not use an older standings timestamp to reject a verified fixture result', () => {
     const rows = [
       standing('1', 1, {
         points: 3,
@@ -117,10 +117,72 @@ describe('deriveContextFixtureStats', () => {
 
     expect(staleSnapshot.homeStatus).toBe('available');
     expect(staleSnapshot.awayStatus).toBe('available');
-    expect(staleSnapshot.formStatus).toBe('insufficient');
-    expect(staleSnapshot.reason).toBe('incoherent-snapshot-time');
+    expect(staleSnapshot.formStatus).toBe('available');
+    expect(staleSnapshot.reason).toBeNull();
     expect(missingFixtureDate.homeStatus).toBe('available');
     expect(missingFixtureDate.formStatus).toBe('insufficient');
+  });
+
+  it('does not let stale provider totals or Form override newer identified fixtures', () => {
+    const rows = [
+      standing('1', 1, {
+        points: 0,
+        played: 0,
+        won: 0,
+        goals_for: 0,
+        goals_against: 0,
+        form: 'L',
+        last_updated: '2026-11-18T00:00:00.000Z',
+      }),
+      standing('2', 2, {
+        points: 0,
+        played: 0,
+        lost: 0,
+        goals_for: 0,
+        goals_against: 0,
+        form: 'W',
+        last_updated: '2026-11-18T00:00:00.000Z',
+      }),
+    ];
+    const output = deriveContextFixtureStats([fixture()], rows, '10');
+
+    expect(output.homeStatus).toBe('insufficient');
+    expect(output.awayStatus).toBe('insufficient');
+    expect(output.formStatus).toBe('available');
+    expect(output.byTeam['1']?.recentForm[0]?.result).toBe('W');
+  });
+
+  it('keeps Form unavailable when fixture records do not cover the provider played count', () => {
+    const rows = [
+      standing('1', 1, { played: 2, points: 6, won: 2, goals_for: 4, goals_against: 0 }),
+      standing('2', 2, { played: 2, points: 0, lost: 2, goals_for: 0, goals_against: 4 }),
+    ];
+
+    expect(deriveContextFixtureStats([fixture()], rows, '10').formStatus).toBe('insufficient');
+  });
+
+  it('keeps Form insufficient when current standings totals disagree with complete fixtures', () => {
+    const rows = [
+      standing('1', 1, {
+        played: 1,
+        points: 4,
+        won: 1,
+        goals_for: 2,
+        goals_against: 0,
+        form: 'W',
+        last_updated: '2026-11-20T00:00:00.000Z',
+      }),
+      standing('2', 2, {
+        played: 1,
+        lost: 1,
+        goals_for: 0,
+        goals_against: 2,
+        form: 'L',
+        last_updated: '2026-11-20T00:00:00.000Z',
+      }),
+    ];
+
+    expect(deriveContextFixtureStats([fixture()], rows, '10').formStatus).toBe('insufficient');
   });
 
   it('rejects special final statuses, score gaps, duplicate fixtures and incomplete totals', () => {

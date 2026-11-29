@@ -83,7 +83,7 @@ describe('StandingsTable', () => {
     expect(getByText('25')).toBeTruthy();
     expect(getByTestId('standings.rank.1')).toBeTruthy();
     expect(getByTestId('standings.scroll.metrics')).toBeTruthy();
-    expect(getByText('1ª in classifica')).toBeTruthy();
+    expect(queryByText('1ª in classifica')).toBeNull();
     expect(queryByText('Scorri in orizzontale per altre statistiche')).toBeNull();
     expect(queryByTestId('standings.scroll.header')).toBeNull();
     expect(queryByTestId('standings.scroll.1')).toBeNull();
@@ -144,29 +144,59 @@ describe('StandingsTable', () => {
       expect(StyleSheet.flatten(identity.props.style).height).toBe(
         StyleSheet.flatten(metrics.props.style).height,
       );
+      // The Jest React Native viewport uses fontScale 2; the previous formula produced 116 dp.
+      expect(StyleSheet.flatten(identity.props.style).height).toBeLessThan(52 * 2 + 12);
     }
   });
 
-  it('shows identified Form details, sample points and the statistical rank column', () => {
+  it('shows only Form results without horizontal scrolling or hidden metrics', () => {
     const onFormDetailsPress = jest.fn();
+    const onRowPress = jest.fn();
     const formRows = rows.map((row) => ({ ...row, rankKind: 'statistical' as const, position: 1 }));
-    const { getByTestId } = renderWithTheme(
+    const { getByTestId, queryByTestId } = renderWithTheme(
       <StandingsTable
         rows={formRows}
         view="form"
         sortColumn="formPoints"
         sortDirection="desc"
         onSort={jest.fn()}
-        onRowPress={jest.fn()}
+        onRowPress={onRowPress}
         onFormDetailsPress={onFormDetailsPress}
       />,
     );
     expect(getByTestId('standings.header.formResults')).toBeTruthy();
-    expect(getByTestId('standings.header.formPoints')).toBeTruthy();
+    expect(getByTestId('standings.form.metrics')).toBeTruthy();
+    expect(queryByTestId('standings.scroll.metrics')).toBeNull();
+    expect(queryByTestId('standings.header.formPoints')).toBeNull();
+    expect(queryByTestId('standings.header.played')).toBeNull();
+    expect(getByTestId('standings.formResult.1.0')).toBeTruthy();
+    expect(getByTestId('standings.formResult.1.4')).toBeTruthy();
+    expect(getByTestId('standings.form.1').props.accessibilityLabel).toContain(
+      'Vittorie, Vittorie, Pareggi, Sconfitte, Vittorie',
+    );
     expect(getByTestId('standings.rankHeader')).toBeTruthy();
     expect(getByTestId('standings.rank.1')).toBeTruthy();
     fireEvent.press(getByTestId('standings.form.1'));
     expect(onFormDetailsPress).toHaveBeenCalledWith(formRows[0]);
+    expect(onRowPress).not.toHaveBeenCalled();
+  });
+
+  it('shows only the results that exist without filling missing games', () => {
+    const row = makeRow({ form: 'WD', formResults: ['W', 'D'], formFixtures: [] });
+    const { getByTestId, queryByTestId } = renderWithTheme(
+      <StandingsTable
+        rows={[row]}
+        view="form"
+        sortColumn="formPoints"
+        sortDirection="desc"
+        onSort={jest.fn()}
+        onRowPress={jest.fn()}
+      />,
+    );
+
+    expect(getByTestId('standings.formResult.1.0')).toBeTruthy();
+    expect(getByTestId('standings.formResult.1.1')).toBeTruthy();
+    expect(queryByTestId('standings.formResult.1.2')).toBeNull();
   });
 
   it('marks a team when a known provider qualification rule is present', () => {
@@ -196,9 +226,7 @@ describe('StandingsTable', () => {
       />,
     );
 
-    expect(getByTestId('row-0').props.accessibilityLabel).toBe(
-      '1: Team A; Pt 25; 1ª in classifica',
-    );
+    expect(getByTestId('row-0').props.accessibilityLabel).toBe('1: Team A');
   });
 
   it('does not apply provider qualification zones to derived views', () => {
@@ -213,6 +241,6 @@ describe('StandingsTable', () => {
       />,
     );
 
-    expect(getByTestId('row-0').props.accessibilityLabel).toBe('1: Team A; Pt 25');
+    expect(getByTestId('row-0').props.accessibilityLabel).toBe('1: Team A');
   });
 });

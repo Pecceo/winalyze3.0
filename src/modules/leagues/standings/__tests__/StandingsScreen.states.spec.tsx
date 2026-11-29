@@ -150,9 +150,14 @@ describe('StandingsScreen', () => {
     expect(state.resetSort).toHaveBeenCalled();
   });
 
-  it('switches between simple and complete standings without changing the view', () => {
+  it('opens in simple mode and switches to complete standings without changing the view', () => {
     const { getByTestId, getByText, queryByTestId } = renderScreen();
 
+    expect(getByText('Semplice')).toBeTruthy();
+    expect(getByTestId('standings.header.points')).toBeTruthy();
+    expect(queryByTestId('standings.header.goalsFor')).toBeNull();
+    fireEvent.press(getByTestId('standings.mode.toggle'));
+    expect(getByText('Completa')).toBeTruthy();
     expect(getByTestId('standings.header.goalsFor')).toBeTruthy();
     fireEvent.press(getByTestId('standings.mode.toggle'));
     expect(getByText('Semplice')).toBeTruthy();
@@ -160,8 +165,6 @@ describe('StandingsScreen', () => {
     expect(queryByTestId('standings.header.goalsFor')).toBeNull();
     expect(queryByTestId('standings.header.goalsAgainst')).toBeNull();
     expect(queryByTestId('standings.header.goalDifference')).toBeNull();
-    fireEvent.press(getByTestId('standings.mode.toggle'));
-    expect(getByTestId('standings.header.goalsFor')).toBeTruthy();
   });
 
   it('restores a hidden sort column when switching to simple standings', () => {
@@ -169,6 +172,7 @@ describe('StandingsScreen', () => {
     mockUseStandingsViews.mockReturnValue(state);
     const { getByTestId } = renderScreen();
 
+    fireEvent.press(getByTestId('standings.mode.toggle'));
     fireEvent.press(getByTestId('standings.mode.toggle'));
 
     expect(state.resetSort).toHaveBeenCalled();
@@ -183,6 +187,28 @@ describe('StandingsScreen', () => {
     expect(getByText('Ordine predefinito')).toBeTruthy();
   });
 
+  it('does not show the removed statistical-rank notes in derived views', () => {
+    mockUseStandingsViews.mockReturnValue(hookState({ view: 'home' }));
+    const { queryByText, rerender } = renderScreen();
+    expect(queryByText(/Rango statistico/i)).toBeNull();
+
+    mockUseStandingsViews.mockReturnValue(hookState({ view: 'form' }));
+    rerender(
+      <ThemeProvider theme={baseTheme}>
+        <QueryClientProvider
+          client={
+            new QueryClient({
+              defaultOptions: { queries: { retry: false, gcTime: Infinity, staleTime: Infinity } },
+            })
+          }
+        >
+          <StandingsScreen leagueId="league-1" seasonId="season-1" onNavigateTeam={mockNavigate} />
+        </QueryClientProvider>
+      </ThemeProvider>,
+    );
+    expect(queryByText(/Rango Forma/i)).toBeNull();
+  });
+
   it('shows an explicit insufficient-data state', () => {
     mockUseStandingsViews.mockReturnValue(
       hookState({
@@ -193,6 +219,39 @@ describe('StandingsScreen', () => {
     );
     const { getByTestId } = renderScreen();
     expect(getByTestId('screen.league.standings.insufficient')).toBeTruthy();
+  });
+
+  it('includes home or away in the recent-match details', () => {
+    mockUseStandingsViews.mockReturnValue(
+      hookState({
+        view: 'form',
+        rows: [
+          {
+            ...teamRow,
+            form: 'W',
+            formResults: ['W'],
+            formFixtures: [
+              {
+                fixtureId: 'fixture-1',
+                date: '2026-11-19T12:00:00.000Z',
+                result: 'W',
+                opponentId: 't2',
+                opponentName: 'Team 2',
+                score: '2-0',
+                venue: 'home',
+                goalsFor: 2,
+                goalsAgainst: 0,
+              },
+            ],
+          },
+        ],
+      }),
+    );
+    const { getByTestId, getByText } = renderScreen();
+
+    fireEvent.press(getByTestId('standings.form.t1'));
+
+    expect(getByText('W · Team 2 · 2-0 · Casa')).toBeTruthy();
   });
 
   it('opens the legend without the removed explanatory notes', () => {

@@ -17,7 +17,6 @@ export function useStandingsTableStyles() {
       formResultChip: ViewStyle;
       formResultText: TextStyle;
       headerLabel: TextStyle;
-      leaderLabel: TextStyle;
       logo: ImageStyle;
       metricsHeader: ViewStyle;
       metricsRow: ViewStyle;
@@ -114,14 +113,6 @@ export function useStandingsTableStyles() {
         textAlign: 'center',
       },
       rankTop: { color: theme.colors.textPrimary, fontFamily: theme.fonts.bold },
-      leaderLabel: {
-        color: theme.colors.accent,
-        fontFamily: theme.fonts.bold,
-        fontSize: Math.max(8, theme.fontSizes.xs - 3),
-        letterSpacing: 0.4,
-        marginTop: 2,
-        textTransform: 'uppercase',
-      },
       table: {
         borderColor: theme.colors.border,
         borderRadius: theme.radius.md,

@@ -70,7 +70,7 @@ const SORT_COLUMNS: Record<StandingsView, ViewSortColumn[]> = {
     'goalDifference',
     'points',
   ],
-  form: ['formPoints', 'played'],
+  form: ['formPoints'],
 };
 
 const SIMPLE_SORT_COLUMNS: ViewSortColumn[] = [
@@ -93,7 +93,7 @@ function sortLabel(column: ViewSortColumn): string {
     goalsAgainst: st('sort.goalsAgainst', 'Gol subiti'),
     goalDifference: st('sort.goalDifference', 'Differenza reti'),
     points: st('sort.points', 'Punti'),
-    formPoints: st('sort.formPoints', 'Punti forma'),
+    formPoints: st('table.form', 'Forma'),
   };
   return labels[column];
 }
@@ -106,7 +106,7 @@ export function StandingsScreen({ leagueId, seasonId, onNavigateTeam }: Standing
   const leagueScroll = useLeagueTabScroll();
   const enabled = isLeaguesStandingsEnabled();
   const [picker, setPicker] = useState<PickerKind>(null);
-  const [statsMode, setStatsMode] = useState<'simple' | 'full'>('full');
+  const [statsMode, setStatsMode] = useState<'simple' | 'full'>('simple');
   const [detailsRow, setDetailsRow] = useState<(typeof s.rows)[number] | null>(null);
   const styles = useMemo(
     () => ({
@@ -217,11 +217,6 @@ export function StandingsScreen({ leagueId, seasonId, onNavigateTeam }: Standing
         color: theme.colors.textMuted,
         marginTop: theme.spacing.sm,
         textAlign: 'center',
-      } as TextStyle,
-      rankingNote: {
-        color: theme.colors.textMuted,
-        fontSize: theme.fontSizes.xs,
-        marginBottom: theme.spacing.sm,
       } as TextStyle,
     }),
     [theme],
@@ -437,24 +432,6 @@ export function StandingsScreen({ leagueId, seasonId, onNavigateTeam }: Standing
             </View>
           </Pressable>
         </View>
-        {s.state === 'available' && s.view !== 'general' ? (
-          <Text style={styles.rankingNote}>
-            {s.view === 'form'
-              ? s.comparableFormSample
-                ? st(
-                    'rank.formDescription',
-                    'Form ranking: form points, goal difference, then goals for.',
-                  )
-                : st(
-                    'rank.formUnranked',
-                    'Form rank unavailable because team samples differ; real results and sample counts are shown.',
-                  )
-              : st(
-                  'rank.derivedDescription',
-                  'Statistical ranking: points, goal difference, then goals for. Ties share a rank.',
-                )}
-          </Text>
-        ) : null}
         {statePanel ?? (
           <StandingsTable
             key={`${s.selectedContext?.key ?? 'none'}:${s.view}`}
@@ -527,7 +504,11 @@ export function StandingsScreen({ leagueId, seasonId, onNavigateTeam }: Standing
               {detailsRow?.formFixtures.map((fixture) => (
                 <View key={fixture.fixtureId} style={styles.detailRow}>
                   <Text style={{ color: theme.colors.textPrimary }}>
-                    {fixture.result} · {fixture.opponentName} · {fixture.score}
+                    {fixture.result} · {fixture.opponentName} · {fixture.score} ·{' '}
+                    {st(
+                      fixture.venue === 'home' ? 'view.home' : 'view.away',
+                      fixture.venue === 'home' ? 'Home' : 'Away',
+                    )}
                   </Text>
                   <Text style={{ color: theme.colors.textMuted }}>
                     {new Date(fixture.date).toLocaleString()}

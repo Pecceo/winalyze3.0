@@ -38,6 +38,12 @@ function resultLabel(result: FormResult | undefined) {
   return '–';
 }
 
+function resultAccessibilityLabel(result: FormResult) {
+  if (result === 'W') return st('sort.won', 'Wins');
+  if (result === 'D') return st('sort.draw', 'Draws');
+  return st('sort.lost', 'Losses');
+}
+
 const StandingIdentity = memo(function StandingIdentity({
   row,
   index,
@@ -47,7 +53,6 @@ const StandingIdentity = memo(function StandingIdentity({
   styles,
   rankWidth,
   rowHeight,
-  isLeader,
 }: {
   row: StandingsViewRow;
   index: number;
@@ -57,7 +62,6 @@ const StandingIdentity = memo(function StandingIdentity({
   styles: ReturnType<typeof useStandingsTableStyles>;
   rankWidth: number;
   rowHeight: number;
-  isLeader: boolean;
 }) {
   const rule = showRuleZones && row.standingRuleId ? getStandingRuleConfig(row.ruleTypeId) : null;
 
@@ -65,7 +69,7 @@ const StandingIdentity = memo(function StandingIdentity({
     <Pressable
       style={[styles.fixedTeam, styles.dataRow, { height: rowHeight, width }]}
       accessibilityRole="button"
-      accessibilityLabel={`${row.position ?? '–'}: ${row.name}; ${st('table.points', 'Pts')} ${row.points ?? '–'}${isLeader ? `; ${st('rank.leader', 'Leader')}` : ''}${rule ? `; ${st(rule.labelKey, rule.labelFallback)}` : ''}`}
+      accessibilityLabel={`${row.position ?? '–'}: ${row.name}${rule ? `; ${st(rule.labelKey, rule.labelFallback)}` : ''}`}
       testID={`row-${index}`}
       onPress={() => onRowPress(row.teamId)}
     >
@@ -97,7 +101,6 @@ const StandingIdentity = memo(function StandingIdentity({
           <Text style={styles.teamName} numberOfLines={3} ellipsizeMode="tail">
             {row.name || '–'}
           </Text>
-          {isLeader ? <Text style={styles.leaderLabel}>{st('rank.leader', 'Leader')}</Text> : null}
         </View>
       </View>
     </Pressable>
@@ -110,16 +113,20 @@ const StandingMetrics = memo(function StandingMetrics({
   onFormDetailsPress,
   styles,
   theme,
-  textScale,
   rowHeight,
+  formChipSize,
+  formGap,
+  showFormDetailsIcon,
 }: {
   row: StandingsViewRow;
   columns: ColumnDef[];
   onFormDetailsPress: ((row: StandingsViewRow) => void) | undefined;
   styles: ReturnType<typeof useStandingsTableStyles>;
   theme: ReturnType<typeof useAppTheme>;
-  textScale: number;
   rowHeight: number;
+  formChipSize: number;
+  formGap: number;
+  showFormDetailsIcon: boolean;
 }) {
   return (
     <View
@@ -132,14 +139,13 @@ const StandingMetrics = memo(function StandingMetrics({
             <Pressable
               key={column.key}
               accessibilityRole="button"
-              accessibilityLabel={`${st('table.formDetails', 'Show recent match details')}; ${row.name}; ${st('table.lastFive', 'Last 5')}: ${row.form ?? '–'}; ${st('table.sample', 'Sample')}: ${row.formSample}`}
+              accessibilityLabel={`${st('table.formDetails', 'Show recent match details')}; ${row.name}; ${st('table.form', 'Form')}: ${row.formResults.slice(0, 5).map(resultAccessibilityLabel).join(', ') || '–'}`}
               disabled={!row.formFixtures.length || !onFormDetailsPress}
               onPress={() => onFormDetailsPress?.(row)}
-              style={[styles.formResults, { width: column.width }]}
+              style={[styles.formResults, { gap: formGap, width: column.width }]}
               testID={`standings.form.${row.teamId}`}
             >
-              {Array.from({ length: 5 }, (_, resultIndex) => {
-                const result = row.formResults[resultIndex];
+              {row.formResults.slice(0, 5).map((result, resultIndex) => {
                 const color =
                   result === 'W'
                     ? theme.colors.accent
@@ -155,8 +161,8 @@ const StandingMetrics = memo(function StandingMetrics({
                       styles.formResultChip,
                       {
                         borderColor: color,
-                        height: 18 * textScale,
-                        width: 18 * textScale,
+                        height: formChipSize,
+                        width: formChipSize,
                       },
                     ]}
                     testID={`standings.formResult.${row.teamId}.${resultIndex}`}
@@ -165,7 +171,7 @@ const StandingMetrics = memo(function StandingMetrics({
                   </View>
                 );
               })}
-              <Info size={14} color={theme.colors.textMuted} />
+              {showFormDetailsIcon ? <Info size={14} color={theme.colors.textMuted} /> : null}
             </Pressable>
           );
         }
@@ -254,13 +260,30 @@ export function StandingsTable({
   );
   const metricsViewportWidth = Math.max(0, tableWidth - fixedTeamWidth);
   const rankWidth = Math.round(BASE_RANK_WIDTH * textScale);
-  const rowHeight = Math.max(62, Math.ceil(52 * textScale + 12));
+  const rowHeight = Math.max(52, Math.ceil(44 * textScale + 8));
   const headerHeight = Math.max(44, Math.ceil(20 * textScale + 12));
   const compactColumn = Math.round(
     Math.max(24, Math.min(32, Math.floor((metricsViewportWidth - 62) / 6))) * textScale,
   );
   const differenceColumn = Math.max(28, Math.round(compactColumn + 4 * textScale));
   const pointsColumn = Math.max(30, Math.round(compactColumn + 6 * textScale));
+  const formGap =
+    metricsViewportWidth >= 80
+      ? Math.min(3, Math.max(1, Math.floor((metricsViewportWidth - 80) / 6)))
+      : 1;
+  const showFormDetailsIcon = metricsViewportWidth >= 80;
+  const formChipSize = Math.max(
+    9,
+    Math.min(
+      18 * textScale,
+      Math.floor(
+        (metricsViewportWidth -
+          (showFormDetailsIcon ? 14 : 0) -
+          (showFormDetailsIcon ? 5 : 4) * formGap) /
+          5,
+      ),
+    ),
+  );
 
   // Sorting is deliberately controlled by the dedicated menu in the screen.
   void sortColumn;
@@ -272,11 +295,9 @@ export function StandingsTable({
       return [
         {
           key: 'formResults',
-          label: st('table.lastFive', 'Ultime 5'),
-          width: Math.min(126, Math.max(106, Math.round(metricsViewportWidth * 0.58))) * textScale,
+          label: st('table.form', 'Forma'),
+          width: metricsViewportWidth,
         },
-        { key: 'formPoints', label: st('table.formPoints', 'Pt5'), width: pointsColumn },
-        { key: 'played', label: st('table.sample', 'Campione'), width: Math.round(58 * textScale) },
       ];
     return [
       { key: 'played', label: st('table.played', 'G'), width: compactColumn },
@@ -313,6 +334,39 @@ export function StandingsTable({
   const hasHorizontalOverflow =
     columns.reduce((total, column) => total + column.width, 0) > metricsViewportWidth + 1;
 
+  const metricsContent = (
+    <View>
+      <View
+        style={[styles.metricsHeader, { height: headerHeight, minWidth: metricsViewportWidth }]}
+        testID="standings.header.metrics"
+      >
+        {columns.map((column) => (
+          <Text
+            key={column.key}
+            testID={`standings.header.${column.key}`}
+            style={[styles.headerLabel, { width: column.width }]}
+          >
+            {column.label}
+          </Text>
+        ))}
+      </View>
+      {rows.map((row) => (
+        <StandingMetrics
+          key={row.rowKey}
+          columns={columns}
+          onFormDetailsPress={onFormDetailsPress}
+          row={row}
+          styles={styles}
+          theme={theme}
+          rowHeight={rowHeight}
+          formChipSize={formChipSize}
+          formGap={formGap}
+          showFormDetailsIcon={showFormDetailsIcon}
+        />
+      ))}
+    </View>
+  );
+
   return (
     <View testID="standings.table" style={[styles.table, { width: tableWidth }]}>
       <View style={styles.tableColumns}>
@@ -336,51 +390,29 @@ export function StandingsTable({
               styles={styles}
               rankWidth={rankWidth}
               rowHeight={rowHeight}
-              isLeader={view === 'general' && row.rankKind === 'provider' && row.position === 1}
               width={fixedTeamWidth}
             />
           ))}
         </View>
-        <ScrollView
-          horizontal
-          nestedScrollEnabled
-          scrollEnabled={hasHorizontalOverflow}
-          showsHorizontalScrollIndicator={false}
-          style={[styles.metricsScroll, { width: metricsViewportWidth }]}
-          testID="standings.scroll.metrics"
-        >
-          <View>
-            <View
-              style={[
-                styles.metricsHeader,
-                { height: headerHeight, minWidth: metricsViewportWidth },
-              ]}
-              testID="standings.header.metrics"
-            >
-              {columns.map((column) => (
-                <Text
-                  key={column.key}
-                  testID={`standings.header.${column.key}`}
-                  style={[styles.headerLabel, { width: column.width }]}
-                >
-                  {column.label}
-                </Text>
-              ))}
-            </View>
-            {rows.map((row) => (
-              <StandingMetrics
-                key={row.rowKey}
-                columns={columns}
-                onFormDetailsPress={onFormDetailsPress}
-                row={row}
-                styles={styles}
-                theme={theme}
-                textScale={textScale}
-                rowHeight={rowHeight}
-              />
-            ))}
+        {view === 'form' ? (
+          <View
+            style={[styles.metricsScroll, { width: metricsViewportWidth }]}
+            testID="standings.form.metrics"
+          >
+            {metricsContent}
           </View>
-        </ScrollView>
+        ) : (
+          <ScrollView
+            horizontal
+            nestedScrollEnabled
+            scrollEnabled={hasHorizontalOverflow}
+            showsHorizontalScrollIndicator={false}
+            style={[styles.metricsScroll, { width: metricsViewportWidth }]}
+            testID="standings.scroll.metrics"
+          >
+            {metricsContent}
+          </ScrollView>
+        )}
       </View>
     </View>
   );

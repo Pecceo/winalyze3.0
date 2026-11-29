@@ -180,3 +180,12 @@ The package is deliberately absent from this clean worktree; do not copy it into
 - `git diff --check` — **PASS**. Reviewer confirms the local gate and approves proceeding to the production iOS preflight based on the reported evidence; it did not inspect the repository or rerun tests.
 - Read-only `eas channel:view production --json` — **PASS**; active `production` channel points to the previously published iOS group `b0658478-bad8-48cc-9f0d-3a3c453f4e06`, update `01a202dd-3837-73c0-bad1-22568c28ca09`, runtime `1.0.3`. That update remains the rollback reference. No new OTA has been published for this pass.
 - Automated checks confirm equal identity/metrics row heights, shorter rows at the test viewport's font scale, five-result display, no Form horizontal scroll, and Form detail tap routing. They do not prove visual fit, clipping, gesture behavior, VoiceOver on a device, or iPhone receipt. These remain open for the user's joint iPhone review.
+
+### iOS production QA OTA — 2026-11-29
+
+- Source commit `a8f09975ec57ee5152f4de97f86e45f75f22f779` was clean before the export and OTA. Only the six APP-10 source/test/index paths were included; no native, configuration, dependency, or backend changes.
+- `npx eas update --channel production --platform ios --environment production --message "APP-10 standings - compact rows and form" --non-interactive` — **PASS**, exit 0; one iOS bundle uploaded, no new assets.
+- Published update group `a94c5f26-284d-4ec6-bd2c-21d2687e6bab`; iOS update `01a226cb-1464-7bdf-82df-7786c38e23cd`; branch/channel `production`; runtime `1.0.3`; source commit `a8f09975ec57ee5152f4de97f86e45f75f22f779`; manifest `https://u.expo.dev/update/01a226cb-1464-7bdf-82df-7786c38e23cd`.
+- Read-only `eas update:view <group> --json` and `eas channel:view production --json` independently confirm the update ID, group, iOS platform, production branch, runtime, source commit, and that it is the active channel's latest update.
+- Previous iOS production group `b0658478-bad8-48cc-9f0d-3a3c453f4e06` remains the rollback reference; rollback has not been tested. Production is shared across compatible iOS clients.
+- **Still NOT VERIFIED:** receipt/installation on the user's iPhone; real row wrapping and clipping, larger text, VoiceOver, touch behavior, scroll behavior, and fluidity. These remain the next joint iPhone QA gate; this OTA does not complete the whole APP-10 audit.

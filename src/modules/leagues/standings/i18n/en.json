@@ -38,6 +38,8 @@
     "reset": "Reset order",
     "defaultStandings": "Standings order",
     "defaultView": "Default order",
+    "ascending": "ascending",
+    "descending": "descending",
     "position": "Position",
     "played": "Matches played",
     "won": "Wins",
@@ -72,6 +74,7 @@
     "over25": "Ov 2.5",
     "btts": "BTTS",
     "lastFive": "Last 5",
+    "scoreOrder": "Home–Away score",
     "formPoints": "Pts5",
     "formDetails": "Show recent match details",
     "sample": "Sample"

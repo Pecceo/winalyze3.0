@@ -2,6 +2,7 @@ import { ThemeProvider } from '@shopify/restyle';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render } from '@testing-library/react-native';
 import React from 'react';
+import { StyleSheet } from 'react-native';
 
 import { baseTheme } from '@/core/theme/theme';
 
@@ -80,6 +81,7 @@ function hookState(overrides: Partial<HookState> = {}): HookState {
     setView: jest.fn(),
     sortColumn: 'position',
     sortDirection: 'asc',
+    sortMode: 'default',
     setSort: jest.fn(),
     resetSort: jest.fn(),
     rows: [teamRow],
@@ -145,6 +147,19 @@ describe('StandingsScreen', () => {
     fireEvent.press(getByTestId('standings.sort.open'));
     expect(getByTestId('standings.picker.option.points')).toBeTruthy();
     expect(getByTestId('standings.picker.option.default')).toBeTruthy();
+    expect(getByTestId('standings.picker.option.default').props.accessibilityState.checked).toBe(
+      true,
+    );
+    expect(getByTestId('standings.picker.option.position').props.accessibilityState.checked).toBe(
+      false,
+    );
+    expect(
+      StyleSheet.flatten(getByTestId('standings.picker.option.default').props.style)
+        .backgroundColor,
+    ).toBe(baseTheme.colors.accentSoft);
+    expect(getByTestId('standings.picker.option.default').props.accessibilityLabel).toBe(
+      'Ordine classifica, crescente',
+    );
     expect(getByText('Partite giocate')).toBeTruthy();
     expect(getByText('Ordine classifica')).toBeTruthy();
     expect(queryByTestId('standings.sort.reset')).toBeNull();
@@ -189,6 +204,44 @@ describe('StandingsScreen', () => {
     expect(getByText('Ordine predefinito')).toBeTruthy();
   });
 
+  it('shows the selected sort column and direction in the sort menu', () => {
+    mockUseStandingsViews.mockReturnValue(
+      hookState({ sortColumn: 'points', sortDirection: 'desc', sortMode: 'column' }),
+    );
+    const { getByTestId } = renderScreen();
+
+    fireEvent.press(getByTestId('standings.sort.open'));
+
+    expect(getByTestId('standings.picker.option.points').props.accessibilityState.checked).toBe(
+      true,
+    );
+    expect(getByTestId('standings.picker.option.points').props.accessibilityLabel).toBe(
+      'Punti, decrescente',
+    );
+  });
+
+  it('keeps explicit ascending Position separate from the default order', () => {
+    mockUseStandingsViews.mockReturnValue(
+      hookState({ sortColumn: 'position', sortDirection: 'asc', sortMode: 'column' }),
+    );
+    const { getByTestId } = renderScreen();
+
+    fireEvent.press(getByTestId('standings.sort.open'));
+
+    expect(getByTestId('standings.picker.option.default').props.accessibilityState.checked).toBe(
+      false,
+    );
+    expect(getByTestId('standings.picker.option.position').props.accessibilityState.checked).toBe(
+      true,
+    );
+    expect(
+      ['default', 'position', 'played', 'won', 'draw', 'lost', 'points'].filter(
+        (key) =>
+          getByTestId(`standings.picker.option.${key}`).props.accessibilityState.checked === true,
+      ),
+    ).toHaveLength(1);
+  });
+
   it('shows the Form scope selector and hides sorting in Form', () => {
     mockUseStandingsViews.mockReturnValue(hookState({ view: 'form' }));
     const { getByTestId, getAllByText, queryByTestId } = renderScreen();
@@ -201,6 +254,16 @@ describe('StandingsScreen', () => {
     expect(getAllByText('In casa').length).toBeGreaterThan(0);
     expect(getAllByText('In trasferta').length).toBeGreaterThan(0);
     expect(queryByTestId('standings.sort.open')).toBeNull();
+
+    expect(StyleSheet.flatten(getByTestId('standings.form.scope.home').props.style).minHeight).toBe(
+      44,
+    );
+    expect(
+      StyleSheet.flatten(getByTestId('standings.form.scope.home.pill').props.style).height,
+    ).toBe(28);
+    expect(
+      StyleSheet.flatten(getByTestId('standings.form.scope.home.label').props.style).fontSize,
+    ).toBeLessThan(Math.max(10, baseTheme.fontSizes.xs - 1));
 
     fireEvent.press(getByTestId('standings.form.scope.home'));
   });
@@ -248,28 +311,44 @@ describe('StandingsScreen', () => {
             ...teamRow,
             form: 'W',
             formResults: ['W'],
-            formFixtures: [
-              {
-                fixtureId: 'fixture-1',
-                date: '2026-11-19T12:00:00.000Z',
-                result: 'W',
-                opponentId: 't2',
-                opponentName: 'Team 2',
-                score: '2-0',
-                venue: 'home',
-                goalsFor: 2,
-                goalsAgainst: 0,
-              },
-            ],
+            formFixtures: Array.from({ length: 5 }, (_, index) => ({
+              fixtureId: `fixture-${index + 1}`,
+              date: `2026-11-${String(19 - index).padStart(2, '0')}T12:00:00.000Z`,
+              result: 'W' as const,
+              opponentId: `t${index + 2}`,
+              opponentName: `Team ${index + 2}`,
+              score: index === 0 ? '2-0' : '1-0',
+              venue: index === 0 ? ('home' as const) : ('away' as const),
+              goalsFor: 2,
+              goalsAgainst: 0,
+            })),
           },
         ],
       }),
     );
-    const { getByTestId, getByText } = renderScreen();
+    const { getAllByTestId, getByTestId, getByText, queryByTestId } = renderScreen();
 
     fireEvent.press(getByTestId('standings.form.t1'));
 
-    expect(getByText('W · Team 2 · 2-0 · Casa')).toBeTruthy();
+    expect(getByTestId('standings.form.details.sheet')).toBeTruthy();
+    expect(getAllByTestId(/^standings\.form\.details\.fixture\./)).toHaveLength(5);
+    expect(getByTestId('standings.form.details.fixture.fixture-1')).toBeTruthy();
+    expect(getByText('Team 2')).toBeTruthy();
+    expect(getByText(/Casa ·/)).toBeTruthy();
+    expect(getByText('Ultime 5 · Punteggio Casa–Trasferta')).toBeTruthy();
+    expect(getByTestId('standings.form.details.score.fixture-1')).toHaveTextContent('2-0');
+    expect(
+      StyleSheet.flatten(getByTestId('standings.form.details.sheet').props.style).maxHeight,
+    ).toBe('78%');
+    expect(
+      StyleSheet.flatten(getByTestId('standings.form.details.list').props.style).flexShrink,
+    ).toBe(1);
+    expect(
+      StyleSheet.flatten(getByTestId('standings.form.details.list').props.style).flexGrow,
+    ).toBe(0);
+
+    fireEvent.press(getByTestId('standings.form.details.close'));
+    expect(queryByTestId('standings.form.details.sheet')).toBeNull();
   });
 
   it('opens the legend without the removed explanatory notes', () => {

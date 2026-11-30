@@ -93,7 +93,7 @@ describe('StandingsTable', () => {
     expect(onRowPress).toHaveBeenCalledWith('1');
   });
 
-  it('shows only the five requested columns in simple standings mode', () => {
+  it('shows only the five requested columns in simple standings mode without a scroll pane', () => {
     const { getByTestId, queryByTestId } = renderWithTheme(
       <StandingsTable
         rows={rows}
@@ -112,7 +112,44 @@ describe('StandingsTable', () => {
     for (const column of ['goalsFor', 'goalsAgainst', 'goalDifference']) {
       expect(queryByTestId(`standings.header.${column}`)).toBeNull();
     }
+    expect(getByTestId('standings.simple.metrics')).toBeTruthy();
+    expect(queryByTestId('standings.scroll.metrics')).toBeNull();
   });
+
+  it.each(['general', 'home', 'away'] as const)(
+    'fits all simple %s statistic columns inside the screen width',
+    (view) => {
+      const { getByTestId, queryByTestId } = renderWithTheme(
+        <StandingsTable
+          rows={[
+            makeRow({
+              name: 'Club Atlético Deportivo de Buenos Aires',
+              points: 127,
+            }),
+          ]}
+          view={view}
+          showFullStats={false}
+          sortColumn="position"
+          sortDirection="asc"
+          onSort={jest.fn()}
+          onRowPress={jest.fn()}
+        />,
+      );
+
+      const metricWidth = StyleSheet.flatten(
+        getByTestId('standings.simple.metrics').props.style,
+      ).width;
+      const columnWidth = ['played', 'won', 'draw', 'lost', 'points'].reduce(
+        (total, column) =>
+          total + StyleSheet.flatten(getByTestId(`standings.header.${column}`).props.style).width,
+        0,
+      );
+
+      expect(columnWidth).toBeCloseTo(metricWidth);
+      expect(getByTestId('row-0')).toBeTruthy();
+      expect(queryByTestId('standings.scroll.metrics')).toBeNull();
+    },
+  );
 
   it('renders a full league without adding a second vertical scrolling list', () => {
     const leagueRows = Array.from({ length: 50 }, (_, index) =>

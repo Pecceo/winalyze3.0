@@ -39,6 +39,7 @@ export type ViewSortColumn =
   | 'goalDifference'
   | 'points'
   | 'formPoints';
+export type ViewSortMode = 'default' | 'column';
 
 export type StandingsViewState = 'loading' | 'available' | 'empty' | 'error' | 'insufficient';
 
@@ -308,6 +309,7 @@ export function useStandingsViews(leagueId: string, seasonId?: string | number |
   const [view, setViewState] = useState<StandingsView>('general');
   const [sortColumn, setSortColumn] = useState<ViewSortColumn>('position');
   const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('asc');
+  const [sortMode, setSortMode] = useState<ViewSortMode>('default');
 
   const fixtureQueryEnabled = Boolean(
     selectedContext && view !== 'general' && !standings.isLoading && !standings.rawError,
@@ -377,6 +379,7 @@ export function useStandingsViews(leagueId: string, seasonId?: string | number |
     setViewState(next);
     setSortColumn(next === 'form' ? 'formPoints' : 'position');
     setSortDirection(next === 'form' ? 'desc' : 'asc');
+    setSortMode('default');
     track('Leagues.Standings.View.Changed', { scope: SCOPE, view: next });
   }, []);
 
@@ -385,6 +388,7 @@ export function useStandingsViews(leagueId: string, seasonId?: string | number |
     setViewState('general');
     setSortColumn('position');
     setSortDirection('asc');
+    setSortMode('default');
   }, []);
 
   const setStage = useCallback(
@@ -397,6 +401,7 @@ export function useStandingsViews(leagueId: string, seasonId?: string | number |
 
   const setSort = useCallback(
     (column: ViewSortColumn) => {
+      setSortMode('column');
       if (sortColumn === column) {
         setSortDirection((direction) => (direction === 'asc' ? 'desc' : 'asc'));
         return;
@@ -411,6 +416,7 @@ export function useStandingsViews(leagueId: string, seasonId?: string | number |
     const defaultColumn: ViewSortColumn = view === 'form' ? 'formPoints' : 'position';
     setSortColumn(defaultColumn);
     setSortDirection(view === 'form' ? 'desc' : 'asc');
+    setSortMode('default');
   }, [view]);
 
   const rows = useMemo<StandingsViewRow[]>(() => {
@@ -437,6 +443,7 @@ export function useStandingsViews(leagueId: string, seasonId?: string | number |
     setView,
     sortColumn,
     sortDirection,
+    sortMode,
     setSort,
     resetSort,
     rows: selectedState === 'available' ? rows : [],

@@ -38,6 +38,8 @@
     "reset": "Réinitialiser l’ordre",
     "defaultStandings": "Ordre du classement",
     "defaultView": "Ordre par défaut",
+    "ascending": "croissant",
+    "descending": "décroissant",
     "position": "Position",
     "played": "Matchs joués",
     "won": "Victoires",
@@ -74,6 +76,7 @@
     "over25": "Ov 2.5",
     "btts": "BTTS",
     "lastFive": "5 derniers",
+    "scoreOrder": "Score domicile–extérieur",
     "formPoints": "Pts5",
     "formDetails": "Afficher le détail des matchs récents",
     "sample": "Échantillon"

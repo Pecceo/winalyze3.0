@@ -213,16 +213,36 @@ describe('useStandingsViews', () => {
 
   it('derives newest-first Form from five identified fixtures and supports menu sorting', () => {
     const { result } = setup();
+    expect(result.current.sortMode).toBe('default');
     act(() => result.current.setView('form'));
     expect(result.current.state).toBe('available');
+    expect(result.current.sortMode).toBe('default');
     expect(result.current.comparableFormSample).toBe(true);
     expect(result.current.rows[0]?.formFixtures).toHaveLength(5);
     expect(result.current.rows[0]?.formSample).toBe(5);
     act(() => result.current.setSort('goalsFor'));
     expect(result.current.sortColumn).toBe('goalsFor');
+    expect(result.current.sortMode).toBe('column');
     act(() => result.current.resetSort());
     expect(result.current.sortColumn).toBe('formPoints');
     expect(result.current.sortDirection).toBe('desc');
+    expect(result.current.sortMode).toBe('default');
+  });
+
+  it('keeps an explicit Position sort distinct from default even when both are ascending', () => {
+    const { result } = setup();
+
+    act(() => result.current.setSort('points'));
+    act(() => result.current.setSort('position'));
+
+    expect(result.current.sortColumn).toBe('position');
+    expect(result.current.sortDirection).toBe('asc');
+    expect(result.current.sortMode).toBe('column');
+
+    act(() => result.current.setView('away'));
+    expect(result.current.sortColumn).toBe('position');
+    expect(result.current.sortDirection).toBe('asc');
+    expect(result.current.sortMode).toBe('default');
   });
 
   it('builds home and away form from each venue’s own latest five fixtures', () => {

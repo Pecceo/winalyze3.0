@@ -1,9 +1,10 @@
 import { useQueryClient } from '@tanstack/react-query';
-import { ArrowDownWideNarrow } from 'lucide-react-native';
+import { ArrowDown, ArrowDownWideNarrow, ArrowUp, Check, X } from 'lucide-react-native';
 import React, { useEffect, useMemo, useState } from 'react';
 import { Modal, Pressable, ScrollView, View } from 'react-native';
 import type { TextStyle, ViewStyle } from 'react-native';
 import Animated from 'react-native-reanimated';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useLeaguePerfOpen } from '@/modules/leagues/utils/useLeaguePerfOpen';
 import { useLeagueTabScroll } from '@/shared/hooks/useLeagueTabScroll';
@@ -100,11 +101,24 @@ function sortLabel(column: ViewSortColumn): string {
   return labels[column];
 }
 
+function formResultLabel(result: 'W' | 'D' | 'L'): string {
+  if (result === 'W') return st('table.won', 'W');
+  if (result === 'D') return st('table.draw', 'D');
+  return st('table.lost', 'L');
+}
+
+function formatFixtureDate(date: string): string {
+  const parsed = new Date(date);
+  if (Number.isNaN(parsed.getTime())) return '–';
+  return parsed.toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
+}
+
 export function StandingsScreen({ leagueId, seasonId, onNavigateTeam }: StandingsScreenProps) {
   registerStandingsI18n();
   const s = useStandingsViews(leagueId, seasonId);
   const queryClient = useQueryClient();
   const theme = useAppTheme();
+  const insets = useSafeAreaInsets();
   const leagueScroll = useLeagueTabScroll();
   const enabled = isLeaguesStandingsEnabled();
   const [picker, setPicker] = useState<PickerKind>(null);
@@ -163,13 +177,34 @@ export function StandingsScreen({ leagueId, seasonId, onNavigateTeam }: Standing
       } as ViewStyle,
       formScopeOption: {
         alignItems: 'center',
-        borderColor: theme.colors.border,
-        borderRadius: theme.radius.md,
-        borderWidth: 1,
         flex: 1,
-        paddingHorizontal: theme.spacing.xs,
-        paddingVertical: theme.spacing.sm,
+        justifyContent: 'center',
+        minHeight: 44,
       } as ViewStyle,
+      formScopePill: {
+        alignItems: 'center',
+        backgroundColor: theme.colors.transparent,
+        borderColor: theme.colors.border,
+        borderRadius: theme.radius.pill,
+        borderWidth: 1,
+        height: 28,
+        justifyContent: 'center',
+        paddingHorizontal: theme.spacing.xs,
+        width: '100%',
+      } as ViewStyle,
+      formScopePillActive: {
+        backgroundColor: theme.colors.accentSoft,
+        borderColor: theme.colors.accent,
+      } as ViewStyle,
+      formScopeLabel: {
+        color: theme.colors.textSecondary,
+        fontFamily: theme.fonts.medium,
+        fontSize: Math.max(9, theme.fontSizes.xs - 2),
+      } as TextStyle,
+      formScopeLabelActive: {
+        color: theme.colors.accent,
+        fontFamily: theme.fonts.bold,
+      } as TextStyle,
       action: {
         borderColor: theme.colors.border,
         borderRadius: theme.radius.md,
@@ -213,10 +248,126 @@ export function StandingsScreen({ leagueId, seasonId, onNavigateTeam }: Standing
         marginBottom: theme.spacing.md,
       } as const,
       modalOption: {
+        alignItems: 'center',
         borderBottomColor: theme.colors.border,
         borderBottomWidth: 1,
+        flexDirection: 'row',
+        justifyContent: 'space-between',
         paddingVertical: theme.spacing.md,
       } as ViewStyle,
+      modalOptionSelected: {
+        backgroundColor: theme.colors.accentSoft,
+        borderBottomWidth: 0,
+        borderRadius: theme.radius.md,
+        paddingHorizontal: theme.spacing.sm,
+      } as ViewStyle,
+      sortOptionMarkers: {
+        alignItems: 'center',
+        flexDirection: 'row',
+        gap: theme.spacing.xs,
+      } as ViewStyle,
+      sortOptionLabel: {
+        color: theme.colors.textPrimary,
+        flex: 1,
+      } as TextStyle,
+      sortOptionLabelCurrent: {
+        color: theme.colors.accent,
+        fontFamily: theme.fonts.semibold,
+      } as TextStyle,
+      detailsBackdrop: {
+        backgroundColor: 'rgba(0,0,0,0.58)',
+        flex: 1,
+        justifyContent: 'flex-end',
+      } as ViewStyle,
+      detailsSheet: {
+        backgroundColor: theme.colors.surface,
+        borderColor: theme.colors.borderStrong,
+        borderTopLeftRadius: theme.radius.lg,
+        borderTopRightRadius: theme.radius.lg,
+        borderTopWidth: 1,
+        maxHeight: '78%',
+        paddingBottom: insets.bottom + theme.spacing.xl,
+        paddingHorizontal: theme.spacing.lg,
+        paddingTop: theme.spacing.md,
+        width: '100%',
+      } as ViewStyle,
+      detailsHandle: {
+        alignSelf: 'center',
+        backgroundColor: theme.colors.borderStrong,
+        borderRadius: theme.radius.pill,
+        height: 4,
+        marginBottom: theme.spacing.md,
+        width: 36,
+      } as ViewStyle,
+      detailsHeader: {
+        alignItems: 'center',
+        flexDirection: 'row',
+        gap: theme.spacing.md,
+        marginBottom: theme.spacing.sm,
+      } as ViewStyle,
+      detailsHeading: { flex: 1, minWidth: 0 } as ViewStyle,
+      detailsTitle: {
+        color: theme.colors.textPrimary,
+        fontFamily: theme.fonts.bold,
+        fontSize: theme.fontSizes.lg,
+      } as TextStyle,
+      detailsSubtitle: {
+        color: theme.colors.textMuted,
+        fontSize: theme.fontSizes.xs,
+        marginTop: 2,
+      } as TextStyle,
+      detailsClose: {
+        alignItems: 'center',
+        backgroundColor: theme.colors.surfaceElevated,
+        borderColor: theme.colors.border,
+        borderRadius: theme.radius.pill,
+        borderWidth: 1,
+        height: 36,
+        justifyContent: 'center',
+        width: 36,
+      } as ViewStyle,
+      detailsList: { flexGrow: 0, flexShrink: 1 } as ViewStyle,
+      fixtureRow: {
+        alignItems: 'center',
+        borderBottomColor: theme.colors.border,
+        borderBottomWidth: 1,
+        flexDirection: 'row',
+        gap: theme.spacing.md,
+        paddingVertical: theme.spacing.md,
+      } as ViewStyle,
+      fixtureRowLast: { borderBottomWidth: 0 } as ViewStyle,
+      fixtureBadge: {
+        alignItems: 'center',
+        backgroundColor: theme.colors.transparent,
+        borderRadius: theme.radius.pill,
+        borderWidth: 1,
+        height: 34,
+        justifyContent: 'center',
+        width: 34,
+      } as ViewStyle,
+      fixtureBadgeLabel: {
+        fontFamily: theme.fonts.bold,
+        fontSize: theme.fontSizes.sm,
+      } as TextStyle,
+      fixtureSummary: { flex: 1, minWidth: 0 } as ViewStyle,
+      fixtureOpponent: {
+        color: theme.colors.textPrimary,
+        fontFamily: theme.fonts.semibold,
+        fontSize: theme.fontSizes.sm,
+      } as TextStyle,
+      fixtureMeta: {
+        color: theme.colors.textMuted,
+        fontSize: theme.fontSizes.xs,
+        marginTop: 2,
+      } as TextStyle,
+      fixtureScore: {
+        color: theme.colors.textPrimary,
+        fontFamily: theme.fonts.bold,
+        fontSize: theme.fontSizes.md,
+        fontVariant: ['tabular-nums'],
+        minWidth: 48,
+        textAlign: 'right',
+      } as TextStyle,
       status: {
         alignItems: 'center',
         flex: 1,
@@ -234,7 +385,7 @@ export function StandingsScreen({ leagueId, seasonId, onNavigateTeam }: Standing
         textAlign: 'center',
       } as TextStyle,
     }),
-    [theme],
+    [insets.bottom, theme],
   );
 
   const selectedStage = s.selectedContext?.stageId ?? null;
@@ -268,6 +419,12 @@ export function StandingsScreen({ leagueId, seasonId, onNavigateTeam }: Standing
     },
     ...availableSortColumns.map((column) => ({ key: column, label: sortLabel(column) })),
   ];
+  const currentSortKey =
+    s.sortMode === 'default'
+      ? 'default'
+      : sortOptions.some((option) => option.key === s.sortColumn)
+        ? s.sortColumn
+        : 'default';
   const selectedStageLabel = formatStandingStageLabel(
     s.selectedContext?.stageName,
     s.selectedContext?.stageId,
@@ -419,19 +576,21 @@ export function StandingsScreen({ leagueId, seasonId, onNavigateTeam }: Standing
                   accessibilityState={{ checked: selected }}
                   accessibilityLabel={st(`formScope.${scope}`, scope)}
                   onPress={() => setFormScope(scope)}
-                  style={[
-                    styles.formScopeOption,
-                    selected ? { borderColor: theme.colors.accent } : null,
-                  ]}
+                  style={styles.formScopeOption}
                   testID={`standings.form.scope.${scope}`}
                 >
-                  <Text
-                    style={{
-                      color: selected ? theme.colors.accent : theme.colors.textPrimary,
-                    }}
+                  <View
+                    style={[styles.formScopePill, selected ? styles.formScopePillActive : null]}
+                    testID={`standings.form.scope.${scope}.pill`}
                   >
-                    {st(`formScope.${scope}`, scope)}
-                  </Text>
+                    <Text
+                      testID={`standings.form.scope.${scope}.label`}
+                      numberOfLines={1}
+                      style={[styles.formScopeLabel, selected ? styles.formScopeLabelActive : null]}
+                    >
+                      {st(`formScope.${scope}`, scope)}
+                    </Text>
+                  </View>
                 </Pressable>
               );
             })}
@@ -518,16 +677,61 @@ export function StandingsScreen({ leagueId, seasonId, onNavigateTeam }: Standing
           <Pressable style={styles.modalCard} onPress={(event) => event.stopPropagation()}>
             <Text style={styles.modalTitle}>{pickerTitle}</Text>
             <ScrollView>
-              {pickerOptions.map((option) => (
-                <Pressable
-                  key={option.key}
-                  style={styles.modalOption}
-                  onPress={() => selectOption(option.key)}
-                  testID={`standings.picker.option.${option.key}`}
-                >
-                  <Text style={{ color: theme.colors.textPrimary }}>{option.label}</Text>
-                </Pressable>
-              ))}
+              {pickerOptions.map((option) =>
+                (() => {
+                  const isCurrent = picker === 'sort' && option.key === currentSortKey;
+                  return (
+                    <Pressable
+                      key={option.key}
+                      accessibilityRole={picker === 'sort' ? 'radio' : 'button'}
+                      accessibilityState={picker === 'sort' ? { checked: isCurrent } : undefined}
+                      accessibilityLabel={
+                        isCurrent
+                          ? `${option.label}, ${st(
+                              s.sortDirection === 'asc' ? 'sort.ascending' : 'sort.descending',
+                              s.sortDirection === 'asc' ? 'ascending' : 'descending',
+                            )}`
+                          : option.label
+                      }
+                      style={[styles.modalOption, isCurrent ? styles.modalOptionSelected : null]}
+                      onPress={() => selectOption(option.key)}
+                      testID={`standings.picker.option.${option.key}`}
+                    >
+                      <Text
+                        style={[
+                          styles.sortOptionLabel,
+                          isCurrent ? styles.sortOptionLabelCurrent : null,
+                        ]}
+                      >
+                        {option.label}
+                      </Text>
+                      {isCurrent ? (
+                        <View
+                          accessibilityElementsHidden
+                          importantForAccessibility="no"
+                          style={styles.sortOptionMarkers}
+                          testID="standings.picker.option.current"
+                        >
+                          {s.sortDirection === 'asc' ? (
+                            <ArrowUp
+                              color={theme.colors.accent}
+                              size={16}
+                              testID={`standings.picker.direction.${s.sortDirection}`}
+                            />
+                          ) : (
+                            <ArrowDown
+                              color={theme.colors.accent}
+                              size={16}
+                              testID={`standings.picker.direction.${s.sortDirection}`}
+                            />
+                          )}
+                          <Check color={theme.colors.accent} size={17} />
+                        </View>
+                      ) : null}
+                    </Pressable>
+                  );
+                })(),
+              )}
             </ScrollView>
           </Pressable>
         </Pressable>
@@ -539,26 +743,83 @@ export function StandingsScreen({ leagueId, seasonId, onNavigateTeam }: Standing
         animationType="slide"
         onRequestClose={() => setDetailsRow(null)}
       >
-        <Pressable style={styles.modalBackdrop} onPress={() => setDetailsRow(null)}>
-          <Pressable style={styles.modalCard} onPress={(event) => event.stopPropagation()}>
-            <Text style={styles.modalTitle}>
-              {detailsRow?.name} · {st('table.lastFive', 'Last 5')}
-            </Text>
-            <ScrollView>
-              {detailsRow?.formFixtures.map((fixture) => (
-                <View key={fixture.fixtureId} style={styles.detailRow}>
-                  <Text style={{ color: theme.colors.textPrimary }}>
-                    {fixture.result} · {fixture.opponentName} · {fixture.score} ·{' '}
-                    {st(
-                      fixture.venue === 'home' ? 'view.home' : 'view.away',
-                      fixture.venue === 'home' ? 'Home' : 'Away',
-                    )}
-                  </Text>
-                  <Text style={{ color: theme.colors.textMuted }}>
-                    {new Date(fixture.date).toLocaleString()}
-                  </Text>
-                </View>
-              ))}
+        <Pressable
+          style={styles.detailsBackdrop}
+          onPress={() => setDetailsRow(null)}
+          testID="standings.form.details.backdrop"
+        >
+          <Pressable
+            style={styles.detailsSheet}
+            onPress={(event) => event.stopPropagation()}
+            testID="standings.form.details.sheet"
+          >
+            <View style={styles.detailsHandle} />
+            <View style={styles.detailsHeader}>
+              <View style={styles.detailsHeading}>
+                <Text style={styles.detailsTitle} numberOfLines={2} ellipsizeMode="tail">
+                  {detailsRow?.name}
+                </Text>
+                <Text style={styles.detailsSubtitle}>
+                  {st('table.lastFive', 'Last 5')} · {st('table.scoreOrder', 'Home–Away score')}
+                </Text>
+              </View>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={t('common.close', 'Close')}
+                onPress={() => setDetailsRow(null)}
+                style={styles.detailsClose}
+                testID="standings.form.details.close"
+              >
+                <X color={theme.colors.textSecondary} size={18} />
+              </Pressable>
+            </View>
+            <ScrollView
+              style={styles.detailsList}
+              showsVerticalScrollIndicator={false}
+              testID="standings.form.details.list"
+            >
+              {detailsRow?.formFixtures.map((fixture, index) => {
+                const resultColor =
+                  fixture.result === 'W'
+                    ? theme.colors.accent
+                    : fixture.result === 'D'
+                      ? theme.colors.warning
+                      : theme.colors.danger;
+                return (
+                  <View
+                    key={fixture.fixtureId}
+                    style={[
+                      styles.fixtureRow,
+                      index === detailsRow.formFixtures.length - 1 ? styles.fixtureRowLast : null,
+                    ]}
+                    testID={`standings.form.details.fixture.${fixture.fixtureId}`}
+                  >
+                    <View style={[styles.fixtureBadge, { borderColor: resultColor }]}>
+                      <Text style={[styles.fixtureBadgeLabel, { color: resultColor }]}>
+                        {formResultLabel(fixture.result)}
+                      </Text>
+                    </View>
+                    <View style={styles.fixtureSummary}>
+                      <Text style={styles.fixtureOpponent} numberOfLines={1} ellipsizeMode="tail">
+                        {fixture.opponentName}
+                      </Text>
+                      <Text style={styles.fixtureMeta} numberOfLines={1}>
+                        {st(
+                          fixture.venue === 'home' ? 'view.home' : 'view.away',
+                          fixture.venue === 'home' ? 'Home' : 'Away',
+                        )}{' '}
+                        · {formatFixtureDate(fixture.date)}
+                      </Text>
+                    </View>
+                    <Text
+                      style={styles.fixtureScore}
+                      testID={`standings.form.details.score.${fixture.fixtureId}`}
+                    >
+                      {fixture.score}
+                    </Text>
+                  </View>
+                );
+              })}
             </ScrollView>
           </Pressable>
         </Pressable>

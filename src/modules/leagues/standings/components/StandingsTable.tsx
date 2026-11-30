@@ -254,14 +254,22 @@ export function StandingsTable({
   // Keep the team and rank readable while fitting as many statistic columns as possible.
   const tableWidth = Math.max(0, windowWidth - theme.spacing.lg * 2);
   const textScale = Math.max(1, fontScale);
-  const fixedTeamWidth = Math.min(
-    tableWidth * 0.72,
-    Math.max(TEAM_WIDTH_MIN, Math.min(TEAM_WIDTH_MAX, Math.round(tableWidth * 0.55))) * textScale,
-  );
+  const fixedTeamWidth = showFullStats
+    ? Math.min(
+        tableWidth * 0.72,
+        Math.max(TEAM_WIDTH_MIN, Math.min(TEAM_WIDTH_MAX, Math.round(tableWidth * 0.55))) *
+          textScale,
+      )
+    : Math.min(
+        Math.round(tableWidth * 0.62),
+        Math.max(TEAM_WIDTH_MIN, Math.min(TEAM_WIDTH_MAX, Math.round(tableWidth * 0.5))),
+      );
   const metricsViewportWidth = Math.max(0, tableWidth - fixedTeamWidth);
   const rankWidth = Math.round(BASE_RANK_WIDTH * textScale);
   const rowHeight = Math.max(52, Math.ceil(44 * textScale + 8));
   const headerHeight = Math.max(44, Math.ceil(20 * textScale + 12));
+  const simpleStatColumn = Math.floor((metricsViewportWidth * 0.72) / 4);
+  const simplePointsColumn = metricsViewportWidth - simpleStatColumn * 4;
   const compactColumn = Math.round(
     Math.max(24, Math.min(32, Math.floor((metricsViewportWidth - 62) / 6))) * textScale,
   );
@@ -300,10 +308,26 @@ export function StandingsTable({
         },
       ];
     return [
-      { key: 'played', label: st('table.played', 'G'), width: compactColumn },
-      { key: 'won', label: st('table.won', 'V'), width: compactColumn },
-      { key: 'draw', label: st('table.draw', 'N'), width: compactColumn },
-      { key: 'lost', label: st('table.lost', 'P'), width: compactColumn },
+      {
+        key: 'played',
+        label: st('table.played', 'G'),
+        width: showFullStats ? compactColumn : simpleStatColumn,
+      },
+      {
+        key: 'won',
+        label: st('table.won', 'V'),
+        width: showFullStats ? compactColumn : simpleStatColumn,
+      },
+      {
+        key: 'draw',
+        label: st('table.draw', 'N'),
+        width: showFullStats ? compactColumn : simpleStatColumn,
+      },
+      {
+        key: 'lost',
+        label: st('table.lost', 'P'),
+        width: showFullStats ? compactColumn : simpleStatColumn,
+      },
       ...(showFullStats
         ? [
             { key: 'goalsFor' as const, label: st('table.goalsFor', 'GF'), width: compactColumn },
@@ -319,7 +343,11 @@ export function StandingsTable({
             },
           ]
         : []),
-      { key: 'points', label: st('table.points', 'Pt'), width: pointsColumn },
+      {
+        key: 'points',
+        label: st('table.points', 'Pt'),
+        width: showFullStats ? pointsColumn : simplePointsColumn,
+      },
     ];
   }, [
     compactColumn,
@@ -327,6 +355,8 @@ export function StandingsTable({
     metricsViewportWidth,
     pointsColumn,
     showFullStats,
+    simplePointsColumn,
+    simpleStatColumn,
     textScale,
     view,
   ]);
@@ -398,6 +428,13 @@ export function StandingsTable({
           <View
             style={[styles.metricsScroll, { width: metricsViewportWidth }]}
             testID="standings.form.metrics"
+          >
+            {metricsContent}
+          </View>
+        ) : !showFullStats ? (
+          <View
+            style={[styles.metricsScroll, { width: metricsViewportWidth }]}
+            testID="standings.simple.metrics"
           >
             {metricsContent}
           </View>

@@ -38,6 +38,8 @@
     "reset": "Reihenfolge zurücksetzen",
     "defaultStandings": "Tabellenreihenfolge",
     "defaultView": "Standardreihenfolge",
+    "ascending": "aufsteigend",
+    "descending": "absteigend",
     "position": "Position",
     "played": "Gespielte Spiele",
     "won": "Siege",
@@ -72,6 +74,7 @@
     "over25": "Üb 2.5",
     "btts": "BTTS",
     "lastFive": "Letzte 5",
+    "scoreOrder": "Spielstand Heim–Auswärts",
     "formPoints": "Pkt5",
     "formDetails": "Details der letzten Spiele anzeigen",
     "sample": "Stichprobe"

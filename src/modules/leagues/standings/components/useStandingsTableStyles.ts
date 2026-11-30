@@ -23,7 +23,6 @@ export function useStandingsTableStyles() {
       metricsScroll: ViewStyle;
       points: TextStyle;
       rank: TextStyle;
-      rankTop: TextStyle;
       table: ViewStyle;
       tableColumns: ViewStyle;
       teamCell: ViewStyle;
@@ -112,7 +111,6 @@ export function useStandingsTableStyles() {
         fontVariant: ['tabular-nums'],
         textAlign: 'center',
       },
-      rankTop: { color: theme.colors.textPrimary, fontFamily: theme.fonts.bold },
       table: {
         borderColor: theme.colors.border,
         borderRadius: theme.radius.md,

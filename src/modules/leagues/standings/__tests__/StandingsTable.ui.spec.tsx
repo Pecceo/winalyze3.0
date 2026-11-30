@@ -5,7 +5,7 @@ import { StyleSheet } from 'react-native';
 
 import { baseTheme } from '@/core/theme/theme';
 
-import { StandingsTable } from '../components/StandingsTable';
+import { getStandingsTableColumnLayout, StandingsTable } from '../components/StandingsTable';
 import type { StandingsViewRow } from '../hooks/useStandingsViews';
 
 jest.mock('react-native-safe-area-context', () => ({
@@ -42,6 +42,7 @@ const makeRow = (overrides: Partial<StandingsViewRow> = {}): StandingsViewRow =>
       result: 'W',
       opponentId: '2',
       opponentName: 'Team B',
+      opponentLogo: null,
       score: '2-0',
       venue: 'home',
       goalsFor: 2,
@@ -117,7 +118,7 @@ describe('StandingsTable', () => {
   });
 
   it.each(['general', 'home', 'away'] as const)(
-    'fits all simple %s statistic columns inside the screen width',
+    'fits simple %s statistic columns into fixed-width slots without scrolling',
     (view) => {
       const { getByTestId, queryByTestId } = renderWithTheme(
         <StandingsTable
@@ -150,6 +151,150 @@ describe('StandingsTable', () => {
       expect(queryByTestId('standings.scroll.metrics')).toBeNull();
     },
   );
+
+  it.each([
+    [288, 1],
+    [343, 1],
+    [398, 1],
+    [343, 1.5],
+    [288, 1.5],
+  ])('keeps the simple columns fitted to a %s dp table at font scale %s', (width, fontScale) => {
+    const layout = getStandingsTableColumnLayout(width, fontScale);
+    const simpleWidth = layout.simpleColumns.reduce((total, column) => total + column, 0);
+
+    expect(layout.fixedTeamWidth + layout.metricsViewportWidth).toBe(width);
+    expect(layout.fixedTeamWidth).toBeGreaterThanOrEqual(Math.min(layout.minimumTeamWidth, width));
+    expect(simpleWidth).toBe(layout.metricsViewportWidth);
+    expect(layout.simpleColumns).toEqual([
+      layout.compactColumn,
+      layout.compactColumn,
+      layout.compactColumn,
+      layout.compactColumn,
+      layout.pointsColumn,
+    ]);
+    expect(layout.compactColumn).toBeGreaterThanOrEqual(16);
+  });
+
+  it('keeps shared statistics the same width when switching between simple and complete', () => {
+    const { getByTestId, rerender } = renderWithTheme(
+      <StandingsTable
+        rows={rows}
+        view="general"
+        showFullStats={false}
+        sortColumn="position"
+        sortDirection="asc"
+        onSort={jest.fn()}
+        onRowPress={jest.fn()}
+      />,
+    );
+    const simpleWidths = ['played', 'won', 'draw', 'lost', 'points'].map(
+      (column) => StyleSheet.flatten(getByTestId(`standings.header.${column}`).props.style).width,
+    );
+
+    rerender(
+      <ThemeProvider theme={baseTheme}>
+        <StandingsTable
+          rows={rows}
+          view="general"
+          showFullStats
+          sortColumn="position"
+          sortDirection="asc"
+          onSort={jest.fn()}
+          onRowPress={jest.fn()}
+        />
+      </ThemeProvider>,
+    );
+
+    const completeWidths = ['played', 'won', 'draw', 'lost', 'points'].map(
+      (column) => StyleSheet.flatten(getByTestId(`standings.header.${column}`).props.style).width,
+    );
+    expect(simpleWidths).toEqual(completeWidths);
+  });
+
+  it('keeps long numeric values on one line in narrow table cells', () => {
+    const { getByTestId } = renderWithTheme(
+      <StandingsTable
+        rows={[makeRow({ played: 123, goalDifference: -123, points: 127 })]}
+        view="general"
+        sortColumn="position"
+        sortDirection="asc"
+        onSort={jest.fn()}
+        onRowPress={jest.fn()}
+      />,
+    );
+
+    const expectedValues: Array<[string, string]> = [
+      ['played', '123'],
+      ['goalDifference', '-123'],
+      ['points', '127'],
+    ];
+    for (const [column, value] of expectedValues) {
+      const cell = getByTestId(`standings.cell.1.${column}`);
+      expect(cell).toHaveTextContent(value);
+      expect(cell.props.numberOfLines).toBe(1);
+      expect(cell.props.adjustsFontSizeToFit).toBe(true);
+      expect(cell.props.minimumFontScale).toBe(0.65);
+    }
+  });
+
+  it('uses the same team column width in simple and complete modes', () => {
+    const { getByTestId, rerender } = renderWithTheme(
+      <StandingsTable
+        rows={rows}
+        view="general"
+        showFullStats={false}
+        sortColumn="position"
+        sortDirection="asc"
+        onSort={jest.fn()}
+        onRowPress={jest.fn()}
+      />,
+    );
+    const simpleTeamWidth = StyleSheet.flatten(
+      getByTestId('standings.header.fixed').props.style,
+    ).width;
+
+    rerender(
+      <ThemeProvider theme={baseTheme}>
+        <StandingsTable
+          rows={rows}
+          view="general"
+          showFullStats
+          sortColumn="position"
+          sortDirection="asc"
+          onSort={jest.fn()}
+          onRowPress={jest.fn()}
+        />
+      </ThemeProvider>,
+    );
+
+    expect(StyleSheet.flatten(getByTestId('standings.header.fixed').props.style).width).toBe(
+      simpleTeamWidth,
+    );
+  });
+
+  it('uses the same visual weight for the first, middle and last rank numbers', () => {
+    const { getByTestId } = renderWithTheme(
+      <StandingsTable
+        rows={[
+          makeRow({ position: 1 }),
+          makeRow({ rowKey: 'second', teamId: '2', position: 2 }),
+          makeRow({ rowKey: 'third', teamId: '3', position: 3 }),
+          makeRow({ rowKey: 'fourth', teamId: '4', position: 4 }),
+        ]}
+        view="general"
+        sortColumn="position"
+        sortDirection="asc"
+        onSort={jest.fn()}
+        onRowPress={jest.fn()}
+      />,
+    );
+
+    const fontFamilies = ['1', '2', '3', '4'].map(
+      (teamId) =>
+        StyleSheet.flatten(getByTestId(`standings.rank.${teamId}`).props.style).fontFamily,
+    );
+    expect(new Set(fontFamilies).size).toBe(1);
+  });
 
   it('renders a full league without adding a second vertical scrolling list', () => {
     const leagueRows = Array.from({ length: 50 }, (_, index) =>

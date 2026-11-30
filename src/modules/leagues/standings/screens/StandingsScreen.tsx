@@ -1,8 +1,9 @@
 import { useQueryClient } from '@tanstack/react-query';
-import { ArrowDown, ArrowDownWideNarrow, ArrowUp, Check, X } from 'lucide-react-native';
+import { Image } from 'expo-image';
+import { ArrowDown, ArrowDownWideNarrow, ArrowUp, Check, Shield, X } from 'lucide-react-native';
 import React, { useEffect, useMemo, useState } from 'react';
 import { Modal, Pressable, ScrollView, View } from 'react-native';
-import type { TextStyle, ViewStyle } from 'react-native';
+import type { ImageStyle, TextStyle, ViewStyle } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -11,7 +12,7 @@ import { useLeagueTabScroll } from '@/shared/hooks/useLeagueTabScroll';
 import { AppEmptyState, AppErrorState } from '@/shared/ui/states';
 import { track } from '@/src/core/analytics';
 import { isLeaguesStandingsEnabled } from '@/src/core/flags';
-import { t } from '@/src/core/i18n';
+import { getLocale, t, type Locale } from '@/src/core/i18n';
 import { Text, useAppTheme } from '@/src/core/theme';
 import { prefetchTeamOverview } from '@/src/modules/team/overview/services/prefetch';
 import { FeatureDisabledView } from '@/src/shared/components/FeatureDisabledView';
@@ -107,10 +108,65 @@ function formResultLabel(result: 'W' | 'D' | 'L'): string {
   return st('table.lost', 'L');
 }
 
-function formatFixtureDate(date: string): string {
-  const parsed = new Date(date);
+export function formatFixtureDate(date: string, locale: Locale = getLocale()): string {
+  const dateOnly = /^(\d{4})-(\d{2})-(\d{2})$/.exec(date);
+  const parsed = dateOnly
+    ? new Date(Number(dateOnly[1]), Number(dateOnly[2]) - 1, Number(dateOnly[3]))
+    : new Date(date);
   if (Number.isNaN(parsed.getTime())) return '–';
-  return parsed.toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
+  if (
+    dateOnly &&
+    (parsed.getFullYear() !== Number(dateOnly[1]) ||
+      parsed.getMonth() !== Number(dateOnly[2]) - 1 ||
+      parsed.getDate() !== Number(dateOnly[3]))
+  ) {
+    return '–';
+  }
+  return parsed.toLocaleDateString(locale, { day: 'numeric', month: 'short' });
+}
+
+function StandingsTeamLogo({
+  uri,
+  size,
+  testID,
+}: {
+  uri: string | null;
+  size: number;
+  testID: string;
+}) {
+  const theme = useAppTheme();
+  const [failed, setFailed] = useState(false);
+  const imageStyle: ImageStyle = { height: size, width: size };
+  const fallbackStyle: ViewStyle = {
+    alignItems: 'center',
+    backgroundColor: theme.colors.surfaceElevated,
+    borderColor: theme.colors.border,
+    borderRadius: theme.radius.pill,
+    borderWidth: 1,
+    height: size,
+    justifyContent: 'center',
+    width: size,
+  };
+
+  if (!uri || failed) {
+    return (
+      <View accessible={false} style={fallbackStyle} testID={`${testID}.fallback`}>
+        <Shield color={theme.colors.textMuted} size={Math.round(size * 0.55)} />
+      </View>
+    );
+  }
+
+  return (
+    <Image
+      accessible={false}
+      cachePolicy="memory-disk"
+      contentFit="contain"
+      onError={() => setFailed(true)}
+      source={{ uri }}
+      style={imageStyle}
+      testID={testID}
+    />
+  );
 }
 
 export function StandingsScreen({ leagueId, seasonId, onNavigateTeam }: StandingsScreenProps) {
@@ -193,7 +249,7 @@ export function StandingsScreen({ leagueId, seasonId, onNavigateTeam }: Standing
         width: '100%',
       } as ViewStyle,
       formScopePillActive: {
-        backgroundColor: theme.colors.accentSoft,
+        backgroundColor: theme.colors.transparent,
         borderColor: theme.colors.accent,
       } as ViewStyle,
       formScopeLabel: {
@@ -205,28 +261,36 @@ export function StandingsScreen({ leagueId, seasonId, onNavigateTeam }: Standing
         color: theme.colors.accent,
         fontFamily: theme.fonts.bold,
       } as TextStyle,
-      action: {
+      chipOption: {
+        alignItems: 'center',
+        justifyContent: 'center',
+        minHeight: 44,
+      } as ViewStyle,
+      chip: {
+        alignItems: 'center',
+        backgroundColor: theme.colors.transparent,
         borderColor: theme.colors.border,
-        borderRadius: theme.radius.md,
+        borderRadius: theme.radius.pill,
         borderWidth: 1,
-        paddingHorizontal: theme.spacing.sm,
-        paddingVertical: theme.spacing.sm,
+        flexDirection: 'row',
+        gap: theme.spacing.xs,
+        height: 28,
+        justifyContent: 'center',
+        paddingHorizontal: theme.spacing.xs,
       } as ViewStyle,
-      modeToggle: {
-        alignItems: 'center',
+      chipActive: {
+        backgroundColor: theme.colors.transparent,
         borderColor: theme.colors.accent,
-        borderRadius: theme.radius.md,
-        borderWidth: 1,
-        flexDirection: 'row',
-        gap: theme.spacing.xs,
-        paddingHorizontal: theme.spacing.md,
-        paddingVertical: theme.spacing.sm,
       } as ViewStyle,
-      sortButtonContent: {
-        alignItems: 'center',
-        flexDirection: 'row',
-        gap: theme.spacing.xs,
-      } as ViewStyle,
+      chipLabel: {
+        color: theme.colors.textSecondary,
+        fontFamily: theme.fonts.medium,
+        fontSize: Math.max(9, theme.fontSizes.xs - 2),
+      } as TextStyle,
+      chipLabelActive: {
+        color: theme.colors.accent,
+        fontFamily: theme.fonts.bold,
+      } as TextStyle,
       modalBackdrop: {
         alignItems: 'center',
         backgroundColor: 'rgba(0,0,0,0.55)',
@@ -310,11 +374,6 @@ export function StandingsScreen({ leagueId, seasonId, onNavigateTeam }: Standing
         color: theme.colors.textPrimary,
         fontFamily: theme.fonts.bold,
         fontSize: theme.fontSizes.lg,
-      } as TextStyle,
-      detailsSubtitle: {
-        color: theme.colors.textMuted,
-        fontSize: theme.fontSizes.xs,
-        marginTop: 2,
       } as TextStyle,
       detailsClose: {
         alignItems: 'center',
@@ -425,6 +484,13 @@ export function StandingsScreen({ leagueId, seasonId, onNavigateTeam }: Standing
       : sortOptions.some((option) => option.key === s.sortColumn)
         ? s.sortColumn
         : 'default';
+  const sortAccessibilityLabel =
+    s.sortMode === 'column'
+      ? `${st('sort.open', 'Ordina')}, ${sortLabel(s.sortColumn)}, ${st(
+          s.sortDirection === 'asc' ? 'sort.ascending' : 'sort.descending',
+          s.sortDirection,
+        )}`
+      : st('sort.open', 'Ordina');
   const selectedStageLabel = formatStandingStageLabel(
     s.selectedContext?.stageName,
     s.selectedContext?.stageId,
@@ -599,7 +665,7 @@ export function StandingsScreen({ leagueId, seasonId, onNavigateTeam }: Standing
         {s.view !== 'form' ? (
           <View style={styles.actionRow}>
             <Pressable
-              style={styles.modeToggle}
+              style={styles.chipOption}
               accessibilityRole="switch"
               accessibilityState={{ checked: statsMode === 'full' }}
               accessibilityLabel={st(
@@ -617,20 +683,37 @@ export function StandingsScreen({ leagueId, seasonId, onNavigateTeam }: Standing
               }}
               testID="standings.mode.toggle"
             >
-              <Text style={{ color: theme.colors.textPrimary }}>
-                {statsMode === 'full' ? st('view.full', 'Completa') : st('view.simple', 'Semplice')}
-              </Text>
+              <View style={[styles.chip, styles.chipActive]} testID="standings.mode.toggle.pill">
+                <Text style={[styles.chipLabel, styles.chipLabelActive]}>
+                  {statsMode === 'full'
+                    ? st('view.full', 'Completa')
+                    : st('view.simple', 'Semplice')}
+                </Text>
+              </View>
             </Pressable>
             <Pressable
-              style={styles.action}
+              style={styles.chipOption}
               accessibilityRole="button"
-              accessibilityLabel={st('sort.open', 'Ordina')}
+              accessibilityLabel={sortAccessibilityLabel}
               onPress={() => setPicker('sort')}
               testID="standings.sort.open"
             >
-              <View style={styles.sortButtonContent}>
-                <ArrowDownWideNarrow color={theme.colors.textPrimary} size={18} />
-                <Text style={{ color: theme.colors.textPrimary }}>{st('sort.open', 'Ordina')}</Text>
+              <View
+                style={[styles.chip, s.sortMode === 'column' ? styles.chipActive : null]}
+                testID="standings.sort.open.pill"
+              >
+                <ArrowDownWideNarrow
+                  color={s.sortMode === 'column' ? theme.colors.accent : theme.colors.textSecondary}
+                  size={14}
+                />
+                <Text
+                  style={[
+                    styles.chipLabel,
+                    s.sortMode === 'column' ? styles.chipLabelActive : null,
+                  ]}
+                >
+                  {st('sort.open', 'Ordina')}
+                </Text>
               </View>
             </Pressable>
           </View>
@@ -755,12 +838,16 @@ export function StandingsScreen({ leagueId, seasonId, onNavigateTeam }: Standing
           >
             <View style={styles.detailsHandle} />
             <View style={styles.detailsHeader}>
+              {detailsRow ? (
+                <StandingsTeamLogo
+                  uri={detailsRow.logo}
+                  size={28}
+                  testID="standings.form.details.teamLogo"
+                />
+              ) : null}
               <View style={styles.detailsHeading}>
                 <Text style={styles.detailsTitle} numberOfLines={2} ellipsizeMode="tail">
                   {detailsRow?.name}
-                </Text>
-                <Text style={styles.detailsSubtitle}>
-                  {st('table.lastFive', 'Last 5')} · {st('table.scoreOrder', 'Home–Away score')}
                 </Text>
               </View>
               <Pressable
@@ -799,6 +886,11 @@ export function StandingsScreen({ leagueId, seasonId, onNavigateTeam }: Standing
                         {formResultLabel(fixture.result)}
                       </Text>
                     </View>
+                    <StandingsTeamLogo
+                      uri={fixture.opponentLogo}
+                      size={22}
+                      testID={`standings.form.details.opponentLogo.${fixture.fixtureId}`}
+                    />
                     <View style={styles.fixtureSummary}>
                       <Text style={styles.fixtureOpponent} numberOfLines={1} ellipsizeMode="tail">
                         {fixture.opponentName}

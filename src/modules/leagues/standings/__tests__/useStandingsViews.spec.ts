@@ -255,6 +255,7 @@ describe('useStandingsViews', () => {
       result: 'W' as const,
       opponentId: `opponent-${index}`,
       opponentName: `Opponent ${index}`,
+      opponentLogo: null,
       score: '1-0',
       venue: index % 2 === 0 ? ('home' as const) : ('away' as const),
       goalsFor: 1,

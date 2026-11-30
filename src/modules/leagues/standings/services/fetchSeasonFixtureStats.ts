@@ -19,7 +19,11 @@ type FixtureQuery = PromiseLike<{ data: unknown[] | null; error: unknown | null 
 };
 
 const TeamLabelSchema = z
-  .object({ id: z.union([z.number(), z.string()]), name: z.string().min(1) })
+  .object({
+    id: z.union([z.number(), z.string()]),
+    name: z.string().min(1),
+    logo: z.string().nullable().optional().catch(null),
+  })
   .nullable()
   .optional()
   .catch(null);
@@ -55,6 +59,7 @@ export type RecentFormFixture = {
   result: 'W' | 'D' | 'L';
   opponentId: string;
   opponentName: string;
+  opponentLogo: string | null;
   score: string;
   venue: 'home' | 'away';
   goalsFor: number;
@@ -181,6 +186,7 @@ export function deriveContextFixtureStats(
           result: resultFor(fixture.score_home, fixture.score_away),
           opponentId: awayTeamId,
           opponentName: opponent?.name ?? '',
+          opponentLogo: opponent?.logo ?? standingByTeam.get(awayTeamId)?.team?.logo ?? null,
           score: `${fixture.score_home}-${fixture.score_away}`,
           venue: 'home',
           goalsFor: fixture.score_home,
@@ -199,6 +205,7 @@ export function deriveContextFixtureStats(
           result: resultFor(fixture.score_away, fixture.score_home),
           opponentId: homeTeamId,
           opponentName: opponent?.name ?? '',
+          opponentLogo: opponent?.logo ?? standingByTeam.get(homeTeamId)?.team?.logo ?? null,
           score: `${fixture.score_home}-${fixture.score_away}`,
           venue: 'away',
           goalsFor: fixture.score_away,
@@ -374,7 +381,7 @@ export async function fetchStageFixtures(
     let query: FixtureQuery = supabase
       .from('fixtures')
       .select(
-        'id, stage_id, date, status, home_team_id, away_team_id, score_home, score_away, home_team:teams!home_team_id(id, name), away_team:teams!away_team_id(id, name)',
+        'id, stage_id, date, status, home_team_id, away_team_id, score_home, score_away, home_team:teams!home_team_id(id, name, logo), away_team:teams!away_team_id(id, name, logo)',
       )
       .eq('league_id', leagueIdNum)
       .eq('season_id', seasonIdNum);

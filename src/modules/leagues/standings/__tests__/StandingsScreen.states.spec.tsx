@@ -7,7 +7,7 @@ import { StyleSheet } from 'react-native';
 import { baseTheme } from '@/core/theme/theme';
 
 import type { useStandingsViews } from '../hooks/useStandingsViews';
-import { StandingsScreen } from '../screens/StandingsScreen';
+import { formatFixtureDate, StandingsScreen } from '../screens/StandingsScreen';
 
 const mockUseStandingsViews = jest.fn();
 const mockTrack = jest.fn();
@@ -121,6 +121,20 @@ describe('StandingsScreen', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     mockUseStandingsViews.mockReturnValue(hookState());
+  });
+
+  it.each([
+    ['it', 'ott'],
+    ['en', 'oct'],
+    ['de', 'okt'],
+    ['es', 'oct'],
+    ['fr', 'oct'],
+    ['pt', 'out'],
+  ] as const)('formats fixture months in the selected app language (%s)', (locale, month) => {
+    expect(formatFixtureDate('2026-10-19T12:00:00.000Z', locale).toLocaleLowerCase()).toContain(
+      month,
+    );
+    expect(formatFixtureDate('2026-10-19', locale).toLocaleLowerCase()).toContain(month);
   });
 
   it('renders the table and navigates to a team', () => {
@@ -255,6 +269,15 @@ describe('StandingsScreen', () => {
     expect(getAllByText('In trasferta').length).toBeGreaterThan(0);
     expect(queryByTestId('standings.sort.open')).toBeNull();
 
+    const activeGeneralPill = StyleSheet.flatten(
+      getByTestId('standings.form.scope.general.pill').props.style,
+    );
+    expect(activeGeneralPill.backgroundColor).toBe(baseTheme.colors.transparent);
+    expect(activeGeneralPill.borderColor).toBe(baseTheme.colors.accent);
+    expect(
+      StyleSheet.flatten(getByTestId('standings.form.scope.general.label').props.style).color,
+    ).toBe(baseTheme.colors.accent);
+
     expect(StyleSheet.flatten(getByTestId('standings.form.scope.home').props.style).minHeight).toBe(
       44,
     );
@@ -266,6 +289,45 @@ describe('StandingsScreen', () => {
     ).toBeLessThan(Math.max(10, baseTheme.fontSizes.xs - 1));
 
     fireEvent.press(getByTestId('standings.form.scope.home'));
+    expect(
+      StyleSheet.flatten(getByTestId('standings.form.scope.home.pill').props.style).backgroundColor,
+    ).toBe(baseTheme.colors.transparent);
+    expect(
+      StyleSheet.flatten(getByTestId('standings.form.scope.home.pill').props.style).borderColor,
+    ).toBe(baseTheme.colors.accent);
+  });
+
+  it('uses compact matching chips for the table mode and sort controls', () => {
+    const { getByTestId, getByText } = renderScreen();
+    const modePill = StyleSheet.flatten(getByTestId('standings.mode.toggle.pill').props.style);
+    const sortPill = StyleSheet.flatten(getByTestId('standings.sort.open.pill').props.style);
+
+    expect(StyleSheet.flatten(getByTestId('standings.mode.toggle').props.style).minHeight).toBe(44);
+    expect(modePill.height).toBe(28);
+    expect(modePill.borderRadius).toBe(baseTheme.radius.pill);
+    expect(modePill.backgroundColor).toBe(baseTheme.colors.transparent);
+    expect(modePill.borderColor).toBe(baseTheme.colors.accent);
+    expect(sortPill.height).toBe(modePill.height);
+    expect(sortPill.borderRadius).toBe(modePill.borderRadius);
+    expect(sortPill.backgroundColor).toBe(baseTheme.colors.transparent);
+
+    fireEvent.press(getByTestId('standings.mode.toggle'));
+    expect(getByText('Completa')).toBeTruthy();
+    expect(
+      StyleSheet.flatten(getByTestId('standings.mode.toggle.pill').props.style).borderColor,
+    ).toBe(baseTheme.colors.accent);
+  });
+
+  it('marks a custom sort on the compact sort chip', () => {
+    mockUseStandingsViews.mockReturnValue(
+      hookState({ sortColumn: 'points', sortDirection: 'desc', sortMode: 'column' }),
+    );
+    const { getByTestId } = renderScreen();
+    const pill = StyleSheet.flatten(getByTestId('standings.sort.open.pill').props.style);
+
+    expect(pill.borderColor).toBe(baseTheme.colors.accent);
+    expect(getByTestId('standings.sort.open').props.accessibilityLabel).toContain('Punti');
+    expect(getByTestId('standings.sort.open').props.accessibilityLabel).toContain('decrescente');
   });
 
   it('does not show the removed statistical-rank notes in derived views', () => {
@@ -309,6 +371,7 @@ describe('StandingsScreen', () => {
         rows: [
           {
             ...teamRow,
+            logo: 'https://example.com/team-1.png',
             form: 'W',
             formResults: ['W'],
             formFixtures: Array.from({ length: 5 }, (_, index) => ({
@@ -317,6 +380,7 @@ describe('StandingsScreen', () => {
               result: 'W' as const,
               opponentId: `t${index + 2}`,
               opponentName: `Team ${index + 2}`,
+              opponentLogo: `https://example.com/team-${index + 2}.png`,
               score: index === 0 ? '2-0' : '1-0',
               venue: index === 0 ? ('home' as const) : ('away' as const),
               goalsFor: 2,
@@ -326,16 +390,18 @@ describe('StandingsScreen', () => {
         ],
       }),
     );
-    const { getAllByTestId, getByTestId, getByText, queryByTestId } = renderScreen();
+    const { getAllByTestId, getByTestId, getByText, queryByTestId, queryByText } = renderScreen();
 
     fireEvent.press(getByTestId('standings.form.t1'));
 
     expect(getByTestId('standings.form.details.sheet')).toBeTruthy();
     expect(getAllByTestId(/^standings\.form\.details\.fixture\./)).toHaveLength(5);
+    expect(getByTestId('standings.form.details.teamLogo')).toBeTruthy();
+    expect(getAllByTestId(/^standings\.form\.details\.opponentLogo\./)).toHaveLength(5);
     expect(getByTestId('standings.form.details.fixture.fixture-1')).toBeTruthy();
     expect(getByText('Team 2')).toBeTruthy();
-    expect(getByText(/Casa ·/)).toBeTruthy();
-    expect(getByText('Ultime 5 · Punteggio Casa–Trasferta')).toBeTruthy();
+    expect(getByText(/Casa · 19 nov/i)).toBeTruthy();
+    expect(queryByText(/Ultime 5|punteggio casa–trasferta/i)).toBeNull();
     expect(getByTestId('standings.form.details.score.fixture-1')).toHaveTextContent('2-0');
     expect(
       StyleSheet.flatten(getByTestId('standings.form.details.sheet').props.style).maxHeight,
@@ -347,8 +413,52 @@ describe('StandingsScreen', () => {
       StyleSheet.flatten(getByTestId('standings.form.details.list').props.style).flexGrow,
     ).toBe(0);
 
+    fireEvent(getByTestId('standings.form.details.teamLogo'), 'error');
+    fireEvent(getByTestId('standings.form.details.opponentLogo.fixture-1'), 'error');
+    expect(getByTestId('standings.form.details.teamLogo.fallback')).toBeTruthy();
+    expect(getByTestId('standings.form.details.opponentLogo.fixture-1.fallback')).toBeTruthy();
+
     fireEvent.press(getByTestId('standings.form.details.close'));
     expect(queryByTestId('standings.form.details.sheet')).toBeNull();
+  });
+
+  it('keeps the recent-match panel usable when team logos are missing', () => {
+    mockUseStandingsViews.mockReturnValue(
+      hookState({
+        view: 'form',
+        rows: [
+          {
+            ...teamRow,
+            logo: null,
+            form: 'W',
+            formResults: ['W'],
+            formFixtures: [
+              {
+                fixtureId: 'fixture-no-logos',
+                date: '2026-11-19T12:00:00.000Z',
+                result: 'W',
+                opponentId: 't2',
+                opponentName: 'Team 2',
+                opponentLogo: null,
+                score: '2-0',
+                venue: 'home',
+                goalsFor: 2,
+                goalsAgainst: 0,
+              },
+            ],
+          },
+        ],
+      }),
+    );
+    const { getByTestId } = renderScreen();
+
+    fireEvent.press(getByTestId('standings.form.t1'));
+
+    expect(getByTestId('standings.form.details.teamLogo.fallback')).toBeTruthy();
+    expect(
+      getByTestId('standings.form.details.opponentLogo.fixture-no-logos.fallback'),
+    ).toBeTruthy();
+    expect(getByTestId('standings.form.details.fixture.fixture-no-logos')).toBeTruthy();
   });
 
   it('opens the legend without the removed explanatory notes', () => {

@@ -46,7 +46,7 @@ const fixture = (overrides: Partial<FixtureResultRow> = {}): FixtureResultRow =>
   score_home: 2,
   score_away: 0,
   home_team: { id: '1', name: 'Team 1' },
-  away_team: { id: '2', name: 'Team 2' },
+  away_team: { id: '2', name: 'Team 2', logo: 'https://example.com/team-2.png' },
   ...overrides,
 });
 
@@ -61,6 +61,7 @@ describe('deriveContextFixtureStats', () => {
     expect(output.homeStatus).toBe('available');
     expect(output.awayStatus).toBe('available');
     expect(output.formStatus).toBe('available');
+    expect(output.byTeam['1']?.recentForm[0]?.opponentLogo).toBe('https://example.com/team-2.png');
     expect(output.byTeam['1']?.home).toMatchObject({
       played: 1,
       won: 1,

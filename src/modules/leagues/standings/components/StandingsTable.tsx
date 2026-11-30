@@ -31,6 +31,50 @@ const BASE_RANK_WIDTH = 22;
 const TEAM_WIDTH_MIN = 176;
 const TEAM_WIDTH_MAX = 220;
 
+export function getStandingsTableColumnLayout(tableWidth: number, fontScale: number) {
+  const textScale = Math.max(1, fontScale);
+  const preferredTeamWidth = Math.min(
+    tableWidth * 0.72,
+    Math.max(TEAM_WIDTH_MIN, Math.min(TEAM_WIDTH_MAX, Math.round(tableWidth * 0.55))) * textScale,
+  );
+  const preferredMetricsWidth = Math.max(0, tableWidth - preferredTeamWidth);
+  const preferredCompactColumn = Math.round(
+    Math.max(24, Math.min(32, Math.floor((preferredMetricsWidth - 62) / 6))) * textScale,
+  );
+  const minimumTeamWidth = Math.max(128, Math.round(TEAM_WIDTH_MIN - 88 * (textScale - 1)));
+  const availableMetricsWidth = Math.max(0, tableWidth - Math.min(minimumTeamWidth, tableWidth));
+  // Four compact columns plus points are always visible in Simple mode. Use the
+  // same compact width for G/V/N/P in both modes so switching cannot shift them.
+  const compactColumn = Math.min(
+    preferredCompactColumn,
+    Math.max(16, Math.floor((availableMetricsWidth - 6 * textScale) / 5)),
+  );
+  const differenceColumn = Math.max(28, Math.round(compactColumn + 4 * textScale));
+  const pointsColumn = Math.round(compactColumn + 6 * textScale);
+  const simpleColumns = [
+    compactColumn,
+    compactColumn,
+    compactColumn,
+    compactColumn,
+    pointsColumn,
+  ] as const;
+  const metricsViewportWidth = simpleColumns.reduce((total, width) => total + width, 0);
+  const fixedTeamWidth = tableWidth - metricsViewportWidth;
+
+  return {
+    compactColumn,
+    differenceColumn,
+    fixedTeamWidth,
+    minimumTeamWidth,
+    metricsViewportWidth,
+    pointsColumn,
+    rankWidth: Math.round(BASE_RANK_WIDTH * textScale),
+    rowHeight: Math.max(52, Math.ceil(44 * textScale + 8)),
+    headerHeight: Math.max(44, Math.ceil(20 * textScale + 12)),
+    simpleColumns,
+  };
+}
+
 function resultLabel(result: FormResult | undefined) {
   if (result === 'W') return st('table.won', 'W');
   if (result === 'D') return st('table.draw', 'D');
@@ -80,14 +124,7 @@ const StandingIdentity = memo(function StandingIdentity({
           style={[styles.zoneBar, { backgroundColor: rule.color }]}
         />
       ) : null}
-      <Text
-        style={[
-          styles.rank,
-          row.position !== null && row.position <= 3 ? styles.rankTop : null,
-          { width: rankWidth },
-        ]}
-        testID={`standings.rank.${row.teamId}`}
-      >
+      <Text style={[styles.rank, { width: rankWidth }]} testID={`standings.rank.${row.teamId}`}>
         {row.position ?? '–'}
       </Text>
       <View style={styles.teamCell}>
@@ -221,6 +258,7 @@ const StandingMetrics = memo(function StandingMetrics({
         return (
           <Text
             key={column.key}
+            testID={`standings.cell.${row.teamId}.${column.key}`}
             style={[
               column.key === 'points' || column.key === 'formPoints'
                 ? styles.points
@@ -228,6 +266,9 @@ const StandingMetrics = memo(function StandingMetrics({
               color ? { color } : null,
               { width: column.width },
             ]}
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            minimumFontScale={0.65}
           >
             {value ?? '–'}
           </Text>
@@ -254,27 +295,17 @@ export function StandingsTable({
   // Keep the team and rank readable while fitting as many statistic columns as possible.
   const tableWidth = Math.max(0, windowWidth - theme.spacing.lg * 2);
   const textScale = Math.max(1, fontScale);
-  const fixedTeamWidth = showFullStats
-    ? Math.min(
-        tableWidth * 0.72,
-        Math.max(TEAM_WIDTH_MIN, Math.min(TEAM_WIDTH_MAX, Math.round(tableWidth * 0.55))) *
-          textScale,
-      )
-    : Math.min(
-        Math.round(tableWidth * 0.62),
-        Math.max(TEAM_WIDTH_MIN, Math.min(TEAM_WIDTH_MAX, Math.round(tableWidth * 0.5))),
-      );
-  const metricsViewportWidth = Math.max(0, tableWidth - fixedTeamWidth);
-  const rankWidth = Math.round(BASE_RANK_WIDTH * textScale);
-  const rowHeight = Math.max(52, Math.ceil(44 * textScale + 8));
-  const headerHeight = Math.max(44, Math.ceil(20 * textScale + 12));
-  const simpleStatColumn = Math.floor((metricsViewportWidth * 0.72) / 4);
-  const simplePointsColumn = metricsViewportWidth - simpleStatColumn * 4;
-  const compactColumn = Math.round(
-    Math.max(24, Math.min(32, Math.floor((metricsViewportWidth - 62) / 6))) * textScale,
-  );
-  const differenceColumn = Math.max(28, Math.round(compactColumn + 4 * textScale));
-  const pointsColumn = Math.max(30, Math.round(compactColumn + 6 * textScale));
+  const {
+    compactColumn,
+    differenceColumn,
+    fixedTeamWidth,
+    headerHeight,
+    metricsViewportWidth,
+    pointsColumn,
+    rankWidth,
+    rowHeight,
+    simpleColumns,
+  } = getStandingsTableColumnLayout(tableWidth, fontScale);
   const formGap =
     metricsViewportWidth >= 80
       ? Math.min(3, Math.max(1, Math.floor((metricsViewportWidth - 80) / 6)))
@@ -311,22 +342,22 @@ export function StandingsTable({
       {
         key: 'played',
         label: st('table.played', 'G'),
-        width: showFullStats ? compactColumn : simpleStatColumn,
+        width: showFullStats ? compactColumn : simpleColumns[0]!,
       },
       {
         key: 'won',
         label: st('table.won', 'V'),
-        width: showFullStats ? compactColumn : simpleStatColumn,
+        width: showFullStats ? compactColumn : simpleColumns[1]!,
       },
       {
         key: 'draw',
         label: st('table.draw', 'N'),
-        width: showFullStats ? compactColumn : simpleStatColumn,
+        width: showFullStats ? compactColumn : simpleColumns[2]!,
       },
       {
         key: 'lost',
         label: st('table.lost', 'P'),
-        width: showFullStats ? compactColumn : simpleStatColumn,
+        width: showFullStats ? compactColumn : simpleColumns[3]!,
       },
       ...(showFullStats
         ? [
@@ -346,7 +377,7 @@ export function StandingsTable({
       {
         key: 'points',
         label: st('table.points', 'Pt'),
-        width: showFullStats ? pointsColumn : simplePointsColumn,
+        width: showFullStats ? pointsColumn : simpleColumns[4]!,
       },
     ];
   }, [
@@ -355,8 +386,7 @@ export function StandingsTable({
     metricsViewportWidth,
     pointsColumn,
     showFullStats,
-    simplePointsColumn,
-    simpleStatColumn,
+    simpleColumns,
     textScale,
     view,
   ]);
@@ -375,6 +405,9 @@ export function StandingsTable({
             key={column.key}
             testID={`standings.header.${column.key}`}
             style={[styles.headerLabel, { width: column.width }]}
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            minimumFontScale={0.75}
           >
             {column.label}
           </Text>

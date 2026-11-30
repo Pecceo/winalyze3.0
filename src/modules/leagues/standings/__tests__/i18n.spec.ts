@@ -19,7 +19,6 @@ const sortLabelKeys = [
   'points',
   'formPoints',
 ] as const;
-
 describe('standings translations', () => {
   it.each(Object.entries(bundles))(
     '%s covers the new controls and rule labels',
@@ -39,6 +38,8 @@ describe('standings translations', () => {
       for (const key of sortLabelKeys) {
         expect(bundle.sort[key]).toBeTruthy();
       }
+      expect('lastFive' in bundle.table).toBe(false);
+      expect('scoreOrder' in bundle.table).toBe(false);
       for (const rule of Object.values(STANDING_RULES)) {
         const key = rule.labelKey.replace(/^rules\./, '') as keyof typeof bundle.rules;
         expect(bundle.rules[key]).toBeTruthy();

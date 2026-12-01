@@ -33,7 +33,7 @@ describe('ViewModeToggle', () => {
     expect(onChange).toHaveBeenCalledWith('away');
   });
 
-  it('disables derived views until splits are ready', () => {
+  it('keeps views selectable so each can report its own availability state', () => {
     const onChange = jest.fn();
     const { getByTestId } = render(
       <ThemeProvider theme={baseTheme}>
@@ -42,10 +42,10 @@ describe('ViewModeToggle', () => {
     );
 
     fireEvent.press(getByTestId('standings.viewMode.home'));
-    expect(onChange).not.toHaveBeenCalled();
-    expect(getByTestId('standings.viewMode.home').props.accessibilityState?.disabled).toBe(true);
+    expect(onChange).toHaveBeenCalledWith('home');
+    expect(getByTestId('standings.viewMode.home').props.accessibilityState?.disabled).toBe(false);
     fireEvent.press(getByTestId('standings.viewMode.form'));
-    expect(onChange).toHaveBeenCalledWith('form');
+    expect(onChange).toHaveBeenLastCalledWith('form');
     expect(getByTestId('standings.viewMode.form').props.accessibilityState?.disabled).toBe(false);
     fireEvent.press(getByTestId('standings.viewMode.general'));
     expect(onChange).toHaveBeenCalledWith('general');

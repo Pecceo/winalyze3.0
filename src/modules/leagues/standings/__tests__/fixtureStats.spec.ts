@@ -1,115 +1,253 @@
-// File: src/modules/leagues/standings/__tests__/fixtureStats.spec.ts
-// Descrizione: Test del compute split casa/trasferta + statistiche gol da fixtures FT.
-
 import {
-  computeTeamSplits,
-  fetchSeasonFixtureStats,
+  deriveContextFixtureStats,
+  fetchStageFixtures,
   type FixtureResultRow,
 } from '../services/fetchSeasonFixtureStats';
+import type { Standing } from '../services/schemas';
 
 jest.mock('@/src/core/logger/logger', () => ({
   logger: { warn: jest.fn(), info: jest.fn(), error: jest.fn() },
 }));
 
-const fx = (
-  home: number,
-  away: number,
-  scoreHome: number,
-  scoreAway: number,
-): FixtureResultRow => ({
-  home_team_id: home,
-  away_team_id: away,
-  score_home: scoreHome,
-  score_away: scoreAway,
+const standing = (teamId: string, position: number, stats: Partial<Standing> = {}): Standing => ({
+  id: position,
+  team_id: teamId,
+  league_id: '1',
+  season_id: '2',
+  stage_id: '10',
+  stage_name: 'Stage',
+  group_id: '20',
+  group_name: 'Group',
+  provider_standing_id: `provider-${teamId}`,
+  standing_rule_id: null,
+  last_updated: '2026-11-20T00:00:00.000Z',
+  standing_rule_type_id: null,
+  position,
+  points: 0,
+  played: 0,
+  won: 0,
+  draw: 0,
+  lost: 0,
+  goals_for: 0,
+  goals_against: 0,
+  form: null,
+  team: { id: teamId, name: `Team ${teamId}`, logo: null },
+  goalDifference: 0,
+  ...stats,
 });
 
-describe('computeTeamSplits', () => {
-  it('computes venue splits with points and goal stats', () => {
-    const rows = [
-      fx(1, 2, 3, 1), // team1 casa: V, over, btts
-      fx(2, 1, 0, 0), // team1 trasferta: N, under, no btts
-      fx(1, 3, 1, 2), // team1 casa: P, over, btts
-    ];
-    const splits = computeTeamSplits(rows);
+const fixture = (overrides: Partial<FixtureResultRow> = {}): FixtureResultRow => ({
+  id: 'fixture-1',
+  stage_id: '10',
+  date: '2026-11-19T12:00:00.000Z',
+  status: 'FT',
+  home_team_id: '1',
+  away_team_id: '2',
+  score_home: 2,
+  score_away: 0,
+  home_team: { id: '1', name: 'Team 1' },
+  away_team: { id: '2', name: 'Team 2', logo: 'https://example.com/team-2.png' },
+  ...overrides,
+});
 
-    expect(splits['1'].home).toEqual({
-      played: 2,
+describe('deriveContextFixtureStats', () => {
+  it('derives home and away aggregates for the selected group and reconciles provider totals', () => {
+    const rows = [
+      standing('1', 1, { points: 3, played: 1, won: 1, goals_for: 2, goals_against: 0, form: 'W' }),
+      standing('2', 2, { played: 1, lost: 1, goals_for: 0, goals_against: 2, form: 'L' }),
+    ];
+    const output = deriveContextFixtureStats([fixture()], rows, '10');
+
+    expect(output.homeStatus).toBe('available');
+    expect(output.awayStatus).toBe('available');
+    expect(output.formStatus).toBe('available');
+    expect(output.byTeam['1']?.recentForm[0]?.opponentLogo).toBe('https://example.com/team-2.png');
+    expect(output.byTeam['1']?.home).toMatchObject({
+      played: 1,
       won: 1,
-      draw: 0,
-      lost: 1,
-      goalsFor: 4,
-      goalsAgainst: 3,
+      goalsFor: 2,
+      goalsAgainst: 0,
       points: 3,
     });
-    expect(splits['1'].away).toEqual({
+    expect(output.byTeam['2']?.away).toMatchObject({
       played: 1,
-      won: 0,
-      draw: 1,
-      lost: 0,
+      lost: 1,
       goalsFor: 0,
-      goalsAgainst: 0,
-      points: 1,
+      goalsAgainst: 2,
+      points: 0,
     });
-    // team1: 3 partite, gol totali 4+0+3=7, over 2/3, btts 2/3
-    expect(splits['1'].goals.played).toBe(3);
-    expect(splits['1'].goals.avgTotalGoals).toBeCloseTo(7 / 3, 5);
-    expect(splits['1'].goals.over25Pct).toBe(67);
-    expect(splits['1'].goals.bttsPct).toBe(67);
-
-    // il totale punti coincide con la somma dei venue (proprietà validata anche in DB)
-    const total = splits['1'].home.points + splits['1'].away.points;
-    expect(total).toBe(4);
   });
 
-  it('skips rows without scores and handles empty input', () => {
-    expect(computeTeamSplits([])).toEqual({});
-    const splits = computeTeamSplits([
-      { home_team_id: 1, away_team_id: 2, score_home: null, score_away: null },
-    ]);
-    expect(splits).toEqual({});
+  it('limits an unexplained provider-form mismatch to Form', () => {
+    const rows = [
+      standing('1', 1, { points: 3, played: 1, won: 1, goals_for: 2, goals_against: 0, form: 'L' }),
+      standing('2', 2, { played: 1, lost: 1, goals_for: 0, goals_against: 2, form: 'W' }),
+    ];
+    const output = deriveContextFixtureStats([fixture()], rows, '10');
+
+    expect(output.homeStatus).toBe('available');
+    expect(output.awayStatus).toBe('available');
+    expect(output.formStatus).toBe('insufficient');
+    expect(output.reason).toBe('unverified-form-sequence');
+  });
+
+  it('does not use an older standings timestamp to reject a verified fixture result', () => {
+    const rows = [
+      standing('1', 1, {
+        points: 3,
+        played: 1,
+        won: 1,
+        goals_for: 2,
+        goals_against: 0,
+        last_updated: '2026-11-18T00:00:00.000Z',
+      }),
+      standing('2', 2, {
+        played: 1,
+        lost: 1,
+        goals_for: 0,
+        goals_against: 2,
+        last_updated: '2026-11-18T00:00:00.000Z',
+      }),
+    ];
+    const staleSnapshot = deriveContextFixtureStats([fixture()], rows, '10');
+    const missingFixtureDate = deriveContextFixtureStats(
+      [fixture({ date: null })],
+      rows.map((row) => ({ ...row, last_updated: '2026-11-20T00:00:00.000Z' })),
+      '10',
+    );
+
+    expect(staleSnapshot.homeStatus).toBe('available');
+    expect(staleSnapshot.awayStatus).toBe('available');
+    expect(staleSnapshot.formStatus).toBe('available');
+    expect(staleSnapshot.reason).toBeNull();
+    expect(missingFixtureDate.homeStatus).toBe('available');
+    expect(missingFixtureDate.formStatus).toBe('insufficient');
+  });
+
+  it('does not let stale provider totals or Form override newer identified fixtures', () => {
+    const rows = [
+      standing('1', 1, {
+        points: 0,
+        played: 0,
+        won: 0,
+        goals_for: 0,
+        goals_against: 0,
+        form: 'L',
+        last_updated: '2026-11-18T00:00:00.000Z',
+      }),
+      standing('2', 2, {
+        points: 0,
+        played: 0,
+        lost: 0,
+        goals_for: 0,
+        goals_against: 0,
+        form: 'W',
+        last_updated: '2026-11-18T00:00:00.000Z',
+      }),
+    ];
+    const output = deriveContextFixtureStats([fixture()], rows, '10');
+
+    expect(output.homeStatus).toBe('insufficient');
+    expect(output.awayStatus).toBe('insufficient');
+    expect(output.formStatus).toBe('available');
+    expect(output.byTeam['1']?.recentForm[0]?.result).toBe('W');
+  });
+
+  it('keeps Form unavailable when fixture records do not cover the provider played count', () => {
+    const rows = [
+      standing('1', 1, { played: 2, points: 6, won: 2, goals_for: 4, goals_against: 0 }),
+      standing('2', 2, { played: 2, points: 0, lost: 2, goals_for: 0, goals_against: 4 }),
+    ];
+
+    expect(deriveContextFixtureStats([fixture()], rows, '10').formStatus).toBe('insufficient');
+  });
+
+  it('keeps Form insufficient when current standings totals disagree with complete fixtures', () => {
+    const rows = [
+      standing('1', 1, {
+        played: 1,
+        points: 4,
+        won: 1,
+        goals_for: 2,
+        goals_against: 0,
+        form: 'W',
+        last_updated: '2026-11-20T00:00:00.000Z',
+      }),
+      standing('2', 2, {
+        played: 1,
+        lost: 1,
+        goals_for: 0,
+        goals_against: 2,
+        form: 'L',
+        last_updated: '2026-11-20T00:00:00.000Z',
+      }),
+    ];
+
+    expect(deriveContextFixtureStats([fixture()], rows, '10').formStatus).toBe('insufficient');
+  });
+
+  it('rejects special final statuses, score gaps, duplicate fixtures and incomplete totals', () => {
+    const rows = [
+      standing('1', 1, { points: 3, played: 1, won: 1, goals_for: 2, goals_against: 0 }),
+      standing('2', 2, { played: 1, lost: 1, goals_for: 0, goals_against: 2 }),
+    ];
+    expect(deriveContextFixtureStats([fixture({ status: 'AET' })], rows, '10').homeStatus).toBe(
+      'insufficient',
+    );
+    expect(deriveContextFixtureStats([fixture({ score_home: null })], rows, '10').awayStatus).toBe(
+      'insufficient',
+    );
+    expect(
+      deriveContextFixtureStats([fixture(), fixture({ id: 'fixture-1' })], rows, '10').formStatus,
+    ).toBe('insufficient');
+    expect(deriveContextFixtureStats([fixture()], [standing('1', 1)], '10').homeStatus).toBe(
+      'insufficient',
+    );
   });
 });
 
-function makeClient(input: { data?: unknown; error?: unknown; throwError?: unknown }) {
-  return {
-    from: jest.fn(() => ({
-      select: jest.fn(() => ({
-        eq: jest.fn(() => ({
-          eq: jest.fn(() => ({
-            in: jest.fn(() => ({
-              abortSignal: jest.fn(async () => {
-                if (input.throwError) throw input.throwError;
-                return { data: input.data ?? [], error: input.error ?? null };
-              }),
-            })),
-          })),
-        })),
-      })),
-    })),
-  };
-}
+describe('fetchStageFixtures pagination', () => {
+  it('reads all pages in stable order for a league, season and stage', async () => {
+    const fixtureRow = (id: number) => ({
+      id,
+      stage_id: 10,
+      date: '2026-11-19T12:00:00.000Z',
+      status: 'FT',
+      home_team_id: 1,
+      away_team_id: 2,
+      score_home: 1,
+      score_away: 0,
+      home_team: { id: 1, name: 'Home' },
+      away_team: { id: 2, name: 'Away' },
+    });
+    const pageResults = [
+      Array.from({ length: 500 }, (_, index) => fixtureRow(index + 1)),
+      [fixtureRow(501)],
+    ];
+    const ranges: Array<[number, number]> = [];
+    let requestedPage = 0;
+    const builder: any = {
+      select: () => builder,
+      eq: () => builder,
+      is: () => builder,
+      order: () => builder,
+      range: (start: number, end: number) => {
+        ranges.push([start, end]);
+        requestedPage = ranges.length - 1;
+        return builder;
+      },
+      abortSignal: () => builder,
+      then: (resolve: (value: unknown) => unknown, reject: (reason: unknown) => unknown) =>
+        Promise.resolve({ data: pageResults[requestedPage], error: null }).then(resolve, reject),
+    };
+    const client = { from: () => builder };
 
-describe('fetchSeasonFixtureStats', () => {
-  it('fetches, validates and computes', async () => {
-    const client = makeClient({ data: [fx(1, 2, 2, 1)] });
-    const out = await fetchSeasonFixtureStats(444, 26781, undefined, client as never);
-    expect(out['1'].home.points).toBe(3);
-    expect(out['2'].away.points).toBe(0);
-  });
+    const result = await fetchStageFixtures(1, 2, '10', undefined, client as never);
 
-  it('returns empty on invalid ids, errors and bad payload', async () => {
-    expect(await fetchSeasonFixtureStats('x', 1, undefined, makeClient({}) as never)).toEqual({});
-    expect(await fetchSeasonFixtureStats(1, null, undefined, makeClient({}) as never)).toEqual({});
-    expect(
-      await fetchSeasonFixtureStats(
-        1,
-        2,
-        undefined,
-        makeClient({ error: new Error('x') }) as never,
-      ),
-    ).toEqual({});
-    expect(
-      await fetchSeasonFixtureStats(1, 2, undefined, makeClient({ data: [{ bad: 1 }] }) as never),
-    ).toEqual({});
+    expect(result).toHaveLength(501);
+    expect(ranges).toEqual([
+      [0, 499],
+      [500, 999],
+    ]);
   });
 });

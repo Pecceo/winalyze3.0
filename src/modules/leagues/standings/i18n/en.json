@@ -6,13 +6,59 @@
   "view": {
     "simple": "Simple",
     "full": "Full",
+    "switchToSimple": "Switch to simple standings",
+    "switchToFull": "Switch to full standings",
     "general": "Overall",
     "home": "Home",
     "away": "Away",
     "goals": "Goals",
     "form": "Form"
   },
+  "formScope": {
+    "general": "Overall",
+    "home": "At home",
+    "away": "Away"
+  },
   "empty": "No data available",
+  "context": {
+    "stage": "Stage",
+    "group": "Group",
+    "championshipGroup": "Championship group",
+    "relegationGroup": "Relegation group",
+    "easternConference": "Eastern Conference",
+    "westernConference": "Western Conference",
+    "chooseStage": "Choose stage",
+    "chooseGroup": "Choose group",
+    "unnamedStage": "—",
+    "unnamedGroup": "Group"
+  },
+  "sort": {
+    "title": "Sort by",
+    "open": "Sort",
+    "reset": "Reset order",
+    "defaultStandings": "Standings order",
+    "defaultView": "Default order",
+    "ascending": "ascending",
+    "descending": "descending",
+    "position": "Position",
+    "played": "Matches played",
+    "won": "Wins",
+    "draw": "Draws",
+    "lost": "Losses",
+    "goalsFor": "Goals scored",
+    "goalsAgainst": "Goals conceded",
+    "goalDifference": "Goal difference",
+    "points": "Points",
+    "formPoints": "Form points"
+  },
+  "state": { "insufficient": "Standings cannot be verified" },
+  "reason": { "generic": "The data for this view is incomplete or cannot be verified." },
+  "rank": {
+    "derivedDescription": "Statistical ranking: points, goal difference, then goals for. Ties share a rank.",
+    "formDescription": "Form ranking: form points, goal difference, then goals for.",
+    "formUnranked": "Form rank unavailable because team samples differ; real results and sample counts are shown.",
+    "leader": "1st in standings"
+  },
   "table": {
     "team": "Team",
     "played": "P",
@@ -27,16 +73,37 @@
     "avgGoals": "G/M",
     "over25": "Ov 2.5",
     "btts": "BTTS",
-    "lastFive": "Last 5",
-    "formPoints": "Pts5"
+    "formPoints": "Pts5",
+    "formDetails": "Show recent match details",
+    "sample": "Sample"
   },
   "rules": {
-    "promotion": "Promotion",
+    "promotion": "Promotion places",
     "uefaChampionsLeague": "UEFA Champions League",
     "uefaEuropaLeague": "UEFA Europa League",
+    "uefaChampionsLeagueQualifiers": "UEFA Champions League qualifiers",
+    "uefaEuropaLeagueQualifiers": "UEFA Europa League qualifiers",
+    "uefaConferenceLeague": "UEFA Conference League",
     "relegation": "Relegation",
+    "championshipRound": "Championship Round",
+    "relegationRound": "Relegation Round",
     "relegationPlayOff": "Relegation play-off",
     "promotionPlayOff": "Promotion play-off",
-    "uefaConferenceLeagueQualifiers": "UEFA Conference League qualifiers"
+    "middlePlayOff": "Middle play-off",
+    "uefaConferenceLeagueQualifiers": "UEFA Conference League qualifiers",
+    "uefaConferenceLeaguePlayoffs": "UEFA Conference League play-offs",
+    "uefaConferenceLeagueQualifiersPlayoff": "UEFA Conference League qualifiers play-off",
+    "eighthFinals": "Round of 16",
+    "sixteenthFinals": "Round of 32",
+    "conmebolLibertadores": "CONMEBOL Libertadores",
+    "conmebolLibertadoresQualifiers": "CONMEBOL Libertadores qualifiers",
+    "conmebolSudamericana": "CONMEBOL Sudamericana",
+    "finalSeriesPlayoffs": "Final Series play-offs",
+    "finalSeries": "Final Series",
+    "afcChampionsLeague": "AFC Champions League",
+    "playoffs": "Play-offs",
+    "title": "Legend and qualifications",
+    "expand": "expand",
+    "collapse": "collapse"
   }
 }

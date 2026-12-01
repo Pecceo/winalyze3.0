@@ -22,6 +22,7 @@ const VIEWS: StandingsView[] = ['general', 'home', 'away', 'form'];
 
 export function ViewModeToggle({ view, onChange, splitsReady = true }: ViewModeToggleProps) {
   const theme = useAppTheme();
+  void splitsReady;
   const styles = useMemo(() => {
     const next: {
       pill: ViewStyle;
@@ -82,13 +83,12 @@ export function ViewModeToggle({ view, onChange, splitsReady = true }: ViewModeT
     <View style={styles.root} testID="standings.viewMode">
       {VIEWS.map((item) => {
         const isActive = view === item;
-        const needsSplits = item === 'home' || item === 'away';
-        const disabled = needsSplits && !splitsReady;
+        const disabled = false;
         return (
           <Pressable
             key={item}
             accessibilityRole="button"
-            accessibilityState={{ selected: isActive, disabled }}
+            accessibilityState={{ selected: isActive, disabled: false }}
             accessibilityLabel={labelFor(item)}
             testID={`standings.viewMode.${item}`}
             disabled={disabled}

@@ -16,7 +16,6 @@ import { getStandingsByLeague, type GetStandingsByLeagueParams } from '../servic
 import { standingsKeys } from '../services/queryKeys';
 import type { Standing } from '../services/schemas';
 import { normalizeDefaultStandings } from '../utils/normalizeStandings';
-import { resolveStandingPosition } from '../utils/position';
 
 export type SortColumn =
   | 'position'
@@ -61,7 +60,7 @@ export function useStandings(leagueId: string, seasonId?: string | number | null
         ...(seasonId !== undefined ? { seasonId } : {}),
         signal,
       } as GetStandingsByLeagueParams),
-    enabled: !!leagueId,
+    enabled: Boolean(leagueId) && seasonId !== null && seasonId !== undefined && seasonId !== '',
     staleTime: 20 * 60 * 1000,
     gcTime: 60 * 60 * 1000,
     refetchOnWindowFocus: false,
@@ -72,33 +71,33 @@ export function useStandings(leagueId: string, seasonId?: string | number | null
     const items = normalizeDefaultStandings(q.data ?? []);
     const list = [...items].sort((a, b) => {
       if (sortColumn === 'position') {
-        const av = resolveStandingPosition(a, Number.MAX_SAFE_INTEGER - 1);
-        const bv = resolveStandingPosition(b, Number.MAX_SAFE_INTEGER - 1);
-        if (av === bv) {
-          const an = a.team?.name ?? '';
-          const bn = b.team?.name ?? '';
-          return an.localeCompare(bn);
+        if (a.position === null && b.position !== null) return 1;
+        if (a.position !== null && b.position === null) return -1;
+        if (a.position === null || b.position === null || a.position === b.position) {
+          return a.team_id.localeCompare(b.team_id);
         }
-        return sortDirection === 'asc' ? av - bv : bv - av;
+        return sortDirection === 'asc' ? a.position - b.position : b.position - a.position;
       }
 
       if (sortColumn === 'goalDifference') {
-        const av = Number(a.goalDifference) || 0;
-        const bv = Number(b.goalDifference) || 0;
+        const av = a.goalDifference;
+        const bv = b.goalDifference;
+        if (av === null && bv !== null) return 1;
+        if (av !== null && bv === null) return -1;
+        if (av === null || bv === null) return a.team_id.localeCompare(b.team_id);
         if (av === bv) {
-          const an = a.team?.name ?? '';
-          const bn = b.team?.name ?? '';
-          return an.localeCompare(bn);
+          return a.team_id.localeCompare(b.team_id);
         }
         return sortDirection === 'asc' ? av - bv : bv - av;
       }
 
-      const av = Number(a[sortColumn] as number) || 0;
-      const bv = Number(b[sortColumn] as number) || 0;
+      const av = a[sortColumn] as number | null;
+      const bv = b[sortColumn] as number | null;
+      if (av === null && bv !== null) return 1;
+      if (av !== null && bv === null) return -1;
+      if (av === null || bv === null) return a.team_id.localeCompare(b.team_id);
       if (av === bv) {
-        const an = a.team?.name ?? '';
-        const bn = b.team?.name ?? '';
-        return an.localeCompare(bn);
+        return a.team_id.localeCompare(b.team_id);
       }
       return sortDirection === 'asc' ? av - bv : bv - av;
     });

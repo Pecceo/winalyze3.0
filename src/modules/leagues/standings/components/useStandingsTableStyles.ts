@@ -1,69 +1,64 @@
 import { useMemo } from 'react';
 import type { ImageStyle, TextStyle, ViewStyle } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useAppTheme } from '@/core/theme';
 
 export function useStandingsTableStyles() {
   const theme = useAppTheme();
-  const insets = useSafeAreaInsets();
 
   return useMemo(() => {
     const styles: {
-      arrowWrap: ViewStyle;
       cellSmall: TextStyle;
-      drNegative: TextStyle;
-      drPositive: TextStyle;
-      headerCell: ViewStyle;
-      headerLabel: TextStyle;
-      headerRow: ViewStyle;
-      headerSortContent: ViewStyle;
+      dataRow: ViewStyle;
+      fixedColumn: ViewStyle;
+      fixedHeader: ViewStyle;
+      fixedTeam: ViewStyle;
       formResults: ViewStyle;
       formResultChip: ViewStyle;
       formResultText: TextStyle;
-      legendDot: ViewStyle;
-      legendItem: ViewStyle;
-      legendRow: ViewStyle;
-      legendText: TextStyle;
+      headerLabel: TextStyle;
       logo: ImageStyle;
-      pctStrong: TextStyle;
+      metricsHeader: ViewStyle;
+      metricsRow: ViewStyle;
+      metricsScroll: ViewStyle;
       points: TextStyle;
       rank: TextStyle;
-      rankTop: TextStyle;
-      row: ViewStyle;
-      rowContent: ViewStyle;
-      rowsContent: ViewStyle;
+      table: ViewStyle;
+      tableColumns: ViewStyle;
       teamCell: ViewStyle;
+      teamInfo: ViewStyle;
       teamName: TextStyle;
       zoneBar: ViewStyle;
     } = {
-      arrowWrap: { marginLeft: 2 },
       cellSmall: {
         color: theme.colors.textSecondary,
         fontFamily: theme.fonts.medium,
-        fontSize: theme.fontSizes.xs,
+        fontSize: Math.max(9, theme.fontSizes.xs - 1),
+        fontVariant: ['tabular-nums'],
         textAlign: 'center',
       },
-      drNegative: { color: theme.colors.danger },
-      drPositive: { color: theme.colors.accent },
-      headerCell: { alignItems: 'center', justifyContent: 'center' },
-      headerLabel: {
-        color: theme.colors.textMuted,
-        fontFamily: theme.fonts.semibold,
-        fontSize: Math.max(9, theme.fontSizes.xs - 2),
-        letterSpacing: 0.4,
-        textTransform: 'uppercase',
-      },
-      headerRow: {
+      dataRow: {
         alignItems: 'center',
+        borderBottomColor: theme.colors.border,
+        borderBottomWidth: 1,
         flexDirection: 'row',
-        paddingHorizontal: theme.spacing.sm,
-        paddingVertical: theme.spacing.xs,
+        minHeight: 38,
       },
-      headerSortContent: {
+      fixedColumn: { flexGrow: 0, flexShrink: 0 },
+      fixedHeader: {
         alignItems: 'center',
+        borderBottomColor: theme.colors.border,
+        borderBottomWidth: 1,
         flexDirection: 'row',
-        justifyContent: 'center',
+        height: 38,
+        paddingLeft: 8,
+        paddingRight: 2,
+      },
+      fixedTeam: {
+        minWidth: 0,
+        paddingLeft: 8,
+        paddingRight: 2,
+        position: 'relative',
       },
       formResults: {
         alignItems: 'center',
@@ -84,64 +79,74 @@ export function useStandingsTableStyles() {
         fontFamily: theme.fonts.bold,
         fontSize: Math.max(8, theme.fontSizes.xs - 3),
       },
-      legendDot: { borderRadius: 2, height: 8, width: 8 },
-      legendItem: { alignItems: 'center', flexDirection: 'row', gap: theme.spacing.xs },
-      legendRow: {
-        flexDirection: 'row',
-        flexWrap: 'wrap',
-        gap: theme.spacing.md,
-        paddingHorizontal: theme.spacing.xs,
-        paddingTop: theme.spacing.md,
-      },
-      legendText: {
+      headerLabel: {
         color: theme.colors.textMuted,
-        fontFamily: theme.fonts.medium,
-        fontSize: Math.max(9, theme.fontSizes.xs - 1),
+        fontFamily: theme.fonts.semibold,
+        fontSize: Math.max(9, theme.fontSizes.xs - 2),
+        letterSpacing: 0.2,
+        textAlign: 'center',
+        textTransform: 'uppercase',
       },
-      logo: { height: 20, marginRight: theme.spacing.xs, width: 20 },
-      pctStrong: { fontFamily: theme.fonts.bold },
+      logo: { height: 18, marginRight: 3, width: 18 },
+      metricsHeader: {
+        alignItems: 'center',
+        borderBottomColor: theme.colors.border,
+        borderBottomWidth: 1,
+        flexDirection: 'row',
+        height: 38,
+      },
+      metricsRow: { alignItems: 'center', flexDirection: 'row' },
+      metricsScroll: { flexGrow: 0, flexShrink: 0, minWidth: 0 },
       points: {
         color: theme.colors.textPrimary,
         fontFamily: theme.fonts.bold,
-        fontSize: theme.fontSizes.sm,
+        fontSize: Math.max(10, theme.fontSizes.sm - 1),
+        fontVariant: ['tabular-nums'],
         textAlign: 'center',
       },
       rank: {
         color: theme.colors.textSecondary,
         fontFamily: theme.fonts.medium,
-        fontSize: theme.fontSizes.xs,
+        fontSize: Math.max(9, theme.fontSizes.xs - 1),
+        fontVariant: ['tabular-nums'],
         textAlign: 'center',
       },
-      rankTop: { color: theme.colors.textPrimary, fontFamily: theme.fonts.bold },
-      row: {
-        backgroundColor: theme.colors.transparent,
+      table: {
+        borderColor: theme.colors.border,
         borderRadius: theme.radius.md,
-        marginBottom: 4,
+        borderWidth: 1,
         overflow: 'hidden',
       },
-      rowContent: {
-        alignItems: 'center',
-        flexDirection: 'row',
-        paddingHorizontal: theme.spacing.sm,
-        paddingVertical: theme.spacing.sm + 1,
-      },
-      rowsContent: { paddingBottom: theme.spacing['8xl'] + insets.bottom },
+      tableColumns: { alignItems: 'stretch', flexDirection: 'row' },
       teamCell: {
         alignItems: 'center',
         flex: 1,
         flexDirection: 'row',
         minWidth: 0,
-        paddingRight: theme.spacing.xs,
+      },
+      teamInfo: {
+        flex: 1,
+        justifyContent: 'center',
+        minWidth: 0,
       },
       teamName: {
         color: theme.colors.textPrimary,
         flexShrink: 1,
         fontFamily: theme.fonts.medium,
-        fontSize: theme.fontSizes.sm,
+        fontSize: Math.max(10, theme.fontSizes.sm - 1),
       },
-      zoneBar: { borderRadius: 2, bottom: 4, left: 0, position: 'absolute', top: 4, width: 3 },
+      zoneBar: {
+        borderRadius: 3,
+        bottom: 4,
+        elevation: 1,
+        left: 0,
+        position: 'absolute',
+        top: 4,
+        width: 5,
+        zIndex: 2,
+      },
     };
 
     return styles;
-  }, [insets.bottom, theme]);
+  }, [theme]);
 }

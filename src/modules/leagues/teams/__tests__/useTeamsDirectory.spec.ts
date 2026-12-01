@@ -131,6 +131,17 @@ describe('useTeamsDirectory', () => {
     expect(mockUseQuery).toHaveBeenCalledTimes(1);
   });
 
+  it('preserves missing standing points as null', () => {
+    mockUseQuery.mockImplementationOnce(() => ({
+      data: [{ team_id: '1', points: null, position: 1, form: null }],
+      refetch: jest.fn(),
+    }));
+
+    const { result } = renderHook(() => useTeamsDirectory('444', 26781));
+
+    expect(result.current.rows.find((row) => row.id === '1')?.points).toBeNull();
+  });
+
   it('sorts alphabetically and by form', () => {
     const { result } = renderHook(() => useTeamsDirectory('444', 26781));
     act(() => result.current.setSort('alpha'));

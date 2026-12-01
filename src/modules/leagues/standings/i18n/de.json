@@ -6,13 +6,59 @@
   "view": {
     "simple": "Einfach",
     "full": "Vollständig",
+    "switchToSimple": "Einfache Tabelle anzeigen",
+    "switchToFull": "Vollständige Tabelle anzeigen",
     "general": "Gesamt",
     "home": "Heim",
     "away": "Auswärts",
     "goals": "Tore",
     "form": "Form"
   },
+  "formScope": {
+    "general": "Gesamt",
+    "home": "Heim",
+    "away": "Auswärts"
+  },
   "empty": "Keine Daten verfügbar",
+  "context": {
+    "stage": "Phase",
+    "group": "Gruppe",
+    "championshipGroup": "Meisterrunde",
+    "relegationGroup": "Abstiegsrunde",
+    "easternConference": "Eastern Conference",
+    "westernConference": "Western Conference",
+    "chooseStage": "Phase wählen",
+    "chooseGroup": "Gruppe wählen",
+    "unnamedStage": "—",
+    "unnamedGroup": "Gruppe"
+  },
+  "sort": {
+    "title": "Sortieren nach",
+    "open": "Sortieren",
+    "reset": "Reihenfolge zurücksetzen",
+    "defaultStandings": "Tabellenreihenfolge",
+    "defaultView": "Standardreihenfolge",
+    "ascending": "aufsteigend",
+    "descending": "absteigend",
+    "position": "Position",
+    "played": "Gespielte Spiele",
+    "won": "Siege",
+    "draw": "Unentschieden",
+    "lost": "Niederlagen",
+    "goalsFor": "Erzielte Tore",
+    "goalsAgainst": "Gegentore",
+    "goalDifference": "Tordifferenz",
+    "points": "Punkte",
+    "formPoints": "Formpunkte"
+  },
+  "state": { "insufficient": "Tabelle nicht überprüfbar" },
+  "reason": { "generic": "Die Daten für diese Ansicht sind unvollständig oder nicht überprüfbar." },
+  "rank": {
+    "derivedDescription": "Statistische Rangfolge: Punkte, Tordifferenz, erzielte Tore. Gleichstände teilen sich den Rang.",
+    "formDescription": "Formrang: Formpunkte, Tordifferenz, erzielte Tore.",
+    "formUnranked": "Formrang nicht verfügbar, da die Stichproben abweichen; echte Ergebnisse und Stichproben werden angezeigt.",
+    "leader": "Platz 1 der Tabelle"
+  },
   "table": {
     "team": "Team",
     "played": "Sp",
@@ -27,16 +73,37 @@
     "avgGoals": "Tore/Sp",
     "over25": "Üb 2.5",
     "btts": "BTTS",
-    "lastFive": "Letzte 5",
-    "formPoints": "Pkt5"
+    "formPoints": "Pkt5",
+    "formDetails": "Details der letzten Spiele anzeigen",
+    "sample": "Stichprobe"
   },
   "rules": {
-    "promotion": "Aufstieg",
+    "promotion": "Aufstiegsplätze",
     "uefaChampionsLeague": "UEFA Champions League",
     "uefaEuropaLeague": "UEFA Europa League",
+    "uefaChampionsLeagueQualifiers": "Qualifikation zur UEFA Champions League",
+    "uefaEuropaLeagueQualifiers": "Qualifikation zur UEFA Europa League",
+    "uefaConferenceLeague": "UEFA Conference League",
     "relegation": "Abstieg",
+    "championshipRound": "Meisterrunde",
+    "relegationRound": "Abstiegsrunde",
     "relegationPlayOff": "Abstiegs-Play-off",
     "promotionPlayOff": "Aufstiegs-Play-off",
-    "uefaConferenceLeagueQualifiers": "Qualifikation zur UEFA Conference League"
+    "middlePlayOff": "Mittleres Play-off",
+    "uefaConferenceLeagueQualifiers": "Qualifikation zur UEFA Conference League",
+    "uefaConferenceLeaguePlayoffs": "Play-offs der UEFA Conference League",
+    "uefaConferenceLeagueQualifiersPlayoff": "Play-off zur Qualifikation für die UEFA Conference League",
+    "eighthFinals": "Achtelfinale",
+    "sixteenthFinals": "Sechzehntelfinale",
+    "conmebolLibertadores": "CONMEBOL Libertadores",
+    "conmebolLibertadoresQualifiers": "Qualifikation für die CONMEBOL Libertadores",
+    "conmebolSudamericana": "CONMEBOL Sudamericana",
+    "finalSeriesPlayoffs": "Play-offs der Finalrunde",
+    "finalSeries": "Finalrunde",
+    "afcChampionsLeague": "AFC Champions League",
+    "playoffs": "Play-offs",
+    "title": "Legende und Qualifikationen",
+    "expand": "ausklappen",
+    "collapse": "einklappen"
   }
 }

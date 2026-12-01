@@ -6,13 +6,59 @@
   "view": {
     "simple": "Simple",
     "full": "Completa",
+    "switchToSimple": "Cambiar a clasificación simple",
+    "switchToFull": "Cambiar a clasificación completa",
     "general": "General",
     "home": "Local",
     "away": "Visitante",
     "goals": "Goles",
     "form": "Forma"
   },
+  "formScope": {
+    "general": "General",
+    "home": "En casa",
+    "away": "Fuera"
+  },
   "empty": "No hay datos disponibles",
+  "context": {
+    "stage": "Fase",
+    "group": "Grupo",
+    "championshipGroup": "Grupo campeonato",
+    "relegationGroup": "Grupo de descenso",
+    "easternConference": "Conferencia Este",
+    "westernConference": "Conferencia Oeste",
+    "chooseStage": "Elegir fase",
+    "chooseGroup": "Elegir grupo",
+    "unnamedStage": "—",
+    "unnamedGroup": "Grupo"
+  },
+  "sort": {
+    "title": "Ordenar por",
+    "open": "Ordenar",
+    "reset": "Restablecer orden",
+    "defaultStandings": "Orden de clasificación",
+    "defaultView": "Orden predeterminado",
+    "ascending": "ascendente",
+    "descending": "descendente",
+    "position": "Posición",
+    "played": "Partidos jugados",
+    "won": "Victorias",
+    "draw": "Empates",
+    "lost": "Derrotas",
+    "goalsFor": "Goles a favor",
+    "goalsAgainst": "Goles en contra",
+    "goalDifference": "Diferencia de goles",
+    "points": "Puntos",
+    "formPoints": "Puntos de forma"
+  },
+  "state": { "insufficient": "Clasificación no verificable" },
+  "reason": { "generic": "Los datos de esta vista están incompletos o no se pueden verificar." },
+  "rank": {
+    "derivedDescription": "Rango estadístico: puntos, diferencia de goles y goles a favor. Los empates comparten rango.",
+    "formDescription": "Rango de forma: puntos de forma, diferencia de goles y goles a favor.",
+    "formUnranked": "Rango de forma no disponible porque las muestras difieren; se muestran resultados reales y el número de partidos.",
+    "leader": "1.º en la clasificación"
+  },
   "table": {
     "team": "Equipo",
     "played": "PJ",
@@ -27,16 +73,37 @@
     "avgGoals": "Gol/P",
     "over25": "Ov 2.5",
     "btts": "BTTS",
-    "lastFive": "Últimos 5",
-    "formPoints": "Pts5"
+    "formPoints": "Pts5",
+    "formDetails": "Mostrar detalles de partidos recientes",
+    "sample": "Muestra"
   },
   "rules": {
-    "promotion": "Ascenso",
+    "promotion": "Zona de ascenso",
     "uefaChampionsLeague": "UEFA Champions League",
     "uefaEuropaLeague": "UEFA Europa League",
+    "uefaChampionsLeagueQualifiers": "Clasificación a la UEFA Champions League",
+    "uefaEuropaLeagueQualifiers": "Clasificación a la UEFA Europa League",
+    "uefaConferenceLeague": "UEFA Conference League",
     "relegation": "Descenso",
+    "championshipRound": "Ronda de campeonato",
+    "relegationRound": "Ronda de descenso",
     "relegationPlayOff": "Play-off de descenso",
     "promotionPlayOff": "Play-off de ascenso",
-    "uefaConferenceLeagueQualifiers": "Clasificación a la UEFA Conference League"
+    "middlePlayOff": "Play-off intermedio",
+    "uefaConferenceLeagueQualifiers": "Clasificación a la UEFA Conference League",
+    "uefaConferenceLeaguePlayoffs": "Play-offs de la UEFA Conference League",
+    "uefaConferenceLeagueQualifiersPlayoff": "Play-off de clasificación a la UEFA Conference League",
+    "eighthFinals": "Octavos de final",
+    "sixteenthFinals": "Dieciseisavos de final",
+    "conmebolLibertadores": "CONMEBOL Libertadores",
+    "conmebolLibertadoresQualifiers": "Clasificación para la CONMEBOL Libertadores",
+    "conmebolSudamericana": "CONMEBOL Sudamericana",
+    "finalSeriesPlayoffs": "Play-offs de la fase final",
+    "finalSeries": "Fase final",
+    "afcChampionsLeague": "AFC Champions League",
+    "playoffs": "Play-offs",
+    "title": "Leyenda y clasificaciones",
+    "expand": "ampliar",
+    "collapse": "contraer"
   }
 }

@@ -1,40 +1,68 @@
-// File: src/modules/leagues/standings/services/schemas.ts
-// Descrizione: Schemi Zod per validare le righe "standings" e la join del team.
-// Responsabilità: Validazione runtime dei dati Supabase e derivazione tipi TS.
-// Utilizzo: import { StandingSchema, type Standing } from './schemas';
-
 import { z } from 'zod';
 import type { infer as ZInfer } from 'zod';
 
+const requiredId = z.union([z.number().int(), z.string().min(1)]).transform(String);
+const nullableId = z
+  .union([z.number().int(), z.string().min(1)])
+  .transform(String)
+  .nullable()
+  .catch(null);
+const nullableNumber = z.coerce.number().finite().nullable().catch(null);
+
 export const TeamJoinSchema = z
   .strictObject({
-    id: z.coerce.string(),
-    name: z.string(),
-    logo: z.string().nullable().optional(),
+    id: requiredId,
+    name: z.string().min(1),
+    logo: z.string().nullable().optional().catch(null),
   })
   .nullable()
-  .optional();
+  .catch(null);
 
 export const StandingSchema = z.strictObject({
-  team_id: z.coerce.string(),
-  league_id: z.coerce.string(),
-  season_id: z.coerce.string().nullable().optional(),
-  points: z.coerce.number().catch(0),
-  played: z.coerce.number().catch(0),
-  won: z.coerce.number().catch(0),
-  draw: z.coerce.number().catch(0),
-  lost: z.coerce.number().catch(0),
-  goals_for: z.coerce.number().catch(0),
-  goals_against: z.coerce.number().catch(0),
-  position: z.coerce.number().int().positive().nullable().optional().catch(null),
-  form: z.string().nullable().optional(),
-  standing_rule_type_id: z.coerce.number().nullable().optional().catch(null),
+  id: z.coerce.number().int(),
+  team_id: requiredId,
+  league_id: requiredId,
+  season_id: nullableId,
+  stage_id: nullableId,
+  stage_name: z.string().nullable().catch(null),
+  group_id: nullableId,
+  group_name: z.string().nullable().catch(null),
+  provider_standing_id: nullableId,
+  standing_rule_id: nullableId,
+  last_updated: z.string().nullable().catch(null),
+  standing_rule_type_id: nullableNumber,
+  points: nullableNumber,
+  played: nullableNumber,
+  won: nullableNumber,
+  draw: nullableNumber,
+  lost: nullableNumber,
+  goals_for: nullableNumber,
+  goals_against: nullableNumber,
+  position: z.coerce.number().int().positive().nullable().catch(null),
+  form: z.string().nullable().catch(null),
   team: TeamJoinSchema,
 });
 
 export type StandingBase = ZInfer<typeof StandingSchema>;
 
-export type Standing = Omit<StandingBase, 'position'> & {
-  position: number | null;
-  goalDifference: number;
+export type Standing = StandingBase & {
+  goalDifference: number | null;
 };
+
+export type StandingContext = {
+  key: string;
+  stageId: string | null;
+  stageName: string | null;
+  groupId: string | null;
+  groupName: string | null;
+  rows: Standing[];
+};
+
+export class InsufficientStandingsDataError extends Error {
+  readonly code = 'insufficient-data';
+
+  constructor(message: string) {
+    super(message);
+    this.name = 'InsufficientStandingsDataError';
+  }
+}

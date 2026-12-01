@@ -1,5 +1,4 @@
 import { useQueryClient } from '@tanstack/react-query';
-import { Image } from 'expo-image';
 import { ArrowDown, ArrowDownWideNarrow, ArrowUp, Check, Shield, X } from 'lucide-react-native';
 import React, { useEffect, useMemo, useState } from 'react';
 import { Modal, Pressable, ScrollView, View } from 'react-native';
@@ -8,6 +7,7 @@ import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useLeaguePerfOpen } from '@/modules/leagues/utils/useLeaguePerfOpen';
+import { Image } from '@/shared/components/SafeImage';
 import { useLeagueTabScroll } from '@/shared/hooks/useLeagueTabScroll';
 import { AppEmptyState, AppErrorState } from '@/shared/ui/states';
 import { track } from '@/src/core/analytics';

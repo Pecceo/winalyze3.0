@@ -17,12 +17,13 @@ The package is deliberately absent from this clean worktree; do not copy it into
 - `app/league/[id]/(tabs)/standings.tsx`
 - `src/types/supabase.ts` only for narrowly scoped, necessary type alignment; no unrelated generated churn.
 - Targeted tests under `src/modules/leagues/standings/**/__tests__/**` and its route test when touched behavior requires it.
+- `src/modules/leagues/teams/hooks/useTeamsDirectory.ts` and `src/modules/leagues/teams/__tests__/useTeamsDirectory.spec.ts` only for the nullable-points compatibility correction documented below.
 - This execution index.
 
 ## Exclusions and gates
 
 - Do not edit `C:\winalyze\provvisoria\app10\**` or copy its untracked/user-owned files into this worktree.
-- Keep APP-08, APP-09, shared scroll/navigation interfaces, other modules, and global design tokens unchanged. If an indispensable change outside the allowed files is found, document the evidence and stop for a scope decision.
+- Keep APP-08, APP-09, shared scroll/navigation interfaces, other modules, and global design tokens unchanged, except for the exact Teams compatibility correction documented below. If an indispensable change outside the amended file list is found, document the evidence and stop for a scope decision.
 - Use the current Supabase schema read-only. No SQL/schema/RLS/data mutation, provider writer/scheduler change, workflow change, release, deploy, OTA, TestFlight distribution, commit, push, PR, merge, or publication in this execution bundle.
 - Implement required functional UI, including D-08 horizontal scrolling and fixed position/team columns. Use the approved mockup for structure. Leave aesthetic restyling (including gradients, glow, shadows, and decorative artwork) and final visual approval to the user.
 - Never copy illustrative mockup data. Keep provider, verified official, statistical rank, and UI sort distinct; preserve NULL, errors, empty, and insufficient states.
@@ -238,3 +239,11 @@ The package is deliberately absent from this clean worktree; do not copy it into
 - Reviewer confirmed the reported publication metadata and closed the OTA gate based on those outputs; it did not inspect EAS independently.
 - The reviewer was also sent the new execution-index entry for a scope/status check. Three follow-up reads over about 30 seconds returned no newer reply; its preceding post-publication review had already confirmed the reported metadata and that device/audit gates remain open.
 - **Still NOT VERIFIED:** receipt on the user's iPhone; visual comparison and final approval; numeric readability with larger system text; logo availability/rendering; panel sizing; scrolling/gestures; and VoiceOver. Historical APP-10 test/data limits remain as documented. No GitHub push, PR, CI, or merge was performed; GitHub integration remains open.
+
+### Scope amendment — global typecheck compatibility (2026-12-01)
+
+- The first PR CI run passed lint but failed global typecheck at `src/modules/leagues/teams/hooks/useTeamsDirectory.ts:71`: the APP-10 `StandingSchema.points` now correctly has type `number | null`, while the Teams hook's local map incorrectly required `number`. The clean `origin/master` baseline typecheck passes; the APP-10 candidate fails. The affected UI row type already permits `null`.
+- The user authorized the minimum cross-module compatibility change after this gate failed. The amended allowlist is limited to `src/modules/leagues/teams/hooks/useTeamsDirectory.ts` and its targeted test `src/modules/leagues/teams/__tests__/useTeamsDirectory.spec.ts`.
+- Preserve `null` through the map; do not coerce it to zero or use a cast. The regression test covers a missing points value, while the existing test continues to cover numeric values. The Teams UI displays points only when they are numeric; no map calculation or sort assumes points are present.
+- After the correction: `npm run typecheck` — **PASS**; `node ./node_modules/eslint/bin/eslint.js "app/**/*.{ts,tsx,js,jsx}" "src/**/*.{ts,tsx,js,jsx}"` — **PASS** (the local `npm run lint --silent` wrapper instead emitted an output JSON parse error); `npm run module:verify -- leagues-teams` — **PASS**, 6 suites / 25 tests; `npm run module:verify -- leagues-standings` — **PASS**, 15 suites / 128 tests; targeted `useTeamsDirectory` test — **PASS**, 5 tests; standings route — **PASS**, 2 tests; Prettier on the two changed TypeScript files and `git diff --check` — **PASS**.
+- The first PR CI run `46701114067` failed global typecheck and skipped full unit tests and Deno check. It is not a passing gate. A fresh complete CI run on the corrected PR head is required before merge.

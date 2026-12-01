@@ -63,7 +63,7 @@ export function useTeamsDirectory(leagueId: string, seasonId?: string | number |
   const rows = useMemo<TeamDirectoryRow[]>(() => {
     const standingsByTeam = new Map<
       string,
-      { position: number; points: number; form: string | null }
+      { position: number; points: number | null; form: string | null }
     >();
     (standingsQ.data ?? []).forEach((item, index) => {
       standingsByTeam.set(String(item.team_id), {

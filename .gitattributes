@@ -5,4 +5,5 @@ supabase/migrations/*.sql text eol=lf
 supabase/migrations_legacy/**/*.sql text eol=lf
 supabase/deployable-migrations.manifest.json text eol=lf
 supabase/migration-recovery/*.json text eol=lf
+supabase/migration-recovery/environmental-preconditions/*.sql text eol=lf
 scripts/verify-migration-manifest-hashes.cjs text eol=lf

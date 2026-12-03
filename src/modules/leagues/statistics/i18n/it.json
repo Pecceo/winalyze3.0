@@ -41,5 +41,89 @@
     "fouls_drawn_avg": "Falli Subiti",
     "tackles_avg": "Contrasti",
     "yellow_cards": "Cartellini Gialli"
+  },
+  "app11": {
+    "catalog": {
+      "teams": "Statistiche squadre",
+      "players": "Statistiche giocatori",
+      "season": "Stagione completa · {{season}}",
+      "searchLabel": "Cerca una statistica",
+      "searchPlaceholder": "Cerca una statistica",
+      "attack": "Attacco",
+      "defense": "Difesa",
+      "available": "Disponibile",
+      "partial": "Parziale",
+      "unavailable": "Non disponibile",
+      "unavailableReason": "Fonte o copertura non certificate.",
+      "otherUnavailable": "Altre statistiche non disponibili",
+      "noSearchResults": "Nessuna statistica corrisponde alla ricerca.",
+      "noMetrics": "Al momento non ci sono statistiche certificate da mostrare.",
+      "loading": "Caricamento statistiche…",
+      "error": "Non è stato possibile caricare il catalogo."
+    },
+    "metrics": {
+      "goalsFor": "Gol fatti",
+      "goalsForDescription": "Gol segnati nelle partite concluse e verificate.",
+      "goalsAgainst": "Gol subiti",
+      "goalsAgainstDescription": "Gol concessi nelle partite concluse e verificate.",
+      "playerGoals": "Gol",
+      "playerGoalsDescription": "Gol dei giocatori con fonte certificata."
+    },
+    "action": { "retry": "Riprova", "close": "Chiudi", "backToCatalog": "Torna alle statistiche" },
+    "leaderboard": {
+      "rank": "Posizione {{rank}}",
+      "classified": "Classificata",
+      "provisional": "Provvisoria",
+      "partial": "Disponibilità parziale",
+      "partialPodium": "Podio parziale",
+      "empty": "Nessuna squadra da mostrare.",
+      "unavailable": "Questa statistica non è disponibile.",
+      "zeroPodium": "Il podio non viene mostrato perché tutti i valori sono zero.",
+      "loadMore": "Mostra altre squadre",
+      "searchLabel": "Cerca una squadra",
+      "searchPlaceholder": "Cerca una squadra"
+    },
+    "filters": {
+      "title": "Sede delle partite",
+      "activeCount": "{{count}} filtri attivi",
+      "role": "Ruolo",
+      "club": "Squadra",
+      "venue": "Sede",
+      "allRoles": "Tutti i ruoli",
+      "allClubs": "Tutte le squadre",
+      "clear": "Azzera filtri",
+      "allVenues": "Tutte",
+      "home": "Casa",
+      "away": "Trasferta"
+    },
+    "detail": {
+      "coverageTitle": "Copertura",
+      "formulaTitle": "Come si calcola",
+      "benchmarkTitle": "Media del campionato",
+      "matchesTitle": "Partite considerate",
+      "emptyMatches": "Non ci sono partite da mostrare.",
+      "matchAction": "Apri la partita con {{opponent}}",
+      "profile": "Apri profilo squadra",
+      "explorePlayers": "Esplora giocatori",
+      "loadMore": "Mostra altre partite",
+      "error": "Non è stato possibile caricare le partite."
+    },
+    "updates": {
+      "checking": "Controllo…",
+      "check": "Controlla aggiornamenti",
+      "available": "Sono disponibili dati più recenti.",
+      "apply": "Mostra i dati nuovi",
+      "current": "I dati mostrati sono aggiornati.",
+      "updated": "Sono stati caricati dati più recenti.",
+      "error": "Non è stato possibile controllare i dati nuovi."
+    },
+    "controls": {
+      "measure": "Valore mostrato",
+      "order": "Ordine",
+      "highToLow": "Dal più alto",
+      "lowToHigh": "Dal più basso"
+    },
+    "measure": { "total": "Totale", "perMatch": "Media per partita" },
+    "sample": { "all": "Tutte", "accessibility": "Filtra per campione" }
   }
 }

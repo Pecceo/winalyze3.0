@@ -12,7 +12,7 @@ const APPLIED_STATUSES = new Set([
 ]);
 const PENDING_STATUS = 'LOCAL_ONLY_PENDING';
 const TOKEN_NAME = 'compare_v2_github_dispatch_token';
-const EXPECTED_LEDGER_HASH = '6f39ddc9677fe42d118c6237966163bbfc038c154337f4eb993466f0f2ca9a32';
+const EXPECTED_LEDGER_HASH = '047c01ffbdd5a3927985d1c7c7b3ecb56dfb3598d57e7b169c9829d8d81a5846';
 const EXPECTED_HISTORY_ONLY_EXCLUSIONS = [
   { filename: 'compare_v2_phase_1_5_sports_time_research_dataset.test.sql', requires_pending_versions: ['20260905175150'] },
   { filename: 'compare_v2_phase_3_statistics_research_dataset.test.sql', requires_pending_versions: ['20260908071836'] },

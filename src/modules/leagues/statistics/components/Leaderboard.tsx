@@ -390,12 +390,12 @@ export const Leaderboard = memo(function Leaderboard({
   if (items.length === 0) {
     return (
       <EmptyLeaderboard
-        emptySubtitle={emptySubtitle}
-        emptyTitle={emptyTitle}
+        {...(emptySubtitle === undefined ? {} : { emptySubtitle })}
+        {...(emptyTitle === undefined ? {} : { emptyTitle })}
         failed={failed}
-        onRetry={onRetry}
+        {...(onRetry === undefined ? {} : { onRetry })}
         styles={emptyStyles}
-        testID={testID}
+        {...(testID === undefined ? {} : { testID })}
       />
     );
   }

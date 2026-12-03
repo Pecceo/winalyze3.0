@@ -41,5 +41,89 @@
     "fouls_drawn_avg": "Fouls drawn",
     "tackles_avg": "Tackles",
     "yellow_cards": "Yellow cards"
+  },
+  "app11": {
+    "catalog": {
+      "teams": "Team statistics",
+      "players": "Player statistics",
+      "season": "Full season · {{season}}",
+      "searchLabel": "Search statistics",
+      "searchPlaceholder": "Search statistics",
+      "attack": "Attack",
+      "defense": "Defense",
+      "available": "Available",
+      "partial": "Partial",
+      "unavailable": "Unavailable",
+      "unavailableReason": "Source or coverage is not certified.",
+      "otherUnavailable": "Other unavailable statistics",
+      "noSearchResults": "No statistics match your search.",
+      "noMetrics": "There are no certified statistics to show yet.",
+      "loading": "Loading statistics…",
+      "error": "The catalogue could not be loaded."
+    },
+    "metrics": {
+      "goalsFor": "Goals scored",
+      "goalsForDescription": "Goals scored in completed and verified matches.",
+      "goalsAgainst": "Goals conceded",
+      "goalsAgainstDescription": "Goals conceded in completed and verified matches.",
+      "playerGoals": "Goals",
+      "playerGoalsDescription": "Player goals with a certified source."
+    },
+    "action": { "retry": "Retry", "close": "Close", "backToCatalog": "Back to statistics" },
+    "leaderboard": {
+      "rank": "Rank {{rank}}",
+      "classified": "Ranked",
+      "provisional": "Provisional",
+      "partial": "Partial availability",
+      "partialPodium": "Partial podium",
+      "empty": "No teams to show.",
+      "unavailable": "This statistic is unavailable.",
+      "zeroPodium": "The podium is hidden because every value is zero.",
+      "loadMore": "Show more teams",
+      "searchLabel": "Search teams",
+      "searchPlaceholder": "Search teams"
+    },
+    "filters": {
+      "title": "Match venue",
+      "activeCount": "{{count}} active filters",
+      "role": "Role",
+      "club": "Team",
+      "venue": "Venue",
+      "allRoles": "All roles",
+      "allClubs": "All teams",
+      "clear": "Clear filters",
+      "allVenues": "All",
+      "home": "Home",
+      "away": "Away"
+    },
+    "detail": {
+      "coverageTitle": "Coverage",
+      "formulaTitle": "How it is calculated",
+      "benchmarkTitle": "League average",
+      "matchesTitle": "Matches included",
+      "emptyMatches": "There are no matches to show.",
+      "matchAction": "Open match against {{opponent}}",
+      "profile": "Open team profile",
+      "explorePlayers": "Explore players",
+      "loadMore": "Show more matches",
+      "error": "Matches could not be loaded."
+    },
+    "updates": {
+      "checking": "Checking…",
+      "check": "Check for updates",
+      "available": "Newer data is available.",
+      "apply": "Show new data",
+      "current": "The displayed data is up to date.",
+      "updated": "Newer data has been loaded.",
+      "error": "New data could not be checked."
+    },
+    "controls": {
+      "measure": "Value shown",
+      "order": "Order",
+      "highToLow": "Highest first",
+      "lowToHigh": "Lowest first"
+    },
+    "measure": { "total": "Total", "perMatch": "Average per match" },
+    "sample": { "all": "All", "accessibility": "Filter by sample" }
   }
 }

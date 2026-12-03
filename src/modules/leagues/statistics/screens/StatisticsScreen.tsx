@@ -6,7 +6,7 @@ import React from 'react';
 import { useLeagueContext } from '@/app-lib/league/LeagueContext';
 
 import { StatisticsScreenContent } from './StatisticsScreenContent';
-import { useStatisticsScreenModel } from './useStatisticsScreenModel';
+import { useApp11StatisticsScreenModel } from './useApp11StatisticsScreenModel';
 
 export function StatisticsScreen({
   leagueId,
@@ -16,7 +16,7 @@ export function StatisticsScreen({
   seasonId?: string | number | null;
 }) {
   const league = useLeagueContext();
-  const model = useStatisticsScreenModel({ league, leagueId, seasonId });
+  const model = useApp11StatisticsScreenModel({ league, leagueId, seasonId });
 
   return <StatisticsScreenContent model={model} />;
 }

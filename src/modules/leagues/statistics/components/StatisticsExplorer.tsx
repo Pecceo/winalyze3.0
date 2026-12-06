@@ -31,12 +31,12 @@ import { formatStatistic, type StatisticsRow } from '../services/statisticsDatas
 type Model = ReturnType<typeof useStatisticsExplorer>;
 type IconName = React.ComponentProps<typeof Ionicons>['name'];
 const SURFACE = {
-  border: '#35505F',
+  border: '#2C4057',
   switchBg: '#0A1E29',
   transparent: 'transparent',
   input: '#10232F',
   badge: '#203541',
-  group: '#071C27',
+  group: '#111E2D',
   groupBadge: '#0D4037',
   separator: '#2C424F',
   iconBorder: '#2B4B50',
@@ -47,18 +47,18 @@ const SURFACE = {
   podiumBg: '#061D27',
   goldGlow: '#E8BA3625',
   fallback: '#23434C',
-  table: '#031B26',
+  table: '#111E2D',
   tableHeader: '#102C3A',
   rule: '#203A47',
   scrim: '#00000099',
   handle: '#48616F',
   iconTint: '#FFFFFF04',
-  selected: '#003C2C',
+  selected: '#14343E',
   greenGlow: '#00E58A28',
   medalText: '#15212A',
 };
-const INK = '#00131D';
-const GREEN = '#00E58A';
+const INK = '#071321';
+const GREEN = '#37D6C4';
 const COLORS = { text: '#F3F7FA', muted: '#ACBAC7', line: '#29434F', panel: '#091E29' };
 const medal = { 1: '#E8BA36', 2: '#B5C4D0', 3: '#C4873F' } as Record<number, string>;
 const MEASURES: Record<StatisticsMeasure, string> = {
@@ -193,12 +193,15 @@ export function StatisticsExplorer({
     ),
   );
   const metric = m.metric;
-  const podium =
-    !m.search.trim() && m.rows.some((row) => row.value !== 0)
-      ? [2, 1, 3].map((rank) => ({ rank, rows: m.rows.filter((row) => row.rank === rank) }))
-      : [];
+  const podium = m.rows.some((row) => row.rank > 0 && Number.isFinite(row.value) && row.value !== 0)
+    ? [2, 1, 3]
+        .map((rank) => ({ rank, rows: m.rows.filter((row) => row.rank === rank) }))
+        .filter((group) => group.rows.length > 0)
+    : [];
   const podiumIds = new Set(podium.flatMap((group) => group.rows.map((row) => row.id)));
-  const list = m.matchingRows.filter((row) => !podiumIds.has(row.id));
+  const list = m.search.trim()
+    ? m.matchingRows
+    : m.matchingRows.filter((row) => !podiumIds.has(row.id));
   const benchmarkDenominator = m.rows.reduce((n, row) => n + row.denominator, 0);
   const benchmark = benchmarkDenominator
     ? (m.rows.reduce((n, row) => n + row.total, 0) / benchmarkDenominator) *
@@ -229,7 +232,7 @@ export function StatisticsExplorer({
           >
             <LinearGradient
               colors={
-                m.area === area ? ['#004A35', '#07372E', '#003E2C'] : ['transparent', 'transparent']
+                m.area === area ? ['#14313E', '#172C40', '#102A3A'] : ['transparent', 'transparent']
               }
               style={s.areaGradient}
             >
@@ -278,7 +281,7 @@ export function StatisticsExplorer({
               if (!items.length) return null;
               const open = Boolean(m.catalogSearch.trim()) || expanded[group.id];
               return (
-                <View key={group.id} style={[s.group, { borderColor: `${group.color}70` }]}>
+                <View key={group.id} style={[s.group, { borderColor: SURFACE.border }]}>
                   <Pressable
                     accessibilityRole="button"
                     accessibilityState={{ expanded: open }}
@@ -286,7 +289,7 @@ export function StatisticsExplorer({
                     testID={`league.statistics.group.${group.id}`}
                   >
                     <LinearGradient
-                      colors={[`${group.color}26`, '#0D202B']}
+                      colors={['#162739', '#111E2D']}
                       start={{ x: 0, y: 0 }}
                       end={{ x: 1, y: 0 }}
                       style={s.groupHeader}
@@ -315,7 +318,6 @@ export function StatisticsExplorer({
                           <MetricIcon metric={item} />
                           <View style={s.flex}>
                             <Text style={s.itemTitle}>{item.title}</Text>
-                            <Text style={s.itemDescription}>{item.description}</Text>
                           </View>
                           <Icon name="chevron-forward" size={21} />
                         </Pressable>
@@ -463,7 +465,8 @@ export function StatisticsExplorer({
                     <ScrollView
                       horizontal
                       showsHorizontalScrollIndicator={false}
-                      contentContainerStyle={s.wrap}
+                      contentContainerStyle={s.clubStrip}
+                      testID="league.statistics.filters.clubs"
                     >
                       <Chip
                         label="Tutte"
@@ -546,19 +549,30 @@ export function StatisticsExplorer({
                 </Text>
               </View>
             ) : null}
+            {m.area === 'players' ? (
+              <Search
+                value={m.search}
+                onChange={m.setSearch}
+                placeholder="Cerca un giocatore…"
+                testID="league.statistics.ranking.search"
+              />
+            ) : null}
             {podium.length ? (
               <View style={s.podium} testID="league.statistics.podium">
                 {podium.map((group) => (
                   <View key={group.rank} style={[s.podiumColumn, group.rank === 1 && s.winner]}>
                     {group.rows.length ? (
                       <LinearGradient
-                        colors={[`${medal[group.rank]}35`, '#061D27']}
+                        colors={group.rank === 1 ? ['#26323C', '#122332'] : ['#192B3D', '#101E2D']}
                         style={[
                           s.podiumCard,
-                          { borderColor: medal[group.rank] },
+                          { borderColor: group.rank === 1 ? medal[1] : SURFACE.border },
                           group.rank === 1 && s.podiumFirst,
                         ]}
                       >
+                        <View style={[s.medal, { backgroundColor: medal[group.rank] }]}>
+                          <Text style={s.medalText}>{group.rank}</Text>
+                        </View>
                         <ScrollView
                           contentContainerStyle={s.podiumMembers}
                           nestedScrollEnabled
@@ -571,14 +585,11 @@ export function StatisticsExplorer({
                               onPress={() => m.setDetail(row)}
                               style={s.podiumPerson}
                             >
-                              <Portrait row={row} size={group.rows.length > 1 ? 22 : 46} />
+                              <Portrait row={row} size={group.rows.length > 1 ? 22 : 40} />
                               <Text style={s.podiumName}>{row.name}</Text>
                             </Pressable>
                           ))}
                         </ScrollView>
-                        <View style={[s.medal, { backgroundColor: medal[group.rank] }]}>
-                          <Text style={s.medalText}>{group.rank}</Text>
-                        </View>
                         <Text style={s.podiumValue}>
                           {group.rows[0] ? rowValue(group.rows[0]) : ''}
                         </Text>
@@ -592,14 +603,6 @@ export function StatisticsExplorer({
                   </View>
                 ))}
               </View>
-            ) : null}
-            {m.rows.length ? (
-              <Search
-                value={m.search}
-                onChange={m.setSearch}
-                placeholder={m.area === 'teams' ? 'Cerca una squadra…' : 'Cerca un giocatore…'}
-                testID="league.statistics.ranking.search"
-              />
             ) : null}
             {list.length ? (
               <View style={s.table}>
@@ -829,10 +832,10 @@ const s = StyleSheet.create({
     flexDirection: 'row',
     gap: 9,
     justifyContent: 'center',
-    paddingVertical: 12,
+    paddingVertical: 8,
   },
-  areaLabel: { color: COLORS.text, fontFamily: 'Sora-Bold', fontSize: 15, fontWeight: '700' },
-  areaSelected: { borderColor: GREEN, boxShadow: '0px 0px 14px #00E58A28' },
+  areaLabel: { color: COLORS.text, fontFamily: 'Sora-Bold', fontSize: 13, fontWeight: '700' },
+  areaSelected: { borderColor: GREEN },
   areaSwitch: {
     backgroundColor: SURFACE.switchBg,
     borderColor: SURFACE.border,
@@ -840,10 +843,10 @@ const s = StyleSheet.create({
     borderWidth: 1,
     flexDirection: 'row',
     marginHorizontal: 14,
-    marginTop: 16,
+    marginTop: 10,
   },
   back: { alignItems: 'center', flexDirection: 'row', gap: 7, marginBottom: 12, minHeight: 30 },
-  backText: { fontFamily: 'Sora-SemiBold', fontSize: 13, fontWeight: '600' },
+  backText: { fontFamily: 'Sora-SemiBold', fontSize: 11, fontWeight: '600' },
   benchmark: {
     alignItems: 'center',
     backgroundColor: SURFACE.benchmarkBg,
@@ -852,40 +855,40 @@ const s = StyleSheet.create({
     borderWidth: 1,
     flexDirection: 'row',
     gap: 10,
-    marginBottom: 16,
+    marginBottom: 10,
     padding: 11,
   },
   benchmarkText: {
     color: COLORS.text,
     flex: 1,
     fontFamily: 'Sora-SemiBold',
-    fontSize: 13,
+    fontSize: 11,
     fontWeight: '600',
   },
   catalogHeading: {
     alignItems: 'center',
     flexDirection: 'row',
     gap: 8,
-    marginBottom: 16,
+    marginBottom: 10,
     marginTop: 4,
   },
   catalogItem: {
     alignItems: 'center',
     flexDirection: 'row',
-    gap: 13,
-    minHeight: 66,
+    gap: 9,
+    minHeight: 44,
     paddingVertical: 9,
   },
   catalogTitle: {
     color: COLORS.text,
     flex: 1,
     fontFamily: 'Sora-Bold',
-    fontSize: 15,
+    fontSize: 13,
     fontWeight: '700',
   },
   centerMeta: {
     color: COLORS.muted,
-    fontSize: 12,
+    fontSize: 10,
     marginBottom: 18,
     marginTop: 5,
     textAlign: 'center',
@@ -895,14 +898,16 @@ const s = StyleSheet.create({
     borderColor: SURFACE.border,
     borderRadius: 24,
     borderWidth: 1,
+    flexShrink: 0,
     justifyContent: 'center',
     minHeight: 38,
     paddingHorizontal: 13,
     paddingVertical: 8,
   },
   chipSelected: { backgroundColor: SURFACE.selected, borderColor: GREEN },
-  chipText: { color: COLORS.muted, fontFamily: 'Sora-SemiBold', fontSize: 12, fontWeight: '600' },
+  chipText: { color: COLORS.muted, fontFamily: 'Sora-SemiBold', fontSize: 10, fontWeight: '600' },
   clear: { padding: 8 },
+  clubStrip: { flexDirection: 'row', flexWrap: 'nowrap', gap: 6 },
   controlLine: {
     alignItems: 'center',
     flexDirection: 'row',
@@ -914,17 +919,17 @@ const s = StyleSheet.create({
     backgroundColor: SURFACE.badge,
     borderRadius: 20,
     color: COLORS.muted,
-    fontSize: 12,
+    fontSize: 10,
     overflow: 'hidden',
     paddingHorizontal: 10,
     paddingVertical: 5,
   },
   detailSection: { borderTopColor: SURFACE.rule, borderTopWidth: 1, paddingVertical: 16 },
-  detailText: { color: COLORS.muted, fontSize: 12, lineHeight: 20, marginTop: 9 },
+  detailText: { color: COLORS.muted, fontSize: 10, lineHeight: 20, marginTop: 9 },
   detailValue: {
     color: COLORS.text,
     fontFamily: 'Sora-Bold',
-    fontSize: 42,
+    fontSize: 36,
     fontWeight: '800',
     marginTop: 12,
     textAlign: 'center',
@@ -957,20 +962,20 @@ const s = StyleSheet.create({
     backgroundColor: SURFACE.group,
     borderRadius: 14,
     borderWidth: 1,
-    marginBottom: 16,
+    marginBottom: 10,
     overflow: 'hidden',
   },
   groupCount: {
     backgroundColor: SURFACE.groupBadge,
     borderRadius: 9,
     fontFamily: 'Sora-Bold',
-    fontSize: 15,
+    fontSize: 13,
     fontWeight: '700',
     overflow: 'hidden',
     paddingHorizontal: 9,
     paddingVertical: 5,
   },
-  groupHeader: { alignItems: 'center', flexDirection: 'row', gap: 10, minHeight: 78, padding: 14 },
+  groupHeader: { alignItems: 'center', flexDirection: 'row', gap: 10, minHeight: 58, padding: 10 },
   groupIcon: {
     alignItems: 'center',
     backgroundColor: SURFACE.iconTint,
@@ -981,8 +986,8 @@ const s = StyleSheet.create({
     width: 42,
   },
   groupItems: { paddingHorizontal: 14 },
-  groupSubtitle: { color: COLORS.muted, fontSize: 12, lineHeight: 17, marginTop: 3 },
-  groupTitle: { color: COLORS.text, fontFamily: 'Sora-Bold', fontSize: 19, fontWeight: '700' },
+  groupSubtitle: { color: COLORS.muted, fontSize: 10, lineHeight: 17, marginTop: 3 },
+  groupTitle: { color: COLORS.text, fontFamily: 'Sora-Bold', fontSize: 16, fontWeight: '700' },
   handle: {
     alignSelf: 'center',
     backgroundColor: SURFACE.handle,
@@ -991,9 +996,9 @@ const s = StyleSheet.create({
     marginBottom: 15,
     width: 38,
   },
-  itemDescription: { color: COLORS.muted, fontSize: 12, lineHeight: 17, marginTop: 3 },
+  itemDescription: { color: COLORS.muted, fontSize: 10, lineHeight: 17, marginTop: 3 },
   itemDivider: { borderTopColor: SURFACE.separator, borderTopWidth: 1 },
-  itemTitle: { color: COLORS.text, fontFamily: 'Sora-Bold', fontSize: 15, fontWeight: '700' },
+  itemTitle: { color: COLORS.text, fontFamily: 'Sora-Bold', fontSize: 13, fontWeight: '700' },
   loading: { padding: 40 },
   matchRow: {
     alignItems: 'center',
@@ -1012,13 +1017,13 @@ const s = StyleSheet.create({
     marginTop: -3,
     minWidth: 25,
   },
-  medalText: { color: SURFACE.medalText, fontFamily: 'Sora-Bold', fontSize: 14, fontWeight: '800' },
+  medalText: { color: SURFACE.medalText, fontFamily: 'Sora-Bold', fontSize: 12, fontWeight: '800' },
   message: { alignItems: 'center', gap: 14, padding: 24 },
   metricHeading: {
     alignItems: 'center',
     borderRadius: 14,
     flexDirection: 'row',
-    gap: 13,
+    gap: 9,
     marginBottom: 12,
     padding: 10,
   },
@@ -1030,7 +1035,7 @@ const s = StyleSheet.create({
     borderWidth: 1,
     justifyContent: 'center',
   },
-  metricTitle: { color: COLORS.text, fontFamily: 'Sora-Bold', fontSize: 21, fontWeight: '700' },
+  metricTitle: { color: COLORS.text, fontFamily: 'Sora-Bold', fontSize: 18, fontWeight: '700' },
   modalRoot: { flex: 1, justifyContent: 'flex-end' },
   more: {
     alignItems: 'center',
@@ -1044,25 +1049,25 @@ const s = StyleSheet.create({
     minHeight: 47,
     padding: 12,
   },
-  moreText: { color: GREEN, fontFamily: 'Sora-Bold', fontSize: 13, fontWeight: '700' },
-  note: { fontSize: 11, lineHeight: 17, marginBottom: 8, marginTop: 18, textAlign: 'center' },
+  moreText: { color: GREEN, fontFamily: 'Sora-Bold', fontSize: 11, fontWeight: '700' },
+  note: { fontSize: 10, lineHeight: 17, marginBottom: 8, marginTop: 18, textAlign: 'center' },
   podium: { alignItems: 'flex-end', flexDirection: 'row', gap: 8, marginBottom: 22, marginTop: 14 },
   podiumCard: {
     alignItems: 'center',
     borderRadius: 17,
     borderWidth: 1,
-    height: 190,
+    height: 150,
     paddingHorizontal: 4,
-    paddingVertical: 12,
+    paddingVertical: 8,
   },
   podiumColumn: { flex: 1, minWidth: 0 },
-  podiumFirst: { boxShadow: '0px 0px 15px #E8BA3625', minHeight: 192 },
+  podiumFirst: { height: 170 },
   podiumMembers: { alignItems: 'center', flexGrow: 1, justifyContent: 'center' },
   podiumMeta: { color: COLORS.muted, fontSize: 10, lineHeight: 14, textAlign: 'center' },
   podiumName: {
     color: COLORS.text,
     fontFamily: 'Sora-Bold',
-    fontSize: 12,
+    fontSize: 10,
     fontWeight: '700',
     marginTop: 3,
     textAlign: 'center',
@@ -1071,7 +1076,7 @@ const s = StyleSheet.create({
   podiumValue: {
     color: COLORS.text,
     fontFamily: 'Sora-Bold',
-    fontSize: 27,
+    fontSize: 23,
     fontVariant: ['tabular-nums'],
     fontWeight: '800',
   },
@@ -1081,26 +1086,26 @@ const s = StyleSheet.create({
     justifyContent: 'space-between',
     marginBottom: 10,
   },
-  populationText: { fontSize: 12 },
+  populationText: { fontSize: 10 },
   rank: {
     color: COLORS.text,
     fontFamily: 'Sora-Bold',
-    fontSize: 13,
+    fontSize: 11,
     fontWeight: '700',
     textAlign: 'center',
     width: 25,
   },
   refresh: { alignItems: 'center', flexDirection: 'row', gap: 5, paddingVertical: 8 },
-  refreshText: { color: GREEN, fontSize: 11 },
+  refreshText: { color: GREEN, fontSize: 10 },
   root: { backgroundColor: INK, flex: 1 },
   rowClub: { color: COLORS.muted, fontSize: 10, lineHeight: 14, marginTop: 3 },
   rowMeta: { color: COLORS.muted, fontSize: 10, marginTop: 3 },
-  rowName: { color: COLORS.text, fontFamily: 'Sora-SemiBold', fontSize: 13, fontWeight: '600' },
+  rowName: { color: COLORS.text, fontFamily: 'Sora-SemiBold', fontSize: 11, fontWeight: '600' },
   rowNumbers: { alignItems: 'flex-end', minWidth: 47 },
   rowValue: {
     color: COLORS.text,
     fontFamily: 'Sora-Bold',
-    fontSize: 16,
+    fontSize: 14,
     fontVariant: ['tabular-nums'],
     fontWeight: '700',
   },
@@ -1121,11 +1126,11 @@ const s = StyleSheet.create({
     borderWidth: 1,
     flexDirection: 'row',
     gap: 10,
-    marginBottom: 16,
-    minHeight: 46,
+    marginBottom: 10,
+    minHeight: 40,
     paddingHorizontal: 13,
   },
-  searchInput: { color: COLORS.text, flex: 1, fontSize: 14, minWidth: 0, paddingVertical: 12 },
+  searchInput: { color: COLORS.text, flex: 1, fontSize: 12, minWidth: 0, paddingVertical: 8 },
   sheet: {
     backgroundColor: INK,
     borderColor: SURFACE.border,
@@ -1143,7 +1148,7 @@ const s = StyleSheet.create({
     paddingBottom: 14,
     paddingHorizontal: 18,
   },
-  small: { color: COLORS.muted, fontSize: 11 },
+  small: { color: COLORS.muted, fontSize: 10 },
   table: { backgroundColor: SURFACE.table, borderRadius: 12, marginBottom: 12, overflow: 'hidden' },
   tableHeader: {
     alignItems: 'center',
@@ -1159,7 +1164,7 @@ const s = StyleSheet.create({
     borderBottomWidth: 1,
     flexDirection: 'row',
     gap: 9,
-    minHeight: 57,
+    minHeight: 47,
     paddingHorizontal: 10,
     paddingVertical: 9,
   },

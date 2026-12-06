@@ -69,8 +69,7 @@ export const STATISTICS_CATALOG: readonly StatisticsMetric[] = [
   team('team_shots', 'Tiri effettuati', 'shots', 'attack', 'locate-outline'),
   team('team_shots_on_target', 'Tiri in porta', 'shots_on_target', 'attack', 'grid-outline'),
   team('team_crosses', 'Cross', 'total_crosses', 'attack', 'shuffle-outline'),
-  team('team_corners', 'Calci d’angolo', 'corners', 'attack', 'flag-outline'),
-  team('team_xg', 'Gol attesi (xG)', 'expected_goals', 'attack', 'trending-up-outline'),
+  team('team_corners', 'Calci d’angolo ottenuti', 'corners', 'attack', 'flag-outline'),
   team('team_goals_against', 'Gol subiti', 'against_goals', 'defense', 'shield-outline', 'asc'),
   team('team_shots_against', 'Tiri subiti', 'against_shots', 'defense', 'locate-outline', 'asc'),
   team(
@@ -83,7 +82,7 @@ export const STATISTICS_CATALOG: readonly StatisticsMetric[] = [
   ),
   team(
     'team_corners_against',
-    'Corner concessi',
+    'Calci d’angolo concessi',
     'against_corners',
     'defense',
     'flag-outline',
@@ -126,7 +125,6 @@ export const STATISTICS_CATALOG: readonly StatisticsMetric[] = [
     'attack',
     'shuffle-outline',
   ),
-  player('player_xg', 'Gol attesi (xG)', 'total_expected_goals', 'attack', 'trending-up-outline'),
   player(
     'player_xa',
     'Assist attesi (xA)',

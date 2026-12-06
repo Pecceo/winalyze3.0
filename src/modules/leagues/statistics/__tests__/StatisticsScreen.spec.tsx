@@ -124,6 +124,19 @@ describe('current statistics screen', () => {
     ).toBeGreaterThan(0);
     expect(screen.getByLabelText('5. Lautaro, 3')).toBeTruthy();
   });
+  it('does not open a zero-valued podium because of an unranked nonzero row', () => {
+    const ranked = { ...row, value: 0 };
+    const unranked = { ...row, id: '22', name: 'Roma', value: 1, rank: 0 };
+    mockHook.mockReturnValue(
+      makeModel({
+        metric: STATISTICS_CATALOG[0],
+        rows: [ranked, unranked],
+        matchingRows: [ranked, unranked],
+      }),
+    );
+    renderScreen();
+    expect(screen.queryByTestId('league.statistics.podium')).toBeNull();
+  });
   beforeEach(() => jest.clearAllMocks());
   it('shows the full team catalogue and opens newly available categories', () => {
     const model = makeModel();

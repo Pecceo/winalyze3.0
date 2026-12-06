@@ -193,7 +193,7 @@ export function StatisticsExplorer({
     ),
   );
   const metric = m.metric;
-  const podium = m.rows.some((row) => row.value !== 0)
+  const podium = m.rows.some((row) => row.rank > 0 && Number.isFinite(row.value) && row.value !== 0)
     ? [2, 1, 3]
         .map((rank) => ({ rank, rows: m.rows.filter((row) => row.rank === rank) }))
         .filter((group) => group.rows.length > 0)

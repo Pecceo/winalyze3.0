@@ -5,8 +5,9 @@ import React from 'react';
 
 import { useLeagueContext } from '@/app-lib/league/LeagueContext';
 
-import { StatisticsScreenContent } from './StatisticsScreenContent';
-import { useApp11StatisticsScreenModel } from './useApp11StatisticsScreenModel';
+import { StatisticsExplorer } from '../components/StatisticsExplorer';
+
+import { useStatisticsExplorer } from './useStatisticsExplorer';
 
 export function StatisticsScreen({
   leagueId,
@@ -16,7 +17,12 @@ export function StatisticsScreen({
   seasonId?: string | number | null;
 }) {
   const league = useLeagueContext();
-  const model = useApp11StatisticsScreenModel({ league, leagueId, seasonId });
+  const season = String(seasonId ?? league?.leagueData?.season ?? '');
+  const model = useStatisticsExplorer(leagueId, season);
+  const seasonLabel =
+    league?.seasonOptions?.find((option) => String(option.id) === season)?.name ??
+    league?.leagueData?.currentSeasonName ??
+    'Stagione selezionata';
 
-  return <StatisticsScreenContent model={model} />;
+  return <StatisticsExplorer model={model} seasonLabel={seasonLabel} />;
 }

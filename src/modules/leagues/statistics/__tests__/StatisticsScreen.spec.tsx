@@ -60,12 +60,76 @@ function renderScreen() {
 }
 
 describe('current statistics screen', () => {
+  const row = {
+    id: '18',
+    name: 'Inter',
+    image: null,
+    clubId: '18',
+    clubName: 'Inter',
+    clubImage: null,
+    role: null,
+    appearances: 10,
+    minutes: 900,
+    value: 5,
+    total: 5,
+    denominator: 1,
+    rank: 1,
+    observations: 10,
+    expectedObservations: 10,
+    requiredMatches: 0,
+    facts: [],
+  };
+  it('removes team ranking search and repetitive metric descriptions', () => {
+    mockHook.mockReturnValue(
+      makeModel({ metric: STATISTICS_CATALOG[0], rows: [row], matchingRows: [row] }),
+    );
+    renderScreen();
+    expect(screen.queryByTestId('league.statistics.ranking.search')).toBeNull();
+    expect(STATISTICS_CATALOG.some((m) => m.id === 'team_xg' || m.id === 'player_xg')).toBe(false);
+  });
+  it('places player search above a global podium and keeps clubs in a single row', () => {
+    mockHook.mockReturnValue(
+      makeModel({
+        area: 'players',
+        metric: STATISTICS_CATALOG.find((m) => m.id === 'player_goals'),
+        rows: [row],
+        matchingRows: [row],
+        filtersVisible: true,
+        clubs: [{ id: '18', name: 'Inter' }],
+      }),
+    );
+    const result = renderScreen();
+    const serialized = JSON.stringify(result.toJSON());
+    expect(serialized.indexOf('league.statistics.ranking.search')).toBeLessThan(
+      serialized.indexOf('league.statistics.podium'),
+    );
+    const strip = screen.getByTestId('league.statistics.filters.clubs');
+    expect(strip.props.horizontal).toBe(true);
+    expect(strip.props.contentContainerStyle).toMatchObject({ flexWrap: 'nowrap' });
+  });
+  it('preserves the podium and original positions when searching for a player', () => {
+    const match = { ...row, id: '22', name: 'Lautaro', rank: 5, value: 3 };
+    mockHook.mockReturnValue(
+      makeModel({
+        area: 'players',
+        metric: STATISTICS_CATALOG.find((m) => m.id === 'player_goals'),
+        search: 'Lautaro',
+        rows: [row, match],
+        matchingRows: [match],
+      }),
+    );
+    renderScreen();
+    expect(
+      screen.getByTestId('league.statistics.podium').findAllByProps({ children: 'Inter' }).length,
+    ).toBeGreaterThan(0);
+    expect(screen.getByLabelText('5. Lautaro, 3')).toBeTruthy();
+  });
   beforeEach(() => jest.clearAllMocks());
   it('shows the full team catalogue and opens newly available categories', () => {
     const model = makeModel();
     mockHook.mockReturnValue(model);
     renderScreen();
-    expect(screen.getByText('20')).toBeTruthy();
+    expect(screen.getByText('19')).toBeTruthy();
     fireEvent.press(screen.getByTestId('league.statistics.metric.team_shots'));
     expect(model.selectMetric).toHaveBeenCalledWith('team_shots');
     fireEvent.press(screen.getByTestId('league.statistics.group.discipline'));
@@ -76,7 +140,7 @@ describe('current statistics screen', () => {
     const model = makeModel({ area: 'players', error: true });
     mockHook.mockReturnValue(model);
     renderScreen();
-    expect(screen.getByText('28')).toBeTruthy();
+    expect(screen.getByText('27')).toBeTruthy();
     fireEvent.press(screen.getByTestId('league.statistics.metric.player_assists'));
     expect(model.selectMetric).toHaveBeenCalledWith('player_assists');
     expect(screen.queryByText(/certificat/i)).toBeNull();

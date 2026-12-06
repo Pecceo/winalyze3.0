@@ -5,183 +5,94 @@ import React from 'react';
 import { baseTheme } from '@/core/theme/theme';
 
 import { StatisticsScreen } from '../screens/StatisticsScreen';
-import { APP11_METRIC_DEFINITIONS } from '../services/app11Catalog';
+import { useStatisticsExplorer } from '../screens/useStatisticsExplorer';
+import { STATISTICS_CATALOG } from '../services/statisticsCatalog';
 
-jest.mock('../screens/useApp11StatisticsScreenModel', () => ({
-  useApp11StatisticsScreenModel: jest.fn(),
-}));
+jest.mock('@expo/vector-icons', () => ({ Ionicons: 'Icon' }));
 
-const useScreenModel = jest.requireMock('../screens/useApp11StatisticsScreenModel')
-  .useApp11StatisticsScreenModel as jest.Mock;
-
-const rows = [
-  {
-    id: '18',
-    label: 'Inter',
-    imageUri: null,
-    value: 80,
-    rank: 1,
-    sampleClass: 'classified' as const,
-    sampleLabel: '38 partite osservate',
-    evidence: {
-      numerator: 80,
-      denominator: null,
-      sampleCount: 38,
-      expectedSampleCount: 38,
-      coverageStatus: 'complete' as const,
-      reason: null,
-    },
-  },
-];
-
-function makeModel(overrides: Record<string, unknown> = {}) {
-  return {
-    area: 'teams',
-    catalogLoadState: 'ready',
-    catalogMetrics: APP11_METRIC_DEFINITIONS.filter((metric) => metric.area === 'teams').map(
-      (metric) => ({
-        ...metric,
-        status: metric.id === 'team_goals_for' ? 'ready' : 'partial',
-        reason: null,
-      }),
-    ),
-    catalogRetry: jest.fn(),
-    catalogSearch: '',
-    currentMetric: APP11_METRIC_DEFINITIONS[0],
-    detail: null,
-    detailError: false,
-    detailExploreAvailability: { status: 'uncertified', certification: 'uncertified' },
-    detailLoading: false,
-    detailVisible: false,
-    hasDetailMore: false,
-    leaderboardAvailability: 'ready',
-    leaderboardAvailabilityReason: null,
-    leaderboardComparable: true,
-    leaderboardLoading: false,
-    leaderboardError: false,
-    leaderboardRows: rows,
-    leaderboardPodium: [{ rank: 1, participants: rows }],
-    leaderboardSearch: '',
-    barScale: { minimum: 80, maximum: 80, direction: 'desc' },
-    allValuesZero: false,
-    coverageLabel: 'Partite verificate: 38 di 38',
-    populationSummary: '20 squadre classificate',
-    measure: 'total',
-    direction: 'desc',
-    venue: 'all',
-    filtersExpanded: false,
-    updateAvailable: null,
-    updateCheckStatus: 'idle',
-    showLeaderboard: false,
-    seasonLabel: '2025/26',
-    onChangeArea: jest.fn(),
-    onSelectMetric: jest.fn(),
-    onBackToCatalog: jest.fn(),
-    onChangeCatalogSearch: jest.fn(),
-    onMeasureChange: jest.fn(),
-    onDirectionChange: jest.fn(),
-    onVenueChange: jest.fn(),
-    onFiltersExpandedChange: jest.fn(),
-    onSearchChange: jest.fn(),
-    onCheckForUpdates: jest.fn(),
-    onApplyAvailableUpdate: jest.fn(),
-    onRetryRanking: jest.fn(),
-    onOpenDetail: jest.fn(),
-    onDismissDetail: jest.fn(),
-    onRetryDetail: jest.fn(),
-    onLoadMoreDetail: jest.fn(),
-    onProfilePress: jest.fn(),
-    onMatchPress: jest.fn(),
-    ...overrides,
-  };
-}
-
+jest.mock('../screens/useStatisticsExplorer', () => ({ useStatisticsExplorer: jest.fn() }));
+const mockHook = useStatisticsExplorer as jest.Mock;
+const makeModel = (overrides: Record<string, unknown> = {}) => ({
+  area: 'teams',
+  metric: null,
+  catalogSearch: '',
+  search: '',
+  measure: 'total',
+  direction: 'desc',
+  venue: 'all',
+  club: 'all',
+  role: 'all',
+  detail: null,
+  filtersVisible: false,
+  clubs: [],
+  rows: [],
+  matchingRows: [],
+  visibleCount: 30,
+  loading: false,
+  refreshing: false,
+  error: false,
+  refreshError: false,
+  updateAvailable: false,
+  loadedAt: null,
+  setArea: jest.fn(),
+  selectMetric: jest.fn(),
+  back: jest.fn(),
+  setCatalogSearch: jest.fn(),
+  setSearch: jest.fn(),
+  setMeasure: jest.fn(),
+  setDirection: jest.fn(),
+  setVenue: jest.fn(),
+  setClub: jest.fn(),
+  setRole: jest.fn(),
+  setDetail: jest.fn(),
+  setFiltersVisible: jest.fn(),
+  loadMore: jest.fn(),
+  refresh: jest.fn(),
+  applyUpdate: jest.fn(),
+  ...overrides,
+});
 function renderScreen() {
   return render(
     <ThemeProvider theme={baseTheme}>
-      <StatisticsScreen leagueId="384" seasonId={2026} />
+      <StatisticsScreen leagueId="384" seasonId="27895" />
     </ThemeProvider>,
   );
 }
 
-describe('StatisticsScreen APP-11 integration', () => {
-  beforeEach(() => {
-    jest.clearAllMocks();
-  });
-
-  it('starts on team metrics and opens a certified catalogue entry', () => {
+describe('current statistics screen', () => {
+  beforeEach(() => jest.clearAllMocks());
+  it('shows the full team catalogue and opens newly available categories', () => {
     const model = makeModel();
-    useScreenModel.mockReturnValue(model);
-
+    mockHook.mockReturnValue(model);
     renderScreen();
-
-    expect(screen.getByTestId('league.statistics.app11.area.teams')).toBeTruthy();
-    const metric = screen.getByTestId('league.statistics.app11.catalog.metric.team_goals_for');
-    fireEvent.press(metric);
-    expect(model.onSelectMetric).toHaveBeenCalledWith(model.catalogMetrics[0]);
-    fireEvent.press(screen.getByTestId('league.statistics.app11.area.players'));
-    expect(model.onChangeArea).toHaveBeenCalledWith('players');
+    expect(screen.getByText('20')).toBeTruthy();
+    fireEvent.press(screen.getByTestId('league.statistics.metric.team_shots'));
+    expect(model.selectMetric).toHaveBeenCalledWith('team_shots');
+    fireEvent.press(screen.getByTestId('league.statistics.group.discipline'));
+    expect(screen.getByTestId('league.statistics.metric.team_reds')).toBeTruthy();
+    expect(screen.queryByText(/certificat/i)).toBeNull();
   });
-
-  it('shows the ranking controls, team venue filter, and complete leaderboard', () => {
-    const model = makeModel({ showLeaderboard: true, filtersExpanded: true });
-    useScreenModel.mockReturnValue(model);
-
+  it('shows player categories even if the data request fails', () => {
+    const model = makeModel({ area: 'players', error: true });
+    mockHook.mockReturnValue(model);
     renderScreen();
-
-    expect(screen.getAllByText('Gol fatti').length).toBeGreaterThan(0);
-    expect(screen.getByTestId('league.statistics.app11.leaderboard.row.18')).toBeTruthy();
-    fireEvent.press(screen.getByTestId('league.statistics.app11.measure.per_match'));
-    expect(model.onMeasureChange).toHaveBeenCalledWith('per_match');
-    fireEvent.press(screen.getByTestId('league.statistics.app11.filters.option.home'));
-    expect(model.onVenueChange).toHaveBeenCalledWith('home');
-    fireEvent.press(screen.getByTestId('league.statistics.app11.backToCatalog'));
-    expect(model.onBackToCatalog).toHaveBeenCalledTimes(1);
+    expect(screen.getByText('28')).toBeTruthy();
+    fireEvent.press(screen.getByTestId('league.statistics.metric.player_assists'));
+    expect(model.selectMetric).toHaveBeenCalledWith('player_assists');
+    expect(screen.queryByText(/certificat/i)).toBeNull();
   });
-
-  it('applies a newer snapshot only after the user selects it', () => {
-    const model = makeModel({
-      showLeaderboard: true,
-      updateAvailable: { id: 'next-snapshot', generation: 2 },
-    });
-    useScreenModel.mockReturnValue(model);
-
+  it('searches collapsed groups and keeps missing-data categories clickable', () => {
+    const model = makeModel({ catalogSearch: 'possesso' });
+    mockHook.mockReturnValue(model);
     renderScreen();
-
-    expect(screen.getByTestId('league.statistics.app11.updateAvailable')).toBeTruthy();
-    fireEvent.press(screen.getByTestId('league.statistics.app11.applyUpdate'));
-    expect(model.onApplyAvailableUpdate).toHaveBeenCalledTimes(1);
+    fireEvent.press(screen.getByTestId('league.statistics.metric.team_possession'));
+    expect(model.selectMetric).toHaveBeenCalledWith('team_possession');
   });
-
-  it('keeps Explore players hidden when no certified player metric is available', () => {
-    const model = makeModel({
-      showLeaderboard: true,
-      venue: 'home',
-      filtersExpanded: true,
-      detailVisible: true,
-      detail: {
-        metricId: 'team_goals_for',
-        participantId: '18',
-        participantLabel: 'Inter',
-        profileRouteAvailable: true,
-        metricTitle: 'Gol fatti',
-        measureLabel: 'Totale',
-        valueLabel: '80',
-        secondaryValueLabel: '38 partite',
-        rank: 1,
-        sampleClass: 'classified',
-        sampleLabel: null,
-        coverageLabel: null,
-        formulaLabel: null,
-        benchmarkLabel: null,
-        matches: [],
-      },
-    });
-    useScreenModel.mockReturnValue(model);
-
+  it('offers an explicit update application without changing context automatically', () => {
+    const model = makeModel({ metric: STATISTICS_CATALOG[0], updateAvailable: true });
+    mockHook.mockReturnValue(model);
     renderScreen();
-
-    expect(screen.queryByTestId('league.statistics.app11.detail.explorePlayers')).toBeNull();
-    expect(screen.getByTestId('league.statistics.app11.filters.option.home')).toBeTruthy();
+    fireEvent.press(screen.getByText('Visualizza'));
+    expect(model.applyUpdate).toHaveBeenCalledTimes(1);
   });
 });

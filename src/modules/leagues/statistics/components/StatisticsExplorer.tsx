@@ -215,11 +215,11 @@ export function StatisticsExplorer({
     metric && metric.kind !== 'percent' && metric.kind !== 'rating'
       ? m.measure === 'total'
         ? `${formatStatistic(row.total / Math.max(1, row.appearances), metric, 'average', locale)} ${tx(m.area === 'teams' ? 'perMatchShort' : 'perAppearanceShort')}`
-        : tx('inMatches', {
+        : tx(m.area === 'teams' ? 'inMatches' : 'inAppearances', {
             total: formatStatistic(row.total, metric, 'total', locale),
             count: row.appearances,
           })
-      : tx('matches', { count: row.appearances });
+      : tx(m.area === 'teams' ? 'matches' : 'appearanceCount', { count: row.appearances });
   const benchmarkTitle = metric
     ? tx(
         metric.kind === 'rating'
@@ -674,7 +674,9 @@ export function StatisticsExplorer({
                                   locale,
                                 ),
                               })
-                            : tx('games', { count: row.appearances })}
+                            : tx(m.area === 'teams' ? 'games' : 'appearanceCount', {
+                                count: row.appearances,
+                              })}
                       </Text>
                     </View>
                   </Pressable>

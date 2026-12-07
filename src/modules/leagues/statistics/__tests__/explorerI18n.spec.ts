@@ -52,6 +52,17 @@ describe('current APP-11 explorer translations', () => {
       expect(ls('explorer.matches', undefined, { count: 2 })).toBe(
         explorerCopy[locale].matches_other!.replace('{{count}}', '2'),
       );
+      expect(ls('explorer.appearanceCount', undefined, { count: 1 })).toBe(
+        explorerCopy[locale].appearanceCount_one!.replace('{{count}}', '1'),
+      );
+      expect(ls('explorer.appearanceCount', undefined, { count: 2 })).toBe(
+        explorerCopy[locale].appearanceCount_other!.replace('{{count}}', '2'),
+      );
+      expect(ls('explorer.inAppearances', undefined, { count: 2, total: '3' })).toBe(
+        explorerCopy[locale]
+          .inAppearances_other!.replace('{{count}}', '2')
+          .replace('{{total}}', '3'),
+      );
       expect(formatStatistic(1234.5, goals, 'average', locale)).toBe(
         (1234.5).toLocaleString(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
       );

@@ -1,7 +1,8 @@
 import { ThemeProvider } from '@shopify/restyle';
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import React from 'react';
 
+import { getLocale, setLocale } from '@/core/i18n';
 import { baseTheme } from '@/core/theme/theme';
 
 import { StatisticsScreen } from '../screens/StatisticsScreen';
@@ -86,6 +87,103 @@ describe('current statistics screen', () => {
     renderScreen();
     expect(screen.queryByTestId('league.statistics.ranking.search')).toBeNull();
     expect(STATISTICS_CATALOG.some((m) => m.id === 'team_xg' || m.id === 'player_xg')).toBe(false);
+  });
+  it('scrolls the area selector with the catalogue and explains the benchmark on demand', () => {
+    mockHook.mockReturnValue(makeModel());
+    const catalogue = renderScreen();
+    const tree = JSON.stringify(catalogue.toJSON());
+    expect(tree.indexOf('RCTScrollView')).toBeLessThan(
+      tree.indexOf('league.statistics.area.teams'),
+    );
+    expect(tree.indexOf('league.statistics.area.teams')).toBeLessThan(
+      tree.indexOf('league.statistics.catalog.search'),
+    );
+    catalogue.unmount();
+
+    mockHook.mockReturnValue(
+      makeModel({
+        metric: STATISTICS_CATALOG[0],
+        rows: [row],
+        populationRows: [row],
+        matchingRows: [row],
+      }),
+    );
+    renderScreen();
+    expect(screen.queryByText(/Base della media/)).toBeNull();
+    fireEvent.press(screen.getByTestId('league.statistics.benchmark.info'));
+    expect(screen.getByText(/I valori zero sono inclusi/)).toBeTruthy();
+    fireEvent.press(screen.getByText('Chiudi'));
+    expect(screen.queryByText(/I valori zero sono inclusi/)).toBeNull();
+  });
+  it('renders the current explorer in the selected language', () => {
+    const original = getLocale();
+    try {
+      setLocale('de');
+      mockHook.mockReturnValue(makeModel());
+      const catalogue = renderScreen();
+      expect(screen.getByText('Statistik auswählen')).toBeTruthy();
+      expect(screen.getByText('Erzielte Tore')).toBeTruthy();
+      catalogue.unmount();
+
+      mockHook.mockReturnValue(
+        makeModel({
+          metric: STATISTICS_CATALOG[0],
+          rows: [row],
+          populationRows: [row],
+          matchingRows: [row],
+        }),
+      );
+      const ranking = renderScreen();
+      expect(screen.getByText('Saisondurchschnitt pro Team')).toBeTruthy();
+      fireEvent.press(screen.getByTestId('league.statistics.benchmark.info'));
+      expect(screen.getByText(/Beobachtete Nullen zählen mit/)).toBeTruthy();
+      ranking.unmount();
+    } finally {
+      setLocale(original);
+    }
+  });
+  it('labels player averages per appearance rather than per match', () => {
+    const player = { ...row, rank: 1, name: 'Malen' };
+    mockHook.mockReturnValue(
+      makeModel({
+        area: 'players',
+        metric: STATISTICS_CATALOG.find((item) => item.id === 'player_goals'),
+        rows: [player],
+        matchingRows: [player],
+      }),
+    );
+    const podium = renderScreen();
+    expect(screen.getByText('0,50 a presenza')).toBeTruthy();
+    podium.unmount();
+
+    const listed = { ...player, rank: 5 };
+    mockHook.mockReturnValue(
+      makeModel({
+        area: 'players',
+        metric: STATISTICS_CATALOG.find((item) => item.id === 'player_goals'),
+        rows: [listed],
+        matchingRows: [listed],
+      }),
+    );
+    renderScreen();
+    expect(screen.getByText('0,50/pres.')).toBeTruthy();
+  });
+  it('updates the visible catalogue when the language changes while open', () => {
+    const original = getLocale();
+    mockHook.mockReturnValue(makeModel());
+    const view = renderScreen();
+    try {
+      act(() => setLocale('fr'));
+      expect(screen.getByText('Choisissez une statistique')).toBeTruthy();
+      expect(screen.getByText(/Saison sélectionnée/)).toBeTruthy();
+      expect(screen.getByText('Buts marqués')).toBeTruthy();
+      act(() => setLocale('en'));
+      expect(screen.getByText('Choose what to explore')).toBeTruthy();
+      expect(screen.getByText('Goals scored')).toBeTruthy();
+    } finally {
+      view.unmount();
+      setLocale(original);
+    }
   });
   it('places player search above a global podium and keeps clubs in a single row', () => {
     mockHook.mockReturnValue(
@@ -200,7 +298,7 @@ describe('current statistics screen', () => {
     const model = makeModel();
     mockHook.mockReturnValue(model);
     renderScreen();
-    expect(screen.getByText('19')).toBeTruthy();
+    expect(screen.getByText('19 categorie')).toBeTruthy();
     fireEvent.press(screen.getByTestId('league.statistics.metric.team_shots'));
     expect(model.selectMetric).toHaveBeenCalledWith('team_shots');
     fireEvent.press(screen.getByTestId('league.statistics.group.discipline'));
@@ -211,7 +309,7 @@ describe('current statistics screen', () => {
     const model = makeModel({ area: 'players', error: true });
     mockHook.mockReturnValue(model);
     renderScreen();
-    expect(screen.getByText('27')).toBeTruthy();
+    expect(screen.getByText('27 categorie')).toBeTruthy();
     fireEvent.press(screen.getByTestId('league.statistics.metric.player_assists'));
     expect(model.selectMetric).toHaveBeenCalledWith('player_assists');
     expect(screen.queryByText(/certificat/i)).toBeNull();

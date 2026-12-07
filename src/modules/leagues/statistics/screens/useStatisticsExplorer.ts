@@ -7,6 +7,7 @@ import {
   type StatisticsArea,
   type StatisticsMeasure,
 } from '../services/statisticsCatalog';
+import { fetchPlayerStatisticMatches } from '../services/statisticsContributions';
 import {
   fetchStatisticsDataset,
   rankStatistics,
@@ -85,7 +86,7 @@ export function useStatisticsExplorer(leagueId: string, seasonId: string) {
   }, [scope, selectionScope, metric, measure, direction, venue, club, role]);
   const dataset = applied?.scope === scope ? applied.data : query.data;
   const facts = dataset?.facts;
-  const rows = useMemo(
+  const populationRows = useMemo(
     () =>
       metric
         ? rankStatistics(
@@ -99,10 +100,69 @@ export function useStatisticsExplorer(leagueId: string, seasonId: string) {
               role,
             },
             dataset?.schedule,
+            true,
           )
         : [],
     [facts, metric, measure, direction, venue, club, role, area, dataset?.schedule],
   );
+  const rows = useMemo(() => {
+    const positive = populationRows.filter((row) => row.value > 0).map((row) => ({ ...row }));
+    positive.forEach((row, i) => {
+      row.rank =
+        row.appearances < row.requiredMatches
+          ? 0
+          : i > 0 && positive[i - 1]?.value === row.value
+            ? positive[i - 1]!.rank
+            : i + 1;
+    });
+    return positive;
+  }, [populationRows]);
+  const missingMatches = useMemo(() => {
+    const term = search.trim().toLocaleLowerCase();
+    if (!term || area !== 'players' || !metric) return [];
+    const candidates = new Map(
+      (facts ?? [])
+        .filter(
+          (f) =>
+            (club === 'all' || f.clubId === club) && (role === 'all' || String(f.role) === role),
+        )
+        .map((f) => [f.id, f]),
+    );
+    return [...candidates.values()]
+      .filter((f) => f.name.toLocaleLowerCase().includes(term) && !rows.some((r) => r.id === f.id))
+      .map((f) => ({
+        id: f.id,
+        name: f.name,
+        reason:
+          metric.id === 'player_saves' && f.role !== 24
+            ? 'role'
+            : populationRows.some((r) => r.id === f.id && r.value === 0)
+              ? 'zero'
+              : 'missing',
+      }));
+  }, [search, area, metric, facts, club, role, rows, populationRows]);
+  const detailQuery = useQuery({
+    queryKey: [
+      'leagues',
+      'statistics-contributions',
+      leagueId,
+      seasonId,
+      area,
+      detail?.id ?? null,
+      detail?.facts
+        .map((f) => f.clubId)
+        .sort()
+        .join(','),
+      dataset?.loadedAt,
+    ],
+    queryFn: ({ signal }) => {
+      if (!detail) throw new Error('Dettaglio non disponibile');
+      return fetchPlayerStatisticMatches(leagueId, seasonId, detail, signal);
+    },
+    enabled: area === 'players' && Boolean(detail),
+    staleTime: Infinity,
+    retry: false,
+  });
   const matchingRows = useMemo(
     () =>
       rows.filter((row) =>
@@ -200,6 +260,12 @@ export function useStatisticsExplorer(leagueId: string, seasonId: string) {
     setFiltersVisible,
     clubs,
     rows,
+    populationRows,
+    missingMatches,
+    detailFacts: area === 'teams' ? (detail?.facts ?? []) : (detailQuery.data ?? []),
+    detailLoading: area === 'players' && Boolean(detail) && detailQuery.isPending,
+    detailError: area === 'players' && Boolean(detail) && detailQuery.isError,
+    retryDetail: detailQuery.refetch,
     matchingRows,
     visibleCount,
     loadMore: () => setVisibleCount((n) => n + 30),

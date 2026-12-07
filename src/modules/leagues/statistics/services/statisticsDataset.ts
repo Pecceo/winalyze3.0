@@ -20,6 +20,7 @@ export type StatisticsFact = {
   fixtureId?: string;
   date?: string;
   opponent?: string;
+  opponentImage?: string | null;
   venue?: 'home' | 'away';
 };
 export type TeamSchedule = {
@@ -93,6 +94,7 @@ export function teamFactsFromRows(rows: readonly Raw[]): StatisticsFact[] {
           fixtureId: text(row.id),
           date: text(row.date),
           opponent: text(one(row[opposite]).name),
+          opponentImage: text(one(row[opposite]).logo) || null,
           venue,
         };
       }),
@@ -183,47 +185,44 @@ export async function fetchStatisticsDataset(
         schedule.teams[id] = counts;
       });
     });
-  // For transfers, weight ratings by actual rated matches, not all appearances.
+  // Weight ratings by actual rated matches, including single-club players.
   if (area === 'players') {
-    const seen = new Set<string>();
-    const transfers = new Set<string>();
-    rows.forEach((row) => {
-      const id = text(row.player_id);
-      if (seen.has(id)) transfers.add(id);
-      seen.add(id);
-    });
-    if (transfers.size) {
+    if (rows.some((row) => numeric(row.rating_avg) !== null)) {
       const ratings = new Map<string, { sum: number; count: number }>();
-      for (let offset = 0; ; offset += 1000) {
-        const request = client
-          .from('player_stats_match')
-          .select(
-            'player_id,player_team_id,fixture_id,rating,fixture:fixtures!inner(league_id,season_id,status)',
-          )
-          .in('player_id', [...transfers].map(Number))
-          .eq('fixture.league_id', Number(leagueId))
-          .eq('fixture.season_id', Number(seasonId))
-          .in('fixture.status', ['FT', 'AET', 'FTP', 'PEN'])
-          .not('rating', 'is', null)
-          .order('fixture_id')
-          .order('player_id')
-          .range(offset, offset + 999);
-        const { data, error } = await (signal ? request.abortSignal(signal) : request);
-        if (error) throw new Error(error.message);
-        const page = (data ?? []) as unknown as Raw[];
-        page.forEach((row) => {
-          const rating = numeric(row.rating);
-          if (rating === null) return;
-          const key = `${row.player_id}:${row.player_team_id}`;
-          const value = ratings.get(key) ?? { sum: 0, count: 0 };
-          value.sum += rating;
-          value.count++;
-          ratings.set(key, value);
-        });
-        if (page.length < 1000) break;
+      const ids = [...new Set(rows.map((row) => Number(row.player_id)))];
+      // Bound the indexed player scan as well as each response page. A season
+      // filter on the joined fixture alone can scan the entire match-stat table.
+      for (let batch = 0; batch < ids.length; batch += 50) {
+        for (let offset = 0; ; offset += 1000) {
+          const request = client
+            .from('player_stats_match')
+            .select(
+              'player_id,player_team_id,fixture_id,rating,fixture:fixtures!inner(league_id,season_id,status)',
+            )
+            .in('player_id', ids.slice(batch, batch + 50))
+            .eq('fixture.league_id', Number(leagueId))
+            .eq('fixture.season_id', Number(seasonId))
+            .in('fixture.status', ['FT', 'AET', 'FTP', 'PEN'])
+            .not('rating', 'is', null)
+            .order('fixture_id')
+            .order('player_id')
+            .range(offset, offset + 999);
+          const { data, error } = await (signal ? request.abortSignal(signal) : request);
+          if (error) throw new Error(error.message);
+          const page = (data ?? []) as unknown as Raw[];
+          page.forEach((row) => {
+            const rating = numeric(row.rating);
+            if (rating === null) return;
+            const key = `${row.player_id}:${row.player_team_id}`;
+            const value = ratings.get(key) ?? { sum: 0, count: 0 };
+            value.sum += rating;
+            value.count++;
+            ratings.set(key, value);
+          });
+          if (page.length < 1000) break;
+        }
       }
       rows.forEach((row) => {
-        if (!transfers.has(text(row.player_id))) return;
         const rating = ratings.get(`${row.player_id}:${row.team_id}`);
         row.rating_avg = rating ? rating.sum / rating.count : null;
         row.rating_weight = rating?.count ?? 0;
@@ -244,9 +243,11 @@ export function rankStatistics(
   direction: 'asc' | 'desc',
   filters: { venue?: string; club?: string; role?: string } = {},
   schedule?: TeamSchedule,
+  includeZero = false,
 ): StatisticsRow[] {
   const groups = new Map<string, StatisticsFact[]>();
   facts.forEach((fact) => {
+    if (metric.id === 'player_saves' && fact.role !== 24) return;
     if (filters.venue && filters.venue !== 'all' && fact.venue !== filters.venue) return;
     if (filters.club && filters.club !== 'all' && fact.clubId !== filters.club) return;
     if (filters.role && filters.role !== 'all' && String(fact.role) !== filters.role) return;
@@ -285,6 +286,7 @@ export function rankStatistics(
           : 1;
     if (denominator <= 0) return;
     const value = (total / denominator) * (metric.denominator ? 100 : measure === 'per90' ? 90 : 1);
+    if (!Number.isFinite(value) || (!includeZero && value <= 0)) return;
     const identity = list[0];
     if (!identity) return;
     const expected = schedule?.teams[identity.id];
@@ -307,7 +309,10 @@ export function rankStatistics(
       total,
       denominator,
       rank: 0,
-      observations: usable.reduce((n, f) => n + f.appearances, 0),
+      observations: usable.reduce(
+        (n, f) => n + (metric.kind === 'rating' ? weight(f) : f.appearances),
+        0,
+      ),
       expectedObservations: list.reduce((n, f) => n + f.appearances, 0),
       requiredMatches,
       facts: list,
@@ -339,11 +344,42 @@ export function formatStatistic(
   measure: StatisticsMeasure,
 ): string {
   const digits =
-    measure === 'total' && metric.kind !== 'percent' && !metric.field.includes('expected') ? 0 : 2;
+    measure === 'total' &&
+    metric.kind !== 'percent' &&
+    metric.kind !== 'rating' &&
+    !metric.field.includes('expected')
+      ? 0
+      : 2;
+  if (digits && value > 0 && value < 0.01) return '<0,01' + (metric.kind === 'percent' ? '%' : '');
   return (
     value.toLocaleString('it-IT', {
       minimumFractionDigits: digits,
       maximumFractionDigits: digits,
     }) + (metric.kind === 'percent' ? '%' : '')
   );
+}
+
+export function statisticsBenchmark(
+  rows: readonly StatisticsRow[],
+  metric: StatisticsMetric,
+  measure: StatisticsMeasure,
+) {
+  const denominator = rows.reduce((n, row) => n + row.denominator, 0);
+  return denominator > 0
+    ? (rows.reduce((n, row) => n + row.total, 0) / denominator) *
+        (metric.denominator ? 100 : measure === 'per90' ? 90 : 1)
+    : null;
+}
+
+export function benchmarkLabel(metric: StatisticsMetric, measure: StatisticsMeasure): string {
+  if (metric.kind === 'rating') return 'Voto medio';
+  if (metric.kind === 'percent')
+    return metric.denominator ? 'Media campionato' : 'Possesso medio per partita';
+  if (measure === 'total')
+    return `Media stagionale per ${metric.area === 'teams' ? 'squadra' : 'giocatore'}`;
+  return measure === 'per90'
+    ? 'Media per 90 min'
+    : metric.area === 'teams'
+      ? 'Media per partita'
+      : 'Media per presenza';
 }

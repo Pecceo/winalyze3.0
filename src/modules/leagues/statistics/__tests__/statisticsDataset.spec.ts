@@ -53,11 +53,22 @@ describe('full statistics data without certification gates', () => {
       metric('player_goals'),
       'total',
       'desc',
+      {},
+      undefined,
+      true,
     );
     expect(rows.map((r) => [r.id, r.value, r.rank])).toEqual([
       ['one', 1, 1],
       ['zero', 0, 2],
     ]);
+    expect(
+      rankStatistics(
+        [fact('zero', 0), fact('one', 1)],
+        metric('player_goals'),
+        'total',
+        'desc',
+      ).map((r) => r.id),
+    ).toEqual(['one']);
   });
   it('combines historical club contributions and applies club and role before ranking', () => {
     const facts = [
@@ -195,5 +206,37 @@ describe('full statistics data without certification gates', () => {
     await expect(fetchStatisticsDataset('players', '384', '27895')).rejects.toThrow(
       'failure page 2',
     );
+  });
+  it('bounds rating scans by disjoint player batches and rejects an incomplete acquisition', async () => {
+    const sources = Array.from({ length: 51 }, (_, i) => ({
+      player_id: i + 1,
+      team_id: 1,
+      matches_played: 10,
+      rating_avg: 7,
+    }));
+    const range = jest
+      .fn()
+      .mockResolvedValueOnce({ data: sources, error: null })
+      .mockResolvedValueOnce({
+        data: [{ player_id: 1, player_team_id: 1, rating: 7 }],
+        error: null,
+      })
+      .mockResolvedValueOnce({ data: null, error: { message: 'rating batch failed' } });
+    const builder = {
+      select: jest.fn().mockReturnThis(),
+      eq: jest.fn().mockReturnThis(),
+      in: jest.fn().mockReturnThis(),
+      not: jest.fn().mockReturnThis(),
+      order: jest.fn().mockReturnThis(),
+      range,
+    };
+    (getSupabaseClient as jest.Mock).mockReturnValue({ from: () => builder });
+    await expect(fetchStatisticsDataset('players', '384', '27895')).rejects.toThrow(
+      'rating batch failed',
+    );
+    const batches = builder.in.mock.calls
+      .filter(([field]) => field === 'player_id')
+      .map(([, ids]) => ids);
+    expect(batches).toEqual([Array.from({ length: 50 }, (_, i) => i + 1), [51]]);
   });
 });

@@ -137,6 +137,64 @@ describe('current statistics screen', () => {
     renderScreen();
     expect(screen.queryByTestId('league.statistics.podium')).toBeNull();
   });
+  it('shows opponent evidence in the redesigned sheet without calculation or info panels', () => {
+    const detail = {
+      ...row,
+      appearances: 1,
+      observations: 1,
+      expectedObservations: 1,
+      total: 5,
+      denominator: 1,
+      facts: [
+        {
+          ...row,
+          values: { goals: 5 },
+          appearances: 1,
+          fixtureId: '11',
+          opponent: 'Roma',
+          opponentImage: 'roma.png',
+          date: '2026-12-01',
+          venue: 'home',
+        },
+      ],
+    };
+    mockHook.mockReturnValue(
+      makeModel({ metric: STATISTICS_CATALOG[0], detail, rows: [detail], matchingRows: [detail] }),
+    );
+    renderScreen();
+    expect(screen.getByText('Contributi per partita')).toBeTruthy();
+    expect(screen.getByText('Roma')).toBeTruthy();
+    expect(screen.getByLabelText('Logo Roma')).toBeTruthy();
+    expect(screen.queryByText('Come si calcola')).toBeNull();
+    expect(screen.queryByLabelText('Informazioni sulla statistica')).toBeNull();
+    expect(screen.queryByTestId('league.statistics.detail.discrepancy')).toBeNull();
+  });
+  it('explains why a matching zero-valued player is absent', () => {
+    mockHook.mockReturnValue(
+      makeModel({
+        area: 'players',
+        metric: STATISTICS_CATALOG.find((m) => m.id === 'player_goals'),
+        search: 'Lautaro',
+        missingMatches: [{ id: '22', name: 'Lautaro', reason: 'zero' }],
+      }),
+    );
+    renderScreen();
+    expect(screen.getByText(/Lautaro: non compare.*valore è 0/)).toBeTruthy();
+    expect(screen.queryByText(/Nessun giocatore trovato/)).toBeNull();
+  });
+  it('only offers the goalkeeper role in saves filters', () => {
+    mockHook.mockReturnValue(
+      makeModel({
+        area: 'players',
+        metric: STATISTICS_CATALOG.find((m) => m.id === 'player_saves'),
+        filtersVisible: true,
+      }),
+    );
+    renderScreen();
+    expect(screen.getByText('Portieri')).toBeTruthy();
+    expect(screen.queryByText('Attaccanti')).toBeNull();
+    expect(screen.queryByText('Difensori')).toBeNull();
+  });
   beforeEach(() => jest.clearAllMocks());
   it('shows the full team catalogue and opens newly available categories', () => {
     const model = makeModel();

@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import {
   ActivityIndicator,
   Modal,
@@ -26,7 +26,14 @@ import {
   type StatisticsMetric,
   type StatisticsMeasure,
 } from '../services/statisticsCatalog';
-import { formatStatistic, type StatisticsRow } from '../services/statisticsDataset';
+import {
+  benchmarkLabel,
+  statisticsBenchmark,
+  formatStatistic,
+  type StatisticsRow,
+} from '../services/statisticsDataset';
+
+import { StatisticsDetailSummary } from './StatisticsDetailSummary';
 
 type Model = ReturnType<typeof useStatisticsExplorer>;
 type IconName = React.ComponentProps<typeof Ionicons>['name'];
@@ -176,11 +183,6 @@ export function StatisticsExplorer({
 }) {
   const scroll = useLeagueTabScroll();
   const [expanded, setExpanded] = useState<Record<string, boolean>>({ attack: true });
-  const [detailCount, setDetailCount] = useState(10);
-  const [showInfo, setShowInfo] = useState(false);
-  useEffect(() => {
-    setDetailCount(10);
-  }, [m.detail]);
   const metrics = STATISTICS_CATALOG.filter((metric) => metric.area === m.area);
   const normalized = (v: string) =>
     v
@@ -202,10 +204,8 @@ export function StatisticsExplorer({
   const list = m.search.trim()
     ? m.matchingRows
     : m.matchingRows.filter((row) => !podiumIds.has(row.id));
-  const benchmarkDenominator = m.rows.reduce((n, row) => n + row.denominator, 0);
-  const benchmark = benchmarkDenominator
-    ? (m.rows.reduce((n, row) => n + row.total, 0) / benchmarkDenominator) *
-      (metric?.denominator ? 100 : m.measure === 'per90' ? 90 : 1)
+  const benchmark = metric
+    ? statisticsBenchmark(m.populationRows ?? m.rows, metric, m.measure)
     : null;
   const muted = COLORS.muted;
   const rowValue = (row: StatisticsRow) =>
@@ -351,41 +351,30 @@ export function StatisticsExplorer({
               <Text style={[s.backText, { color: muted }]}>Catalogo statistiche</Text>
             </Pressable>
             <LinearGradient
-              colors={['#00352D55', '#06202B88']}
+              colors={['#162D3E', '#0D1D2D']}
               start={{ x: 0, y: 0 }}
               end={{ x: 1, y: 0 }}
               style={s.metricHeading}
             >
-              <MetricIcon metric={metric} size={46} />
+              <MetricIcon metric={metric} size={38} />
               <View style={s.flex}>
                 <Text style={s.metricTitle}>{metric.title}</Text>
                 <Text style={[s.itemDescription, { color: muted }]}>
                   {m.measure === 'total'
-                    ? 'Totale nella stagione'
+                    ? 'Stagione'
                     : m.measure === 'per90'
                       ? 'Media per 90 minuti'
-                      : 'Media per partita'}{' '}
+                      : metric.kind === 'percent'
+                        ? 'Percentuale'
+                        : metric.kind === 'rating'
+                          ? 'Voto medio'
+                          : m.area === 'players'
+                            ? 'Media per presenza'
+                            : 'Media per partita'}{' '}
                   · {seasonLabel}
                 </Text>
               </View>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel="Informazioni sulla statistica"
-                style={s.clear}
-                onPress={() => setShowInfo((value) => !value)}
-              >
-                <Icon name="information-circle-outline" />
-              </Pressable>
             </LinearGradient>
-            {showInfo ? (
-              <View style={s.message}>
-                <Text style={s.detailText}>
-                  Dati del provider per il campionato e la stagione selezionati. Le medie utilizzano
-                  le partite con un dato disponibile; gli zeri sono mostrati come ricevuti. Tocca
-                  una squadra o un giocatore per vedere il dettaglio.
-                </Text>
-              </View>
-            ) : null}
             <View style={s.controlLine}>
               <View style={s.measureRow}>
                 {metricMeasures(metric).map((measure) => (
@@ -446,17 +435,20 @@ export function StatisticsExplorer({
                   <>
                     <Text style={s.small}>RUOLO</Text>
                     <View style={s.wrap}>
-                      {[
-                        ['all', 'Tutti'],
-                        ['24', 'Portieri'],
-                        ['25', 'Difensori'],
-                        ['26', 'Centrocampisti'],
-                        ['27', 'Attaccanti'],
-                      ].map(([value = 'all', label = 'Tutti']) => (
+                      {(metric.id === 'player_saves'
+                        ? [['24', 'Portieri']]
+                        : [
+                            ['all', 'Tutti'],
+                            ['24', 'Portieri'],
+                            ['25', 'Difensori'],
+                            ['26', 'Centrocampisti'],
+                            ['27', 'Attaccanti'],
+                          ]
+                      ).map(([value = 'all', label = 'Tutti']) => (
                         <Chip
                           key={value}
                           label={label}
-                          selected={m.role === value}
+                          selected={metric.id === 'player_saves' || m.role === value}
                           onPress={() => m.setRole(value)}
                         />
                       ))}
@@ -531,22 +523,30 @@ export function StatisticsExplorer({
             {!m.loading && !m.error && !m.rows.length ? (
               <View style={s.message}>
                 <Icon name="bar-chart-outline" size={32} />
-                <Text style={s.itemTitle}>Nessun dato per questa selezione</Text>
+                <Text style={s.itemTitle}>
+                  {m.populationRows?.length
+                    ? 'Nessun valore positivo per questa selezione'
+                    : 'Nessun dato per questa selezione'}
+                </Text>
                 <Text style={s.itemDescription}>
                   Puoi cambiare i filtri o scegliere un’altra categoria.
                 </Text>
               </View>
             ) : null}
-            {benchmark !== null && metric.kind !== 'rating' ? (
+            {benchmark !== null ? (
               <View style={s.benchmark}>
                 <Icon name="stats-chart" color={GREEN} />
-                <Text style={s.benchmarkText}>
-                  Media{' '}
-                  {m.measure === 'total'
-                    ? 'per ' + (m.area === 'teams' ? 'squadra' : 'giocatore')
-                    : 'lega'}
-                  : {formatStatistic(benchmark, metric, m.measure)}
-                </Text>
+                <View style={s.flex}>
+                  <Text style={s.benchmarkText}>
+                    {benchmarkLabel(metric, m.measure)}:{' '}
+                    {formatStatistic(benchmark, metric, 'average')}
+                  </Text>
+                  <Text style={s.rowClub}>
+                    Base della media: {(m.populationRows ?? m.rows).length}{' '}
+                    {m.area === 'teams' ? 'squadre' : 'giocatori'} con dati, inclusi i valori a
+                    zero.
+                  </Text>
+                </View>
               </View>
             ) : null}
             {m.area === 'players' ? (
@@ -574,19 +574,25 @@ export function StatisticsExplorer({
                           <Text style={s.medalText}>{group.rank}</Text>
                         </View>
                         <ScrollView
-                          contentContainerStyle={s.podiumMembers}
+                          horizontal={group.rows.length > 1}
+                          contentContainerStyle={[
+                            s.podiumMembers,
+                            group.rows.length > 1 && s.tiedMembers,
+                          ]}
                           nestedScrollEnabled
-                          showsVerticalScrollIndicator={false}
+                          showsHorizontalScrollIndicator={group.rows.length > 1}
                         >
                           {group.rows.map((row) => (
                             <Pressable
                               key={row.id}
                               accessibilityRole="button"
                               onPress={() => m.setDetail(row)}
-                              style={s.podiumPerson}
+                              style={[s.podiumPerson, group.rows.length > 1 && s.tiedPerson]}
                             >
-                              <Portrait row={row} size={group.rows.length > 1 ? 22 : 40} />
-                              <Text style={s.podiumName}>{row.name}</Text>
+                              <Portrait row={row} size={group.rows.length > 1 ? 28 : 36} />
+                              <Text style={s.podiumName} numberOfLines={2}>
+                                {row.name}
+                              </Text>
                             </Pressable>
                           ))}
                         </ScrollView>
@@ -645,8 +651,20 @@ export function StatisticsExplorer({
                 ))}
               </View>
             ) : null}
-            {m.search.trim() && !list.length ? (
-              <Text style={[s.note, { color: muted }]}>Nessun risultato per “{m.search}”.</Text>
+            {(m.missingMatches ?? []).map((match) => (
+              <Text key={match.id} style={[s.note, { color: muted }]}>
+                {match.name}:{' '}
+                {match.reason === 'zero'
+                  ? `non compare nella classifica “${metric.title}” perché il valore è 0 nella selezione attuale.`
+                  : match.reason === 'role'
+                    ? 'la categoria Parate è riservata ai portieri.'
+                    : 'statistica non disponibile per questa selezione.'}
+              </Text>
+            ))}
+            {m.search.trim() && !list.length && !(m.missingMatches ?? []).length ? (
+              <Text style={[s.note, { color: muted }]}>
+                Nessun giocatore trovato per “{m.search}” con questi filtri.
+              </Text>
             ) : null}
             {list.length > m.visibleCount ? (
               <Pressable style={s.more} accessibilityRole="button" onPress={m.loadMore}>
@@ -701,87 +719,22 @@ export function StatisticsExplorer({
                 </Pressable>
               </View>
               <ScrollView contentContainerStyle={s.sheetContent}>
-                <Text style={s.detailValue}>{rowValue(m.detail)}</Text>
-                <Text style={s.centerMeta}>
-                  {rowSecondary(m.detail)}
-                  {m.detail.rank ? ` · posizione ${m.detail.rank}` : ' · campione ridotto'}
-                </Text>
-                <View style={s.detailSection}>
-                  <Text style={s.itemTitle}>Come si calcola</Text>
-                  <Text style={s.detailText}>
-                    {metric.kind === 'rating'
-                      ? 'Valutazione media fornita dal provider. Per i giocatori con più squadre si utilizzano i singoli voti disponibili, senza contare le partite prive di voto.'
-                      : metric.kind === 'percent'
-                        ? metric.denominator
-                          ? 'Rapporto tra successi e tentativi complessivi, moltiplicato per 100.'
-                          : 'Media dei valori di possesso disponibili nelle partite giocate.'
-                        : m.measure === 'total'
-                          ? 'Somma dei valori disponibili nella stagione selezionata.'
-                          : m.measure === 'per90'
-                            ? 'Totale diviso per i minuti giocati, moltiplicato per 90.'
-                            : 'Totale diviso per le partite con il dato disponibile.'}
-                  </Text>
-                  <Text style={s.detailText}>
-                    Fonte: dati del provider presenti in WinAlyze. I dati mancanti non sono
-                    conteggiati come zero. {m.detail.observations} partite con dati per questa
-                    selezione. Copertura: {m.detail.observations} su {m.detail.expectedObservations}{' '}
-                    partite.
-                  </Text>
-                  {metric.field.includes('expected') || metric.field.includes('aerial') ? (
-                    <Text style={s.detailText}>
-                      Questi dati sono mostrati come ricevuti dal provider; copertura e significato
-                      possono variare.
-                    </Text>
-                  ) : null}
-                </View>
-                {m.area === 'teams' ? (
-                  <View style={s.detailSection}>
-                    <Text style={s.itemTitle}>Partite considerate</Text>
-                    {m.detail.facts
-                      .filter((f) => f.values[metric.field] !== null)
-                      .sort((a, b) => (b.date ?? '').localeCompare(a.date ?? ''))
-                      .slice(0, detailCount)
-                      .map((f) => (
-                        <Pressable
-                          key={f.fixtureId}
-                          style={s.matchRow}
-                          onPress={() => {
-                            if (f.fixtureId) {
-                              m.setDetail(null);
-                              router.push(matchEntryHref(f.fixtureId, { status: 'FT' }));
-                            }
-                          }}
-                        >
-                          <View style={s.flex}>
-                            <Text style={s.rowName}>{f.opponent}</Text>
-                            <Text style={s.rowClub}>
-                              {f.date ? new Date(f.date).toLocaleDateString('it-IT') : ''} ·{' '}
-                              {f.venue === 'home' ? 'Casa' : 'Trasferta'}
-                            </Text>
-                          </View>
-                          <Text style={s.rowValue}>{f.values[metric.field]}</Text>
-                          <Icon name="chevron-forward" size={17} />
-                        </Pressable>
-                      ))}
-                    {m.detail.facts.length > detailCount ? (
-                      <Chip
-                        label="Mostra altre partite"
-                        onPress={() => setDetailCount((n) => n + 20)}
-                      />
-                    ) : null}
-                  </View>
-                ) : (
-                  <View style={s.detailSection}>
-                    <Text style={s.itemTitle}>Contributi per squadra</Text>
-                    {m.detail.facts.map((f) => (
-                      <View style={s.matchRow} key={f.clubId}>
-                        <Text style={[s.rowName, s.flex]}>{f.clubName}</Text>
-                        <Text style={s.small}>{f.appearances} presenze</Text>
-                        <Text style={s.rowValue}>{f.values[metric.field] ?? '—'}</Text>
-                      </View>
-                    ))}
-                  </View>
-                )}
+                <StatisticsDetailSummary
+                  key={`${m.detail.id}:${metric.id}:${m.measure}`}
+                  row={m.detail}
+                  metric={metric}
+                  measure={m.measure}
+                  facts={m.detailFacts ?? (m.area === 'teams' ? m.detail.facts : [])}
+                  loading={m.detailLoading ?? false}
+                  error={m.detailError ?? false}
+                  onRetry={() => {
+                    void m.retryDetail?.();
+                  }}
+                  onFixture={(id) => {
+                    m.setDetail(null);
+                    router.push(matchEntryHref(id, { status: 'FT' }));
+                  }}
+                />
                 {m.canExplorePlayers ? (
                   <Pressable
                     style={s.more}
@@ -886,13 +839,6 @@ const s = StyleSheet.create({
     fontSize: 13,
     fontWeight: '700',
   },
-  centerMeta: {
-    color: COLORS.muted,
-    fontSize: 10,
-    marginBottom: 18,
-    marginTop: 5,
-    textAlign: 'center',
-  },
   chip: {
     alignItems: 'center',
     borderColor: SURFACE.border,
@@ -924,16 +870,7 @@ const s = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 5,
   },
-  detailSection: { borderTopColor: SURFACE.rule, borderTopWidth: 1, paddingVertical: 16 },
   detailText: { color: COLORS.muted, fontSize: 10, lineHeight: 20, marginTop: 9 },
-  detailValue: {
-    color: COLORS.text,
-    fontFamily: 'Sora-Bold',
-    fontSize: 36,
-    fontWeight: '800',
-    marginTop: 12,
-    textAlign: 'center',
-  },
   fallback: {
     alignItems: 'center',
     backgroundColor: SURFACE.fallback,
@@ -1000,14 +937,6 @@ const s = StyleSheet.create({
   itemDivider: { borderTopColor: SURFACE.separator, borderTopWidth: 1 },
   itemTitle: { color: COLORS.text, fontFamily: 'Sora-Bold', fontSize: 13, fontWeight: '700' },
   loading: { padding: 40 },
-  matchRow: {
-    alignItems: 'center',
-    borderBottomColor: SURFACE.rule,
-    borderBottomWidth: 1,
-    flexDirection: 'row',
-    gap: 10,
-    paddingVertical: 13,
-  },
   measureRow: { flexDirection: 'row', flexShrink: 1, flexWrap: 'wrap', gap: 5 },
   medal: {
     alignItems: 'center',
@@ -1168,6 +1097,8 @@ const s = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 9,
   },
+  tiedMembers: { flexDirection: 'row', gap: 4, justifyContent: 'flex-start' },
+  tiedPerson: { alignSelf: 'center', width: 38 },
   winner: { flex: 1.08 },
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
 });

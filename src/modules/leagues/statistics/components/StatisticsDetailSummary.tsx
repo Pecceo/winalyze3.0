@@ -2,9 +2,11 @@ import { LinearGradient } from 'expo-linear-gradient';
 import React, { useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 
+import { useLocale } from '@/core/i18n';
 import { Text } from '@/core/theme';
 import { Image } from '@/shared/components/SafeImage';
 
+import { ls } from '../i18n/register';
 import type { StatisticsMetric, StatisticsMeasure } from '../services/statisticsCatalog';
 import { contributionValue, reconcileContributions } from '../services/statisticsContributions';
 import {
@@ -22,6 +24,8 @@ const C = {
   rule: '#203A47',
   fallback: '#193444',
 };
+const tx = (key: string, params?: Record<string, unknown>) =>
+  ls(`explorer.${key}`, undefined, params);
 
 export function StatisticsDetailSummary({
   row,
@@ -42,6 +46,7 @@ export function StatisticsDetailSummary({
   onRetry: () => void;
   onFixture: (id: string) => void;
 }) {
+  const locale = useLocale();
   const [count, setCount] = useState(10);
   const [showZero, setShowZero] = useState(false);
   const comparable = metric.kind === 'percent' || metric.kind === 'rating';
@@ -57,66 +62,68 @@ export function StatisticsDetailSummary({
           <Text style={s.caption}>
             {comparable
               ? metric.kind === 'rating'
-                ? 'VOTO MEDIO'
-                : 'PERCENTUALE'
+                ? tx('detailRating')
+                : tx('detailPercent')
               : measure === 'total'
-                ? 'TOTALE STAGIONE'
+                ? tx('detailSeasonTotal')
                 : measure === 'per90'
-                  ? 'PER 90 MINUTI'
+                  ? tx('detailPer90')
                   : metric.area === 'players'
-                    ? 'PER PRESENZA'
-                    : 'PER PARTITA'}
+                    ? tx('detailAppearance')
+                    : tx('detailMatch')}
           </Text>
-          <Text style={s.position}>{row.rank ? `#${row.rank}` : 'Campione ridotto'}</Text>
+          <Text style={s.position}>{row.rank ? `#${row.rank}` : tx('reducedSample')}</Text>
         </View>
-        <Text style={s.value}>{formatStatistic(row.value, metric, measure)}</Text>
+        <Text style={s.value}>{formatStatistic(row.value, metric, measure, locale)}</Text>
         <View style={s.tiles}>
           {!comparable && measure !== 'average' ? (
             <View style={s.tile}>
               <Text style={s.tileValue}>
-                {average === null ? '—' : formatStatistic(average, metric, 'average')}
+                {average === null ? '—' : formatStatistic(average, metric, 'average', locale)}
               </Text>
               <Text style={s.caption}>
-                {metric.area === 'players' ? 'a presenza' : 'a partita'}
+                {metric.area === 'players' ? tx('detailAppearance') : tx('detailMatch')}
               </Text>
             </View>
           ) : null}
           {!comparable && measure !== 'total' ? (
             <View style={s.tile}>
-              <Text style={s.tileValue}>{formatStatistic(row.total, metric, 'total')}</Text>
-              <Text style={s.caption}>totale</Text>
+              <Text style={s.tileValue}>{formatStatistic(row.total, metric, 'total', locale)}</Text>
+              <Text style={s.caption}>{tx('detailTotal')}</Text>
             </View>
           ) : null}
           <View style={s.tile}>
             <Text style={s.tileValue}>{row.appearances}</Text>
-            <Text style={s.caption}>{metric.area === 'players' ? 'presenze' : 'partite'}</Text>
+            <Text style={s.caption}>
+              {metric.area === 'players' ? tx('appearances') : tx('matchNoun')}
+            </Text>
           </View>
           {metric.denominator ? (
             <View style={s.tile}>
-              <Text style={s.tileValue}>{row.denominator.toLocaleString('it-IT')}</Text>
-              <Text style={s.caption}>tentativi</Text>
+              <Text style={s.tileValue}>{row.denominator.toLocaleString(locale)}</Text>
+              <Text style={s.caption}>{tx('attempts')}</Text>
             </View>
           ) : null}
           {metric.kind === 'rating' ? (
             <View style={s.tile}>
               <Text style={s.tileValue}>{row.denominator}</Text>
-              <Text style={s.caption}>voti disponibili</Text>
+              <Text style={s.caption}>{tx('availableRatings')}</Text>
             </View>
           ) : null}
         </View>
       </LinearGradient>
       <View style={s.section}>
-        <Text style={s.title}>Contributi per partita</Text>
+        <Text style={s.title}>{tx('contributions')}</Text>
         <Text style={s.meta}>
-          {metric.area === 'players' ? row.clubName : 'Avversari della stagione'}
+          {metric.area === 'players' ? row.clubName : tx('seasonOpponents')}
         </Text>
         {loading ? (
-          <ActivityIndicator accessibilityLabel="Caricamento contributi" color={C.accent} />
+          <ActivityIndicator accessibilityLabel={tx('contributionsLoading')} color={C.accent} />
         ) : error ? (
           <View>
-            <Text style={s.notice}>Non è stato possibile caricare le partite.</Text>
+            <Text style={s.notice}>{tx('matchesLoadFailed')}</Text>
             <Pressable accessibilityRole="button" onPress={onRetry} style={s.retry}>
-              <Text style={s.link}>Riprova</Text>
+              <Text style={s.link}>{tx('retry')}</Text>
             </Pressable>
           </View>
         ) : (
@@ -128,24 +135,21 @@ export function StatisticsDetailSummary({
                 onPress={() => setShowZero((v) => !v)}
               >
                 <Text style={s.link}>
-                  {showZero ? 'Mostra solo contributi positivi' : 'Mostra anche le partite a zero'}
+                  {showZero ? tx('showPositiveOnly') : tx('showZeroGames')}
                 </Text>
               </Pressable>
             ) : null}
             {!consistent ? (
               <Text style={s.notice} testID="league.statistics.detail.discrepancy">
-                Il dettaglio disponibile non coincide completamente con il riepilogo stagionale. Il
-                valore in classifica resta invariato.
+                {tx('discrepancy')}
               </Text>
             ) : null}
             {contributions.length ? (
               <Text style={s.meta}>
-                {contributions.length} partite in elenco · {facts.length} partite disponibili
+                {tx('contributionCount', { shown: contributions.length, available: facts.length })}
               </Text>
             ) : (
-              <Text style={s.meta}>
-                Nessun contributo positivo disponibile per questa selezione.
-              </Text>
+              <Text style={s.meta}>{tx('noContributions')}</Text>
             )}
             {contributions.slice(0, count).map((f) => {
               const value = contributionValue(f, metric);
@@ -153,7 +157,7 @@ export function StatisticsDetailSummary({
                 <Pressable
                   key={`${f.fixtureId}:${f.clubId}`}
                   accessibilityRole="button"
-                  accessibilityLabel={`${f.opponent}, ${value === null ? 'dato non disponibile' : value}`}
+                  accessibilityLabel={`${f.opponent}, ${value === null ? tx('unavailableValue') : value}`}
                   style={s.match}
                   onPress={() => {
                     if (f.fixtureId) onFixture(f.fixtureId);
@@ -164,7 +168,7 @@ export function StatisticsDetailSummary({
                       source={{ uri: f.opponentImage }}
                       style={s.logo}
                       contentFit="contain"
-                      accessibilityLabel={`Logo ${f.opponent}`}
+                      accessibilityLabel={tx('logo', { name: f.opponent })}
                     />
                   ) : (
                     <View style={[s.logo, s.fallback]}>
@@ -172,10 +176,10 @@ export function StatisticsDetailSummary({
                     </View>
                   )}
                   <View style={s.name}>
-                    <Text style={s.opponent}>{f.opponent || 'Avversario'}</Text>
+                    <Text style={s.opponent}>{f.opponent || tx('opponent')}</Text>
                     <Text style={s.meta}>
-                      {f.date ? new Date(f.date).toLocaleDateString('it-IT') : ''} ·{' '}
-                      {f.venue === 'home' ? 'Casa' : 'Trasferta'}
+                      {f.date ? new Date(f.date).toLocaleDateString(locale) : ''} ·{' '}
+                      {f.venue === 'home' ? tx('home') : tx('away')}
                     </Text>
                     {metric.area === 'players' ? (
                       <Text style={s.meta}>
@@ -194,6 +198,7 @@ export function StatisticsDetailSummary({
                             metric.kind === 'percent' || metric.kind === 'rating'
                               ? 'average'
                               : 'total',
+                            locale,
                           )}
                     </Text>
                     {metric.denominator && value !== null ? (
@@ -201,7 +206,7 @@ export function StatisticsDetailSummary({
                         {f.values[metric.field]} / {f.values[metric.denominator]}
                       </Text>
                     ) : null}
-                    {value === null ? <Text style={s.meta}>Non disponibile</Text> : null}
+                    {value === null ? <Text style={s.meta}>{tx('unavailable')}</Text> : null}
                   </View>
                 </Pressable>
               );
@@ -212,7 +217,7 @@ export function StatisticsDetailSummary({
                 style={s.retry}
                 onPress={() => setCount((n) => n + 20)}
               >
-                <Text style={s.link}>Mostra altre partite</Text>
+                <Text style={s.link}>{tx('showMoreMatches')}</Text>
               </Pressable>
             ) : null}
           </>

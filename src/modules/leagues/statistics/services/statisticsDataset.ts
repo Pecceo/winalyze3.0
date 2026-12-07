@@ -342,6 +342,7 @@ export function formatStatistic(
   value: number,
   metric: StatisticsMetric,
   measure: StatisticsMeasure,
+  locale = 'it-IT',
 ): string {
   const digits =
     measure === 'total' &&
@@ -350,9 +351,13 @@ export function formatStatistic(
     !metric.field.includes('expected')
       ? 0
       : 2;
-  if (digits && value > 0 && value < 0.01) return '<0,01' + (metric.kind === 'percent' ? '%' : '');
+  if (digits && value > 0 && value < 0.01)
+    return (
+      `<${(0.01).toLocaleString(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` +
+      (metric.kind === 'percent' ? '%' : '')
+    );
   return (
-    value.toLocaleString('it-IT', {
+    value.toLocaleString(locale, {
       minimumFractionDigits: digits,
       maximumFractionDigits: digits,
     }) + (metric.kind === 'percent' ? '%' : '')

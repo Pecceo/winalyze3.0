@@ -10,11 +10,14 @@ import { t } from '@/core/i18n';
 import de from './de.json';
 import en from './en.json';
 import es from './es.json';
+import { explorerCopy } from './explorerCopy';
+import { explorerMetricTitles } from './explorerMetrics';
 import fr from './fr.json';
 import it from './it.json';
 import pt from './pt.json';
 
 export const LEAGUE_STATISTICS_I18N_NAMESPACE = 'leagues.statistics';
+const resources = { it, en, de, fr, es, pt };
 
 let registered = false;
 
@@ -22,12 +25,18 @@ export function registerLeagueStatisticsI18n() {
   if (registered) return;
   try {
     void t('common.vs');
-    i18next.addResourceBundle('it', LEAGUE_STATISTICS_I18N_NAMESPACE, it, true, true);
-    i18next.addResourceBundle('en', LEAGUE_STATISTICS_I18N_NAMESPACE, en, true, true);
-    i18next.addResourceBundle('de', LEAGUE_STATISTICS_I18N_NAMESPACE, de, true, true);
-    i18next.addResourceBundle('fr', LEAGUE_STATISTICS_I18N_NAMESPACE, fr, true, true);
-    i18next.addResourceBundle('es', LEAGUE_STATISTICS_I18N_NAMESPACE, es, true, true);
-    i18next.addResourceBundle('pt', LEAGUE_STATISTICS_I18N_NAMESPACE, pt, true, true);
+    for (const locale of ['it', 'en', 'de', 'fr', 'es', 'pt'] as const) {
+      i18next.addResourceBundle(
+        locale,
+        LEAGUE_STATISTICS_I18N_NAMESPACE,
+        {
+          ...resources[locale],
+          explorer: { ...explorerCopy[locale], metrics: explorerMetricTitles[locale] },
+        },
+        true,
+        true,
+      );
+    }
     registered = true;
   } catch {
     // ignore i18n registration errors

@@ -1,6 +1,7 @@
 import { ThemeProvider } from '@shopify/restyle';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import React from 'react';
+import { AppState } from 'react-native';
 
 import { getLocale, setLocale } from '@/core/i18n';
 import { baseTheme } from '@/core/theme/theme';
@@ -86,7 +87,9 @@ describe('current statistics screen', () => {
     );
     renderScreen();
     expect(screen.queryByTestId('league.statistics.ranking.search')).toBeNull();
-    expect(STATISTICS_CATALOG.some((m) => m.id === 'team_xg' || m.id === 'player_xg')).toBe(false);
+    expect(
+      STATISTICS_CATALOG.some((m) => ['team_xg', 'player_xg', 'player_xa'].includes(m.id)),
+    ).toBe(false);
   });
   it('scrolls the area selector with the catalogue and explains the benchmark on demand', () => {
     mockHook.mockReturnValue(makeModel());
@@ -96,8 +99,10 @@ describe('current statistics screen', () => {
       tree.indexOf('league.statistics.area.teams'),
     );
     expect(tree.indexOf('league.statistics.area.teams')).toBeLessThan(
-      tree.indexOf('league.statistics.catalog.search'),
+      tree.indexOf('league.statistics.group.attack'),
     );
+    expect(screen.queryByTestId('league.statistics.catalog.search')).toBeNull();
+    expect(screen.queryByText('Scegli cosa esplorare')).toBeNull();
     catalogue.unmount();
 
     mockHook.mockReturnValue(
@@ -121,7 +126,7 @@ describe('current statistics screen', () => {
       setLocale('de');
       mockHook.mockReturnValue(makeModel());
       const catalogue = renderScreen();
-      expect(screen.getByText('Statistik auswählen')).toBeTruthy();
+      expect(screen.getByText('19 Kategorien')).toBeTruthy();
       expect(screen.getByText('Erzielte Tore')).toBeTruthy();
       catalogue.unmount();
 
@@ -174,11 +179,10 @@ describe('current statistics screen', () => {
     const view = renderScreen();
     try {
       act(() => setLocale('fr'));
-      expect(screen.getByText('Choisissez une statistique')).toBeTruthy();
-      expect(screen.getByText(/Saison sélectionnée/)).toBeTruthy();
+      expect(screen.getByText('19 catégories')).toBeTruthy();
       expect(screen.getByText('Buts marqués')).toBeTruthy();
       act(() => setLocale('en'));
-      expect(screen.getByText('Choose what to explore')).toBeTruthy();
+      expect(screen.getByText('19 categories')).toBeTruthy();
       expect(screen.getByText('Goals scored')).toBeTruthy();
     } finally {
       view.unmount();
@@ -204,6 +208,111 @@ describe('current statistics screen', () => {
     const strip = screen.getByTestId('league.statistics.filters.clubs');
     expect(strip.props.horizontal).toBe(true);
     expect(strip.props.contentContainerStyle).toMatchObject({ flexWrap: 'nowrap' });
+    const roles = screen.getByTestId('league.statistics.filters.roles');
+    expect(roles.props.horizontal).toBe(true);
+    expect(roles.props.contentContainerStyle).toMatchObject({ flexWrap: 'nowrap' });
+  });
+  it('uses a compact segmented measure selector inside the title card', () => {
+    const model = makeModel({
+      area: 'players',
+      metric: STATISTICS_CATALOG.find((item) => item.id === 'player_goals'),
+    });
+    mockHook.mockReturnValue(model);
+    const view = renderScreen();
+    const tree = JSON.stringify(view.toJSON());
+    expect(tree.indexOf('league.statistics.measure.total')).toBeLessThan(
+      tree.indexOf('league.statistics.filters.toggle'),
+    );
+    expect(screen.getByTestId('league.statistics.measure.total').props.accessibilityState).toEqual({
+      selected: true,
+    });
+    fireEvent.press(screen.getByTestId('league.statistics.measure.average'));
+    fireEvent.press(screen.getByTestId('league.statistics.measure.per90'));
+    expect(model.setMeasure).toHaveBeenNthCalledWith(1, 'average');
+    expect(model.setMeasure).toHaveBeenNthCalledWith(2, 'per90');
+  });
+  it('refreshes only after a top pull is held to completion', () => {
+    jest.useFakeTimers();
+    const model = makeModel({ metric: STATISTICS_CATALOG[0] });
+    mockHook.mockReturnValue(model);
+    const view = renderScreen();
+    const surface = screen.getByTestId('league.statistics.scroll');
+    const start = () =>
+      fireEvent(surface, 'touchStart', { nativeEvent: { pageX: 100, pageY: 100 } });
+    const pull = () => fireEvent(surface, 'touchMove', { nativeEvent: { pageX: 100, pageY: 180 } });
+    try {
+      start();
+      pull();
+      expect(screen.getByTestId('league.statistics.refresh.progress')).toBeTruthy();
+      act(() => jest.advanceTimersByTime(800));
+      expect(model.refresh).not.toHaveBeenCalled();
+      fireEvent(surface, 'touchEnd');
+      act(() => jest.advanceTimersByTime(2000));
+      expect(model.refresh).not.toHaveBeenCalled();
+      start();
+      pull();
+      act(() => jest.advanceTimersByTime(1640));
+      expect(model.refresh).toHaveBeenCalledTimes(1);
+      pull();
+      act(() => jest.advanceTimersByTime(2000));
+      expect(model.refresh).toHaveBeenCalledTimes(1);
+      fireEvent(surface, 'touchEnd');
+      expect(screen.queryByTestId('league.statistics.refresh.progress')).toBeNull();
+      fireEvent(surface, 'accessibilityAction', {
+        nativeEvent: { actionName: 'refreshStatistics' },
+      });
+      expect(model.refresh).toHaveBeenCalledTimes(2);
+    } finally {
+      view.unmount();
+      jest.useRealTimers();
+    }
+  });
+  it('cancels the hold when the pull retreats, the app backgrounds, or the area changes', () => {
+    jest.useFakeTimers();
+    const listeners: Array<(state: string) => void> = [];
+    const appStateSpy = jest
+      .spyOn(AppState, 'addEventListener')
+      .mockImplementation((_event, listener) => {
+        listeners.push(listener as (state: string) => void);
+        return { remove: jest.fn() };
+      });
+    const model = makeModel({ metric: STATISTICS_CATALOG[0] });
+    mockHook.mockReturnValue(model);
+    const view = renderScreen();
+    const surface = screen.getByTestId('league.statistics.scroll');
+    const start = () =>
+      fireEvent(surface, 'touchStart', { nativeEvent: { pageX: 100, pageY: 100 } });
+    const move = (y: number) =>
+      fireEvent(surface, 'touchMove', { nativeEvent: { pageX: 100, pageY: y } });
+    try {
+      start();
+      move(180);
+      act(() => jest.advanceTimersByTime(600));
+      move(130);
+      act(() => jest.advanceTimersByTime(1800));
+      expect(model.refresh).not.toHaveBeenCalled();
+
+      start();
+      move(180);
+      act(() => listeners.forEach((listener) => listener('background')));
+      act(() => jest.advanceTimersByTime(1800));
+      expect(model.refresh).not.toHaveBeenCalled();
+
+      start();
+      move(180);
+      mockHook.mockReturnValue(makeModel({ area: 'players', metric: null }));
+      view.rerender(
+        <ThemeProvider theme={baseTheme}>
+          <StatisticsScreen leagueId="384" seasonId="27895" />
+        </ThemeProvider>,
+      );
+      act(() => jest.advanceTimersByTime(1800));
+      expect(model.refresh).not.toHaveBeenCalled();
+    } finally {
+      view.unmount();
+      appStateSpy.mockRestore();
+      jest.useRealTimers();
+    }
   });
   it('preserves the podium and original positions when searching for a player', () => {
     const match = { ...row, id: '22', name: 'Lautaro', rank: 5, value: 3 };
@@ -220,7 +329,7 @@ describe('current statistics screen', () => {
     expect(
       screen.getByTestId('league.statistics.podium').findAllByProps({ children: 'Inter' }).length,
     ).toBeGreaterThan(0);
-    expect(screen.getByLabelText('5. Lautaro, 3')).toBeTruthy();
+    expect(screen.getByLabelText('#5. Lautaro, 3')).toBeTruthy();
   });
   it('does not open a zero-valued podium because of an unranked nonzero row', () => {
     const ranked = { ...row, value: 0 };
@@ -261,6 +370,7 @@ describe('current statistics screen', () => {
     );
     renderScreen();
     expect(screen.getByText('Contributi per partita')).toBeTruthy();
+    expect(screen.getByText(/Gol fatti ·/)).toBeTruthy();
     expect(screen.getByText('Roma')).toBeTruthy();
     expect(screen.getByLabelText('Logo Roma')).toBeTruthy();
     expect(screen.queryByText('Come si calcola')).toBeNull();
@@ -309,15 +419,18 @@ describe('current statistics screen', () => {
     const model = makeModel({ area: 'players', error: true });
     mockHook.mockReturnValue(model);
     renderScreen();
-    expect(screen.getByText('27 categorie')).toBeTruthy();
+    expect(screen.getByText('26 categorie')).toBeTruthy();
+    expect(screen.queryByTestId('league.statistics.metric.player_xa')).toBeNull();
     fireEvent.press(screen.getByTestId('league.statistics.metric.player_assists'));
     expect(model.selectMetric).toHaveBeenCalledWith('player_assists');
     expect(screen.queryByText(/certificat/i)).toBeNull();
   });
-  it('searches collapsed groups and keeps missing-data categories clickable', () => {
-    const model = makeModel({ catalogSearch: 'possesso' });
+  it('opens collapsed macro groups without a catalogue search bar', () => {
+    const model = makeModel();
     mockHook.mockReturnValue(model);
     renderScreen();
+    expect(screen.queryByTestId('league.statistics.catalog.search')).toBeNull();
+    fireEvent.press(screen.getByTestId('league.statistics.group.play'));
     fireEvent.press(screen.getByTestId('league.statistics.metric.team_possession'));
     expect(model.selectMetric).toHaveBeenCalledWith('team_possession');
   });

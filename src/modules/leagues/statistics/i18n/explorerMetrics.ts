@@ -162,14 +162,6 @@ const titles: Record<string, [string, string, string, string, string, string]> =
     'Regates completados',
     'Dribles certos',
   ],
-  player_xa: [
-    'Assist attesi (xA)',
-    'Expected assists (xA)',
-    'Erwartete Vorlagen (xA)',
-    'Passes décisives attendues (xA)',
-    'Asistencias esperadas (xA)',
-    'Assistências esperadas (xA)',
-  ],
   player_tackles: ['Contrasti', 'Tackles', 'Zweikämpfe', 'Tacles', 'Entradas', 'Desarmes'],
   player_interceptions: [
     'Intercetti',

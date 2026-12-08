@@ -210,6 +210,14 @@ const copy: Record<string, Six> = {
   club: ['SQUADRA', 'TEAM', 'TEAM', 'ÉQUIPE', 'EQUIPO', 'EQUIPA'],
   refresh: ['Aggiorna', 'Refresh', 'Aktualisieren', 'Actualiser', 'Actualizar', 'Atualizar'],
   checking: ['Controllo…', 'Checking…', 'Prüfe…', 'Vérification…', 'Comprobando…', 'A verificar…'],
+  holdToRefresh: [
+    'Tieni per aggiornare',
+    'Hold to refresh',
+    'Zum Aktualisieren halten',
+    'Maintenir pour actualiser',
+    'Mantén para actualizar',
+    'Mantenha para atualizar',
+  ],
   refreshA11y: [
     'Aggiorna statistiche',
     'Refresh statistics',
@@ -560,6 +568,22 @@ const copy: Record<string, Six> = {
     'Échantillon : {{observed}}/{{required}}',
     'Muestra: {{observed}}/{{required}}',
     'Amostra: {{observed}}/{{required}}',
+  ],
+  smallSampleMinutes: [
+    'Minuti: {{observed}}/{{required}}',
+    'Minutes: {{observed}}/{{required}}',
+    'Minuten: {{observed}}/{{required}}',
+    'Minutes : {{observed}}/{{required}}',
+    'Minutos: {{observed}}/{{required}}',
+    'Minutos: {{observed}}/{{required}}',
+  ],
+  smallSampleRatings: [
+    'Voti: {{observed}}/{{required}}',
+    'Ratings: {{observed}}/{{required}}',
+    'Bewertungen: {{observed}}/{{required}}',
+    'Notes : {{observed}}/{{required}}',
+    'Valoraciones: {{observed}}/{{required}}',
+    'Notas: {{observed}}/{{required}}',
   ],
   perMatchAbbrev: [
     '{{value}}/gara',

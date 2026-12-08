@@ -5,6 +5,7 @@ import {
   type StatisticsMetric,
   type StatisticsMeasure,
 } from './statisticsCatalog';
+import { rankWithTieBreakers } from './statisticsTieBreakers';
 
 export type StatisticsFact = {
   id: string;
@@ -27,9 +28,11 @@ export type TeamSchedule = {
   scheduled: number;
   completed: number;
   teams: Record<string, { all: number; home: number; away: number }>;
+  completedTeams?: Record<string, number>;
 };
 export type StatisticsDataset = {
   facts: StatisticsFact[];
+  matchFacts?: StatisticsFact[];
   loadedAt: string;
   schedule?: TeamSchedule;
 };
@@ -41,6 +44,11 @@ export type StatisticsRow = Omit<StatisticsFact, 'values'> & {
   observations: number;
   expectedObservations: number;
   requiredMatches: number;
+  sampleRequirement?: {
+    observed: number;
+    required: number;
+    kind: 'matches' | 'minutes' | 'ratings';
+  };
   facts: StatisticsFact[];
 };
 type Raw = Record<string, unknown>;
@@ -64,6 +72,45 @@ const PLAYER_FIELDS = [
       .filter((f) => f !== 'goal_assist'),
   ),
 ];
+const matchColumn = (field: string) =>
+  field === 'rating_avg'
+    ? 'rating'
+    : field === 'total_minutes_played'
+      ? 'minutes_played'
+      : field.replace(/^total_/, '');
+const MATCH_COLUMNS = [
+  ...new Set(PLAYER_FIELDS.map(matchColumn).concat('rating', 'minutes_played')),
+];
+
+function playerRankingFactsFromRows(
+  rows: readonly Raw[],
+  aggregateFacts: readonly StatisticsFact[],
+): StatisticsFact[] {
+  const identities = new Map(aggregateFacts.map((fact) => [`${fact.id}:${fact.clubId}`, fact]));
+  return rows.flatMap((row) => {
+    const identity = identities.get(`${row.player_id}:${row.player_team_id}`);
+    const minutes = numeric(row.minutes_played);
+    if (!identity || minutes === null || minutes <= 0) return [];
+    const values: Record<string, number | null> = {};
+    PLAYER_FIELDS.forEach((field) => {
+      values[field] = numeric(row[matchColumn(field)]);
+    });
+    values.goal_assist =
+      numeric(row.goals) !== null && numeric(row.assists) !== null
+        ? Number(row.goals) + Number(row.assists)
+        : null;
+    values.rating_weight = numeric(row.rating) === null ? 0 : 1;
+    return [
+      {
+        ...identity,
+        appearances: 1,
+        minutes,
+        values,
+        fixtureId: text(row.fixture_id),
+      },
+    ];
+  });
+}
 
 export function teamFactsFromRows(rows: readonly Raw[]): StatisticsFact[] {
   return rows
@@ -169,70 +216,98 @@ export async function fetchStatisticsDataset(
     rows.push(...page);
     if (page.length < 1000) break;
   }
-  const schedule: TeamSchedule = {
-    scheduled: rows.length,
-    completed: rows.filter((row) => ['FT', 'AET', 'FTP', 'PEN'].includes(text(row.status))).length,
-    teams: {},
-  };
-  if (area === 'teams')
-    rows.forEach((row) => {
-      (['home', 'away'] as const).forEach((venue) => {
-        const id = text(row[`${venue}_team_id`]);
-        if (!id) return;
-        const counts = schedule.teams[id] ?? { all: 0, home: 0, away: 0 };
-        counts.all++;
-        counts[venue]++;
-        schedule.teams[id] = counts;
-      });
-    });
-  // Weight ratings by actual rated matches, including single-club players.
+  const completedStatuses = ['FT', 'AET', 'FTP', 'PEN'];
+  const completedFixtures: Raw[] =
+    area === 'teams' ? rows.filter((row) => completedStatuses.includes(text(row.status))) : [];
+  const playerFixtures: Raw[] = [];
   if (area === 'players') {
-    if (rows.some((row) => numeric(row.rating_avg) !== null)) {
-      const ratings = new Map<string, { sum: number; count: number }>();
-      const ids = [...new Set(rows.map((row) => Number(row.player_id)))];
-      // Bound the indexed player scan as well as each response page. A season
-      // filter on the joined fixture alone can scan the entire match-stat table.
-      for (let batch = 0; batch < ids.length; batch += 50) {
-        for (let offset = 0; ; offset += 1000) {
-          const request = client
-            .from('player_stats_match')
-            .select(
-              'player_id,player_team_id,fixture_id,rating,fixture:fixtures!inner(league_id,season_id,status)',
-            )
-            .in('player_id', ids.slice(batch, batch + 50))
-            .eq('fixture.league_id', Number(leagueId))
-            .eq('fixture.season_id', Number(seasonId))
-            .in('fixture.status', ['FT', 'AET', 'FTP', 'PEN'])
-            .not('rating', 'is', null)
-            .order('fixture_id')
-            .order('player_id')
-            .range(offset, offset + 999);
-          const { data, error } = await (signal ? request.abortSignal(signal) : request);
-          if (error) throw new Error(error.message);
-          const page = (data ?? []) as unknown as Raw[];
-          page.forEach((row) => {
-            const rating = numeric(row.rating);
-            if (rating === null) return;
-            const key = `${row.player_id}:${row.player_team_id}`;
-            const value = ratings.get(key) ?? { sum: 0, count: 0 };
-            value.sum += rating;
-            value.count++;
-            ratings.set(key, value);
-          });
-          if (page.length < 1000) break;
-        }
+    for (let offset = 0; ; offset += 1000) {
+      const request = client
+        .from('fixtures')
+        .select('id,status,home_team_id,away_team_id')
+        .eq('league_id', Number(leagueId))
+        .eq('season_id', Number(seasonId))
+        .order('id')
+        .range(offset, offset + 999);
+      const { data, error } = await (signal ? request.abortSignal(signal) : request);
+      if (error) throw new Error(error.message);
+      const page = (data ?? []) as unknown as Raw[];
+      playerFixtures.push(...page);
+      if (page.length < 1000) break;
+    }
+    completedFixtures.push(
+      ...playerFixtures.filter((row) => completedStatuses.includes(text(row.status))),
+    );
+  }
+  const schedule: TeamSchedule = {
+    scheduled: area === 'teams' ? rows.length : playerFixtures.length,
+    completed: completedFixtures.length,
+    teams: {},
+    ...(area === 'players' ? { completedTeams: {} } : {}),
+  };
+  (area === 'teams' ? rows : playerFixtures).forEach((row) => {
+    (['home', 'away'] as const).forEach((venue) => {
+      const id = text(row[`${venue}_team_id`]);
+      if (!id) return;
+      const counts = schedule.teams[id] ?? { all: 0, home: 0, away: 0 };
+      counts.all++;
+      counts[venue]++;
+      schedule.teams[id] = counts;
+      if (schedule.completedTeams) {
+        schedule.completedTeams[id] =
+          (schedule.completedTeams[id] ?? 0) +
+          (completedStatuses.includes(text(row.status)) ? 1 : 0);
       }
+    });
+  });
+  let matchFacts: StatisticsFact[] | undefined;
+  if (area === 'players') {
+    const matchRows: Raw[] = [];
+    const fixtureIds = completedFixtures.map((row) => Number(row.id)).filter(Number.isSafeInteger);
+    // fixture_id is indexed. Batch the league's completed fixtures and page
+    // every response; never rely on the Data API's implicit row cap.
+    for (let batch = 0; batch < fixtureIds.length; batch += 50) {
+      const ids = fixtureIds.slice(batch, batch + 50);
+      for (let offset = 0; ; offset += 1000) {
+        const request = client
+          .from('player_stats_match')
+          .select(`fixture_id,player_id,player_team_id,${MATCH_COLUMNS.join(',')}`)
+          .in('fixture_id', ids)
+          .order('fixture_id')
+          .order('player_id')
+          .range(offset, offset + 999);
+        const { data, error } = await (signal ? request.abortSignal(signal) : request);
+        if (error) throw new Error(error.message);
+        const page = (data ?? []) as unknown as Raw[];
+        matchRows.push(...page);
+        if (page.length < 1000) break;
+      }
+    }
+    // Preserve the existing rating contract: one vote per rated match, by
+    // player and historical club. Never average pre-rounded club averages.
+    const ratings = new Map<string, { sum: number; count: number }>();
+    matchRows.forEach((row) => {
+      const rating = numeric(row.rating);
+      if (rating === null) return;
+      const key = `${row.player_id}:${row.player_team_id}`;
+      const value = ratings.get(key) ?? { sum: 0, count: 0 };
+      value.sum += rating;
+      value.count++;
+      ratings.set(key, value);
+    });
+    if (rows.some((row) => numeric(row.rating_avg) !== null))
       rows.forEach((row) => {
         const rating = ratings.get(`${row.player_id}:${row.team_id}`);
         row.rating_avg = rating ? rating.sum / rating.count : null;
         row.rating_weight = rating?.count ?? 0;
       });
-    }
+    matchFacts = playerRankingFactsFromRows(matchRows, playerFactsFromRows(rows));
   }
   return {
     facts: area === 'teams' ? teamFactsFromRows(rows) : playerFactsFromRows(rows),
+    ...(matchFacts ? { matchFacts } : {}),
     loadedAt: new Date().toISOString(),
-    ...(area === 'teams' ? { schedule } : {}),
+    schedule,
   };
 }
 
@@ -244,7 +319,21 @@ export function rankStatistics(
   filters: { venue?: string; club?: string; role?: string } = {},
   schedule?: TeamSchedule,
   includeZero = false,
+  matchFacts: readonly StatisticsFact[] = [],
 ): StatisticsRow[] {
+  const completedGames =
+    metric.area === 'players'
+      ? Object.values(schedule?.completedTeams ?? schedule?.teams ?? {})
+          .map((team) => (typeof team === 'number' ? team : team.all))
+          .sort((a, b) => a - b)
+      : [];
+  const middle = Math.floor(completedGames.length / 2);
+  const leagueProgress = completedGames.length
+    ? completedGames.length % 2
+      ? completedGames[middle]!
+      : (completedGames[middle - 1]! + completedGames[middle]!) / 2
+    : 0;
+  const playerMinimum = leagueProgress > 0 ? Math.max(3, Math.ceil(leagueProgress * 0.25)) : 0;
   const groups = new Map<string, StatisticsFact[]>();
   facts.forEach((fact) => {
     if (metric.id === 'player_saves' && fact.role !== 24) return;
@@ -301,6 +390,18 @@ export function rankStatistics(
       schedule.scheduled > 0
         ? Math.max(3, Math.ceil((expectedCount * schedule.completed) / (5 * schedule.scheduled)))
         : 0;
+    const sampleRequirement: StatisticsRow['sampleRequirement'] =
+      requiredMatches > 0
+        ? { observed: appearances, required: requiredMatches, kind: 'matches' }
+        : metric.area === 'players' && playerMinimum > 0 && metric.kind !== 'percent'
+          ? metric.kind === 'rating'
+            ? { observed: denominator, required: playerMinimum, kind: 'ratings' }
+            : measure === 'per90'
+              ? { observed: minutes, required: playerMinimum * 45, kind: 'minutes' }
+              : measure === 'average'
+                ? { observed: appearances, required: playerMinimum, kind: 'matches' }
+                : undefined
+          : undefined;
     result.push({
       ...identity,
       appearances,
@@ -315,27 +416,12 @@ export function rankStatistics(
       ),
       expectedObservations: list.reduce((n, f) => n + f.appearances, 0),
       requiredMatches,
+      ...(sampleRequirement ? { sampleRequirement } : {}),
       facts: list,
       clubName: [...new Set(list.map((f) => f.clubName).filter(Boolean))].join(' · '),
     });
   });
-  result.sort(
-    (a, b) =>
-      Number(b.appearances >= b.requiredMatches) - Number(a.appearances >= a.requiredMatches) ||
-      (direction === 'desc' ? b.value - a.value : a.value - b.value) ||
-      a.name.localeCompare(b.name) ||
-      a.id.localeCompare(b.id),
-  );
-  result.forEach((row, i) => {
-    const previous = result[i - 1];
-    row.rank =
-      row.appearances < row.requiredMatches
-        ? 0
-        : previous && row.value === previous.value
-          ? previous.rank
-          : i + 1;
-  });
-  return result;
+  return rankWithTieBreakers(result, metric, measure, direction, matchFacts);
 }
 
 export function formatStatistic(

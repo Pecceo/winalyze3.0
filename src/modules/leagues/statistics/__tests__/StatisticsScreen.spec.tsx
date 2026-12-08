@@ -329,7 +329,7 @@ describe('current statistics screen', () => {
     expect(
       screen.getByTestId('league.statistics.podium').findAllByProps({ children: 'Inter' }).length,
     ).toBeGreaterThan(0);
-    expect(screen.getByLabelText('5. Lautaro, 3')).toBeTruthy();
+    expect(screen.getByLabelText('#5. Lautaro, 3')).toBeTruthy();
   });
   it('does not open a zero-valued podium because of an unranked nonzero row', () => {
     const ranked = { ...row, value: 0 };

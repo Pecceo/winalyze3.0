@@ -569,6 +569,22 @@ const copy: Record<string, Six> = {
     'Muestra: {{observed}}/{{required}}',
     'Amostra: {{observed}}/{{required}}',
   ],
+  smallSampleMinutes: [
+    'Minuti: {{observed}}/{{required}}',
+    'Minutes: {{observed}}/{{required}}',
+    'Minuten: {{observed}}/{{required}}',
+    'Minutes : {{observed}}/{{required}}',
+    'Minutos: {{observed}}/{{required}}',
+    'Minutos: {{observed}}/{{required}}',
+  ],
+  smallSampleRatings: [
+    'Voti: {{observed}}/{{required}}',
+    'Ratings: {{observed}}/{{required}}',
+    'Bewertungen: {{observed}}/{{required}}',
+    'Notes : {{observed}}/{{required}}',
+    'Valoraciones: {{observed}}/{{required}}',
+    'Notas: {{observed}}/{{required}}',
+  ],
   perMatchAbbrev: [
     '{{value}}/gara',
     '{{value}}/match',

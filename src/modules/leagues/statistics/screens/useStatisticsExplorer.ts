@@ -99,22 +99,49 @@ export function useStatisticsExplorer(leagueId: string, seasonId: string) {
             },
             dataset?.schedule,
             true,
+            dataset?.matchFacts,
           )
         : [],
-    [facts, metric, measure, direction, venue, club, role, area, dataset?.schedule],
+    [
+      facts,
+      metric,
+      measure,
+      direction,
+      venue,
+      club,
+      role,
+      area,
+      dataset?.schedule,
+      dataset?.matchFacts,
+    ],
   );
-  const rows = useMemo(() => {
-    const positive = populationRows.filter((row) => row.value > 0).map((row) => ({ ...row }));
-    positive.forEach((row, i) => {
-      row.rank =
-        row.appearances < row.requiredMatches
-          ? 0
-          : i > 0 && positive[i - 1]?.value === row.value
-            ? positive[i - 1]!.rank
-            : i + 1;
-    });
-    return positive;
-  }, [populationRows]);
+  const rows = useMemo(
+    () =>
+      metric
+        ? rankStatistics(
+            facts ?? [],
+            metric,
+            measure,
+            direction,
+            { venue: area === 'teams' ? venue : 'all', club, role },
+            dataset?.schedule,
+            false,
+            dataset?.matchFacts,
+          )
+        : [],
+    [
+      facts,
+      metric,
+      measure,
+      direction,
+      venue,
+      club,
+      role,
+      area,
+      dataset?.schedule,
+      dataset?.matchFacts,
+    ],
+  );
   const missingMatches = useMemo(() => {
     const term = search.trim().toLocaleLowerCase();
     if (!term || area !== 'players' || !metric) return [];
@@ -202,8 +229,12 @@ export function useStatisticsExplorer(leagueId: string, seasonId: string) {
       if (scopeRef.current !== expectedScope) return;
       if (!dataset) setApplied({ scope, data });
       else if (
-        JSON.stringify({ facts: dataset.facts, schedule: dataset.schedule }) ===
-        JSON.stringify({ facts: data.facts, schedule: data.schedule })
+        JSON.stringify({
+          facts: dataset.facts,
+          matchFacts: dataset.matchFacts,
+          schedule: dataset.schedule,
+        }) ===
+        JSON.stringify({ facts: data.facts, matchFacts: data.matchFacts, schedule: data.schedule })
       ) {
         setPending(null);
         setUpdatesCurrent(true);

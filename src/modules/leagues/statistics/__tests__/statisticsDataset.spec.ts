@@ -175,7 +175,10 @@ describe('full statistics data without certification gates', () => {
     expect(facts[0]?.values.goal_assist).toBeNull();
   });
   it('reads past the API row cap and rejects a failed page atomically', async () => {
-    const responses = [
+    let responses: Array<{
+      data: Array<Record<string, unknown>> | null;
+      error: { message: string } | null;
+    }> = [
       {
         data: Array.from({ length: 1000 }, (_, i) => ({
           player_id: i + 1,
@@ -187,56 +190,153 @@ describe('full statistics data without certification gates', () => {
       },
       { data: [{ player_id: 1001, team_id: 1, matches_played: 1, total_goals: 2 }], error: null },
     ];
-    const range = jest.fn().mockImplementation(() => Promise.resolve(responses.shift()));
-    const builder = {
-      select: jest.fn().mockReturnThis(),
-      eq: jest.fn().mockReturnThis(),
-      order: jest.fn().mockReturnThis(),
-      range,
-    };
-    (getSupabaseClient as jest.Mock).mockReturnValue({ from: () => builder });
+    const calls: Array<[string, number, number]> = [];
+    (getSupabaseClient as jest.Mock).mockReturnValue({
+      from: (table: string) => ({
+        select() {
+          return this;
+        },
+        eq() {
+          return this;
+        },
+        in() {
+          return this;
+        },
+        order() {
+          return this;
+        },
+        range(start: number, end: number) {
+          calls.push([table, start, end]);
+          return Promise.resolve(
+            table === 'player_general_stats' ? responses.shift() : { data: [], error: null },
+          );
+        },
+      }),
+    });
     expect((await fetchStatisticsDataset('players', '384', '27895')).facts).toHaveLength(1001);
-    expect(range.mock.calls).toEqual([
-      [0, 999],
-      [1000, 1999],
+    expect(calls).toEqual([
+      ['player_general_stats', 0, 999],
+      ['player_general_stats', 1000, 1999],
+      ['fixtures', 0, 999],
     ]);
-    range
-      .mockResolvedValueOnce({ data: Array(1000).fill({}), error: null })
-      .mockResolvedValueOnce({ data: null, error: { message: 'failure page 2' } });
+    responses = [
+      { data: Array(1000).fill({}), error: null },
+      { data: null, error: { message: 'failure page 2' } },
+    ];
     await expect(fetchStatisticsDataset('players', '384', '27895')).rejects.toThrow(
       'failure page 2',
     );
   });
-  it('bounds rating scans by disjoint player batches and rejects an incomplete acquisition', async () => {
-    const sources = Array.from({ length: 51 }, (_, i) => ({
-      player_id: i + 1,
-      team_id: 1,
-      matches_played: 10,
-      rating_avg: 7,
+  it('bounds fixture-indexed match scans and rejects an incomplete acquisition', async () => {
+    const fixtures = Array.from({ length: 51 }, (_, i) => ({
+      id: i + 1,
+      status: 'FT',
+      home_team_id: 10,
+      away_team_id: 20,
     }));
-    const range = jest
-      .fn()
-      .mockResolvedValueOnce({ data: sources, error: null })
-      .mockResolvedValueOnce({
-        data: [{ player_id: 1, player_team_id: 1, rating: 7 }],
-        error: null,
-      })
-      .mockResolvedValueOnce({ data: null, error: { message: 'rating batch failed' } });
-    const builder = {
-      select: jest.fn().mockReturnThis(),
-      eq: jest.fn().mockReturnThis(),
-      in: jest.fn().mockReturnThis(),
-      not: jest.fn().mockReturnThis(),
-      order: jest.fn().mockReturnThis(),
-      range,
-    };
-    (getSupabaseClient as jest.Mock).mockReturnValue({ from: () => builder });
+    const batches: number[][] = [];
+    let matchRequest = 0;
+    (getSupabaseClient as jest.Mock).mockReturnValue({
+      from: (table: string) => ({
+        select() {
+          return this;
+        },
+        eq() {
+          return this;
+        },
+        in(field: string, ids: number[]) {
+          if (table === 'player_stats_match' && field === 'fixture_id') batches.push(ids);
+          return this;
+        },
+        order() {
+          return this;
+        },
+        range() {
+          if (table === 'player_general_stats')
+            return Promise.resolve({
+              data: [{ player_id: 1, team_id: 10, matches_played: 1 }],
+              error: null,
+            });
+          if (table === 'fixtures') return Promise.resolve({ data: fixtures, error: null });
+          matchRequest++;
+          return Promise.resolve(
+            matchRequest === 1
+              ? {
+                  data: [
+                    {
+                      fixture_id: 1,
+                      player_id: 1,
+                      player_team_id: 10,
+                      minutes_played: 90,
+                      rating: 7,
+                    },
+                  ],
+                  error: null,
+                }
+              : { data: null, error: { message: 'match batch failed' } },
+          );
+        },
+      }),
+    });
     await expect(fetchStatisticsDataset('players', '384', '27895')).rejects.toThrow(
-      'rating batch failed',
+      'match batch failed',
     );
-    const batches = builder.in.mock.calls
-      .filter(([field]) => field === 'player_id')
-      .map(([, ids]) => ids);
     expect(batches).toEqual([Array.from({ length: 50 }, (_, i) => i + 1), [51]]);
+  });
+  it('uses the bounded match read to weight ratings without exposing absent season ratings', async () => {
+    let hasSeasonRating = true;
+    (getSupabaseClient as jest.Mock).mockReturnValue({
+      from: (table: string) => ({
+        select() {
+          return this;
+        },
+        eq() {
+          return this;
+        },
+        in() {
+          return this;
+        },
+        order() {
+          return this;
+        },
+        range() {
+          if (table === 'player_general_stats')
+            return Promise.resolve({
+              data: [
+                {
+                  player_id: 1,
+                  team_id: 10,
+                  matches_played: 2,
+                  total_minutes_played: 180,
+                  rating_avg: hasSeasonRating ? 7 : null,
+                },
+              ],
+              error: null,
+            });
+          if (table === 'fixtures')
+            return Promise.resolve({
+              data: [
+                { id: 1, status: 'FT', home_team_id: 10, away_team_id: 20 },
+                { id: 2, status: 'FT', home_team_id: 20, away_team_id: 10 },
+              ],
+              error: null,
+            });
+          return Promise.resolve({
+            data: [
+              { fixture_id: 1, player_id: 1, player_team_id: 10, minutes_played: 90, rating: 6 },
+              { fixture_id: 2, player_id: 1, player_team_id: 10, minutes_played: 90, rating: 8 },
+            ],
+            error: null,
+          });
+        },
+      }),
+    });
+    const data = await fetchStatisticsDataset('players', '384', '27895');
+    expect(data.facts[0]?.values).toMatchObject({ rating_avg: 7, rating_weight: 2 });
+    expect(data.matchFacts).toHaveLength(2);
+    hasSeasonRating = false;
+    expect(
+      (await fetchStatisticsDataset('players', '384', '27895')).facts[0]?.values.rating_avg,
+    ).toBeNull();
   });
 });

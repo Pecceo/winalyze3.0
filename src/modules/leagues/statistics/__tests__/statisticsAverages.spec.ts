@@ -45,9 +45,12 @@ describe('averages across the complete catalogue', () => {
         const visible = rankStatistics(facts, m, measure, m.direction);
         expect(all).toHaveLength(3);
         expect(visible).toHaveLength(2);
-        expect(visible.map((r) => r.rank).sort()).toEqual(
-          visible[0]?.value === visible[1]?.value ? [1, 1] : [1, 2],
-        );
+        expect(visible[0]?.rank).toBe(1);
+        if (visible[0]?.value === visible[1]?.value) {
+          expect([1, 2]).toContain(visible[1]?.rank);
+        } else {
+          expect(visible[1]?.rank).toBe(2);
+        }
         const expected = m.denominator
           ? (100 * 10) / 24
           : m.kind === 'rating'

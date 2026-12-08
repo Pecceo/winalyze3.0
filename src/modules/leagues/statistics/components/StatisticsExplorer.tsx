@@ -796,7 +796,7 @@ export function StatisticsExplorer({
                     onPress={() => m.setDetail(row)}
                     testID={`league.statistics.row.${row.id}`}
                     style={s.tableRow}
-                    accessibilityLabel={`${row.rank}. ${row.name}, ${rowValue(row)}`}
+                    accessibilityLabel={`${row.rank ? `#${row.rank}` : tx('reducedSample')}. ${row.name}, ${rowValue(row)}`}
                   >
                     <Text style={s.rank}>{row.rank || '—'}</Text>
                     <Portrait row={row} />
@@ -807,11 +807,19 @@ export function StatisticsExplorer({
                     <View style={s.rowNumbers}>
                       <Text style={s.rowValue}>{rowValue(row)}</Text>
                       <Text style={s.rowMeta}>
-                        {row.requiredMatches > row.appearances
-                          ? tx('smallSample', {
-                              observed: row.appearances,
-                              required: row.requiredMatches,
-                            })
+                        {row.sampleRequirement &&
+                        row.sampleRequirement.observed < row.sampleRequirement.required
+                          ? tx(
+                              row.sampleRequirement.kind === 'minutes'
+                                ? 'smallSampleMinutes'
+                                : row.sampleRequirement.kind === 'ratings'
+                                  ? 'smallSampleRatings'
+                                  : 'smallSample',
+                              {
+                                observed: row.sampleRequirement.observed,
+                                required: row.sampleRequirement.required,
+                              },
+                            )
                           : m.measure === 'total'
                             ? tx(m.area === 'teams' ? 'perMatchAbbrev' : 'perAppearanceAbbrev', {
                                 value: formatStatistic(

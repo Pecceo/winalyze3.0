@@ -1,9 +1,11 @@
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
-import React, { useState } from 'react';
+import React, { useCallback, useContext, useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
+  AppState,
+  type GestureResponderEvent,
   Modal,
   Pressable,
   ScrollView,
@@ -11,12 +13,22 @@ import {
   TextInput,
   View,
 } from 'react-native';
-import Animated from 'react-native-reanimated';
+import Animated, {
+  useAnimatedReaction,
+  useAnimatedScrollHandler,
+  useComposedEventHandler,
+} from 'react-native-reanimated';
+import { Circle, Svg } from 'react-native-svg';
+import { scheduleOnRN } from 'react-native-worklets';
 
 import { useLocale } from '@/core/i18n';
 import { Text } from '@/core/theme';
 import { Image } from '@/shared/components/SafeImage';
-import { useLeagueTabScroll } from '@/shared/hooks/useLeagueTabScroll';
+import {
+  LeagueTabScrollContext,
+  useLeagueTabScroll,
+  type LeagueScrollEventContext,
+} from '@/shared/hooks/useLeagueTabScroll';
 import { matchEntryHref } from '@/shared/navigation/detailRoutes';
 
 import { ls } from '../i18n/register';
@@ -64,11 +76,16 @@ const SURFACE = {
   selected: '#14343E',
   greenGlow: '#00E58A28',
   medalText: '#15212A',
+  measureSwitchBg: '#071824',
+  measureSelectedBg: '#174650',
+  refreshOverlayBg: '#112B38',
 };
 const INK = '#071321';
 const GREEN = '#37D6C4';
 const COLORS = { text: '#F3F7FA', muted: '#ACBAC7', line: '#29434F', panel: '#091E29' };
 const medal = { 1: '#E8BA36', 2: '#B5C4D0', 3: '#C4873F' } as Record<number, string>;
+const REFRESH_PULL_PX = 72;
+const REFRESH_HOLD_MS = 1600;
 const tx = (key: string, params?: Record<string, unknown>) =>
   ls(`explorer.${key}`, undefined, params);
 
@@ -180,21 +197,117 @@ export function StatisticsExplorer({
   seasonLabel: string;
 }) {
   const locale = useLocale();
+  const header = useContext(LeagueTabScrollContext);
   const scroll = useLeagueTabScroll();
   const [expanded, setExpanded] = useState<Record<string, boolean>>({ attack: true });
   const [benchmarkInfoVisible, setBenchmarkInfoVisible] = useState(false);
-  const metrics = STATISTICS_CATALOG.filter((metric) => metric.area === m.area);
-  const normalized = (v: string) =>
-    v
-      .toLocaleLowerCase()
-      .normalize('NFD')
-      .replace(/[\u0300-\u036f]/g, '');
-  const metricTitle = (item: StatisticsMetric) => tx(`metrics.${item.id}`);
-  const matching = metrics.filter((metric) =>
-    normalized(`${metricTitle(metric)} ${metric.title} ${metric.description}`).includes(
-      normalized(m.catalogSearch.trim()),
-    ),
+  const [holdingRefresh, setHoldingRefresh] = useState(false);
+  const [holdProgress, setHoldProgress] = useState(0);
+  const refreshAction = useRef(m.refresh);
+  refreshAction.current = m.refresh;
+  const touchStart = useRef<{ x: number; y: number; atTop: boolean } | null>(null);
+  const atTop = useRef(true);
+  const holdTimer = useRef<ReturnType<typeof setInterval> | null>(null);
+  const holdCompleted = useRef(false);
+  const clearHold = useCallback(() => {
+    if (holdTimer.current) clearInterval(holdTimer.current);
+    holdTimer.current = null;
+    setHoldingRefresh(false);
+    setHoldProgress(0);
+  }, []);
+  const cancelGesture = useCallback(() => {
+    touchStart.current = null;
+    holdCompleted.current = false;
+    clearHold();
+  }, [clearHold]);
+  useEffect(
+    () => () => {
+      if (holdTimer.current) clearInterval(holdTimer.current);
+    },
+    [],
   );
+  useEffect(() => {
+    cancelGesture();
+  }, [m.area, m.metric?.id, seasonLabel, cancelGesture]);
+  useEffect(() => {
+    const subscription = AppState.addEventListener('change', (state) => {
+      if (state !== 'active') cancelGesture();
+    });
+    return () => subscription?.remove();
+  }, [cancelGesture]);
+  useAnimatedReaction(
+    () => header?.focused.value ?? true,
+    (focused, previous) => {
+      if (previous !== null && !focused) scheduleOnRN(cancelGesture);
+    },
+    [header, cancelGesture],
+  );
+  const updateAtTop = useCallback(
+    (value: boolean) => {
+      atTop.current = value;
+      if (!value && holdTimer.current) cancelGesture();
+    },
+    [cancelGesture],
+  );
+  const pullScroll = useAnimatedScrollHandler<LeagueScrollEventContext & { top?: boolean }>({
+    onScroll: (event, context) => {
+      const top = event.contentOffset.y <= 1 && (!header || header.progress.value < 0.08);
+      if (context.top !== top) {
+        context.top = top;
+        scheduleOnRN(updateAtTop, top);
+      }
+    },
+  });
+  const onScroll = useComposedEventHandler([scroll.onScroll ?? null, pullScroll]);
+  const onTouchStart = (event: GestureResponderEvent) => {
+    if (m.refreshing) return;
+    if (holdTimer.current) clearHold();
+    touchStart.current = {
+      x: event.nativeEvent.pageX,
+      y: event.nativeEvent.pageY,
+      atTop: atTop.current,
+    };
+    holdCompleted.current = false;
+  };
+  const onTouchMove = (event: GestureResponderEvent) => {
+    const start = touchStart.current;
+    if (!start?.atTop || m.refreshing || holdCompleted.current) return;
+    if (!atTop.current) {
+      cancelGesture();
+      return;
+    }
+    const dx = event.nativeEvent.pageX - start.x;
+    const dy = event.nativeEvent.pageY - start.y;
+    if (Math.abs(dx) > 20 && Math.abs(dx) > Math.abs(dy)) {
+      cancelGesture();
+      return;
+    }
+    if (dy < REFRESH_PULL_PX) {
+      if (holdTimer.current) clearHold();
+      return;
+    }
+    if (holdTimer.current) return;
+    setHoldingRefresh(true);
+    setHoldProgress(0);
+    const started = Date.now();
+    holdTimer.current = setInterval(() => {
+      const progress = Math.min(100, Math.round(((Date.now() - started) / REFRESH_HOLD_MS) * 100));
+      setHoldProgress(progress);
+      if (progress === 100) {
+        if (holdTimer.current) clearInterval(holdTimer.current);
+        holdTimer.current = null;
+        holdCompleted.current = true;
+        setHoldingRefresh(false);
+        void refreshAction.current();
+      }
+    }, 40);
+  };
+  const onTouchEnd = () => {
+    touchStart.current = null;
+    if (!holdCompleted.current) clearHold();
+  };
+  const metrics = STATISTICS_CATALOG.filter((metric) => metric.area === m.area);
+  const metricTitle = (item: StatisticsMetric) => tx(`metrics.${item.id}`);
   const metric = m.metric;
   const podium = m.rows.some((row) => row.rank > 0 && Number.isFinite(row.value) && row.value !== 0)
     ? [2, 1, 3]
@@ -243,9 +356,53 @@ export function StatisticsExplorer({
 
   return (
     <View style={s.root} testID="league.statistics.explorer">
+      {holdingRefresh || m.refreshing ? (
+        <View
+          pointerEvents="none"
+          style={s.refreshOverlay}
+          testID="league.statistics.refresh.progress"
+        >
+          {m.refreshing ? (
+            <ActivityIndicator color={GREEN} size="small" />
+          ) : (
+            <Svg width={36} height={36} viewBox="0 0 36 36">
+              <Circle cx={18} cy={18} r={14} stroke={SURFACE.border} strokeWidth={3} fill="none" />
+              <Circle
+                cx={18}
+                cy={18}
+                r={14}
+                stroke={GREEN}
+                strokeWidth={3}
+                strokeLinecap="round"
+                strokeDasharray="88"
+                strokeDashoffset={88 * (1 - holdProgress / 100)}
+                rotation={-90}
+                origin="18, 18"
+                fill="none"
+              />
+            </Svg>
+          )}
+          <Text style={s.refreshOverlayText}>
+            {m.refreshing ? tx('checking') : tx('holdToRefresh')}
+          </Text>
+          {!m.refreshing ? <Text style={s.refreshPercent}>{holdProgress}%</Text> : null}
+        </View>
+      ) : null}
       <Animated.ScrollView
         key={contentKey}
+        testID="league.statistics.scroll"
         {...scroll}
+        onScroll={onScroll}
+        onTouchStart={onTouchStart}
+        onTouchMove={onTouchMove}
+        onTouchEnd={onTouchEnd}
+        onTouchCancel={onTouchEnd}
+        accessibilityActions={[{ name: 'refreshStatistics', label: tx('refreshA11y') }]}
+        onAccessibilityAction={(event) => {
+          if (event.nativeEvent.actionName === 'refreshStatistics' && !m.refreshing)
+            void m.refresh();
+        }}
+        alwaysBounceVertical
         contentContainerStyle={s.scroll}
         keyboardShouldPersistTaps="handled"
         onMomentumScrollEnd={({ nativeEvent }) => {
@@ -286,26 +443,13 @@ export function StatisticsExplorer({
         </View>
         {!metric ? (
           <>
-            <View style={s.catalogIntro}>
-              <Text style={s.catalogEyebrow}>
-                {seasonLabel} / {tx('statistics')}
-              </Text>
-              <Text style={s.catalogHero}>{tx('chooseCategory')}</Text>
-            </View>
-            <Search
-              value={m.catalogSearch}
-              onChange={m.setCatalogSearch}
-              placeholder={tx('searchMetric')}
-              testID="league.statistics.catalog.search"
-            />
             <View style={s.catalogHeading}>
-              <Text style={s.catalogTitle}>{tx(m.area)}</Text>
               <Text style={s.catalogCount}>{tx('categories', { count: metrics.length })}</Text>
             </View>
             {STATISTICS_GROUPS.map((group) => {
-              const items = matching.filter((item) => item.group === group.id);
+              const items = metrics.filter((item) => item.group === group.id);
               if (!items.length) return null;
-              const open = Boolean(m.catalogSearch.trim()) || expanded[group.id];
+              const open = expanded[group.id];
               return (
                 <View key={group.id} style={s.group}>
                   <Pressable
@@ -351,9 +495,6 @@ export function StatisticsExplorer({
                 </View>
               );
             })}
-            {!matching.length ? (
-              <Text style={[s.note, { color: muted }]}>{tx('noMetricResults')}</Text>
-            ) : null}
           </>
         ) : (
           <>
@@ -378,37 +519,47 @@ export function StatisticsExplorer({
               end={{ x: 1, y: 0 }}
               style={s.metricHeading}
             >
-              <MetricIcon metric={metric} size={38} />
-              <View style={s.flex}>
-                <Text style={s.metricTitle}>{metricTitle(metric)}</Text>
-                <Text style={[s.itemDescription, { color: muted }]}>
-                  {m.measure === 'total'
-                    ? tx('season')
-                    : m.measure === 'per90'
-                      ? tx('averagePer90')
-                      : metric.kind === 'percent'
-                        ? tx('percentage')
-                        : metric.kind === 'rating'
-                          ? tx('averageRating')
-                          : m.area === 'players'
-                            ? tx('averageAppearance')
-                            : tx('averageMatch')}{' '}
-                  · {seasonLabel}
-                </Text>
+              <View style={s.metricHeadingTop}>
+                <MetricIcon metric={metric} size={38} />
+                <View style={s.flex}>
+                  <Text style={s.metricTitle}>{metricTitle(metric)}</Text>
+                  <Text style={[s.itemDescription, { color: muted }]}>
+                    {m.measure === 'total'
+                      ? tx('season')
+                      : m.measure === 'per90'
+                        ? tx('averagePer90')
+                        : metric.kind === 'percent'
+                          ? tx('percentage')
+                          : metric.kind === 'rating'
+                            ? tx('averageRating')
+                            : m.area === 'players'
+                              ? tx('averageAppearance')
+                              : tx('averageMatch')}{' '}
+                    · {seasonLabel}
+                  </Text>
+                </View>
               </View>
+              {metricMeasures(metric).length > 1 ? (
+                <View style={s.measureSwitch}>
+                  {metricMeasures(metric).map((measure) => (
+                    <Pressable
+                      key={measure}
+                      accessibilityRole="tab"
+                      accessibilityState={{ selected: m.measure === measure }}
+                      accessibilityLabel={tx(measure)}
+                      onPress={() => m.setMeasure(measure)}
+                      style={[s.measureSegment, m.measure === measure && s.measureSegmentSelected]}
+                      testID={`league.statistics.measure.${measure}`}
+                    >
+                      <Text style={[s.measureText, m.measure === measure && s.measureTextSelected]}>
+                        {tx(measure)}
+                      </Text>
+                    </Pressable>
+                  ))}
+                </View>
+              ) : null}
             </LinearGradient>
             <View style={s.controlLine}>
-              <View style={s.measureRow}>
-                {metricMeasures(metric).map((measure) => (
-                  <Chip
-                    key={measure}
-                    label={tx(measure)}
-                    selected={m.measure === measure}
-                    onPress={() => m.setMeasure(measure)}
-                    testID={`league.statistics.measure.${measure}`}
-                  />
-                ))}
-              </View>
               <Pressable
                 style={s.filterButton}
                 accessibilityRole="button"
@@ -456,7 +607,12 @@ export function StatisticsExplorer({
                 ) : (
                   <>
                     <Text style={s.small}>{tx('role')}</Text>
-                    <View style={s.wrap}>
+                    <ScrollView
+                      horizontal
+                      showsHorizontalScrollIndicator={false}
+                      contentContainerStyle={s.clubStrip}
+                      testID="league.statistics.filters.roles"
+                    >
                       {(metric.id === 'player_saves'
                         ? [['24', tx('goalkeepers')]]
                         : [
@@ -474,7 +630,7 @@ export function StatisticsExplorer({
                           onPress={() => m.setRole(value)}
                         />
                       ))}
-                    </View>
+                    </ScrollView>
                     <Text style={s.small}>{tx('club')}</Text>
                     <ScrollView
                       horizontal
@@ -506,15 +662,6 @@ export function StatisticsExplorer({
                   count: m.rows.length,
                 })}
               </Text>
-              <Pressable
-                accessibilityRole="button"
-                onPress={m.refresh}
-                style={s.refresh}
-                accessibilityLabel={tx('refreshA11y')}
-              >
-                <Icon name="refresh-outline" color={GREEN} size={16} />
-                <Text style={s.refreshText}>{m.refreshing ? tx('checking') : tx('refresh')}</Text>
-              </Pressable>
             </View>
             {m.updateAvailable ? (
               <View style={s.benchmark}>
@@ -791,9 +938,6 @@ export function StatisticsExplorer({
                 <Portrait row={m.detail} size={44} />
                 <View style={s.flex}>
                   <Text style={s.metricTitle}>{m.detail.name}</Text>
-                  <Text style={s.itemDescription}>
-                    {metricTitle(metric)} · {seasonLabel}
-                  </Text>
                 </View>
                 <Pressable
                   accessibilityRole="button"
@@ -809,6 +953,7 @@ export function StatisticsExplorer({
                   key={`${m.detail.id}:${metric.id}:${m.measure}`}
                   row={m.detail}
                   metric={metric}
+                  seasonLabel={seasonLabel}
                   measure={m.measure}
                   facts={m.detailFacts ?? (m.area === 'teams' ? m.detail.facts : [])}
                   loading={m.detailLoading ?? false}
@@ -914,23 +1059,13 @@ const s = StyleSheet.create({
     fontWeight: '700',
   },
   catalogCount: { color: COLORS.muted, fontSize: 11 },
-  catalogEyebrow: { color: GREEN, fontFamily: 'Sora-SemiBold', fontSize: 10, letterSpacing: 1.5 },
   catalogHeading: {
     alignItems: 'center',
     flexDirection: 'row',
-    gap: 8,
+    justifyContent: 'flex-end',
     marginBottom: 5,
-    marginTop: 19,
+    marginTop: 2,
   },
-  catalogHero: {
-    color: COLORS.text,
-    fontFamily: 'Sora-Bold',
-    fontSize: 25,
-    fontWeight: '700',
-    letterSpacing: -0.5,
-    marginTop: 5,
-  },
-  catalogIntro: { marginBottom: 19 },
   catalogItem: {
     alignItems: 'center',
     flexDirection: 'row',
@@ -940,13 +1075,6 @@ const s = StyleSheet.create({
     paddingVertical: 10,
   },
   catalogMetricIcon: { alignItems: 'center', height: 33, justifyContent: 'center', width: 33 },
-  catalogTitle: {
-    color: COLORS.text,
-    flex: 1,
-    fontFamily: 'Sora-Bold',
-    fontSize: 14,
-    fontWeight: '700',
-  },
   chip: {
     alignItems: 'center',
     borderColor: SURFACE.border,
@@ -965,8 +1093,7 @@ const s = StyleSheet.create({
   controlLine: {
     alignItems: 'center',
     flexDirection: 'row',
-    gap: 8,
-    justifyContent: 'space-between',
+    justifyContent: 'flex-end',
     marginBottom: 7,
   },
   detailText: { color: COLORS.muted, fontSize: 10, lineHeight: 20, marginTop: 9 },
@@ -1058,7 +1185,26 @@ const s = StyleSheet.create({
   itemDivider: { borderTopColor: SURFACE.separator, borderTopWidth: 1 },
   itemTitle: { color: COLORS.text, fontFamily: 'Sora-SemiBold', fontSize: 13, fontWeight: '600' },
   loading: { padding: 40 },
-  measureRow: { flexDirection: 'row', flexShrink: 1, flexWrap: 'wrap', gap: 5 },
+  measureSegment: {
+    alignItems: 'center',
+    borderRadius: 8,
+    flex: 1,
+    justifyContent: 'center',
+    minHeight: 34,
+    paddingHorizontal: 3,
+  },
+  measureSegmentSelected: { backgroundColor: SURFACE.measureSelectedBg },
+  measureSwitch: {
+    backgroundColor: SURFACE.measureSwitchBg,
+    borderColor: SURFACE.border,
+    borderRadius: 11,
+    borderWidth: 1,
+    flexDirection: 'row',
+    marginTop: 10,
+    padding: 3,
+  },
+  measureText: { color: COLORS.muted, fontFamily: 'Sora-SemiBold', fontSize: 10 },
+  measureTextSelected: { color: COLORS.text },
   medal: {
     alignItems: 'center',
     borderRadius: 14,
@@ -1070,13 +1216,11 @@ const s = StyleSheet.create({
   medalText: { color: SURFACE.medalText, fontFamily: 'Sora-Bold', fontSize: 12, fontWeight: '800' },
   message: { alignItems: 'center', gap: 14, padding: 24 },
   metricHeading: {
-    alignItems: 'center',
     borderRadius: 14,
-    flexDirection: 'row',
-    gap: 9,
     marginBottom: 12,
     padding: 10,
   },
+  metricHeadingTop: { alignItems: 'center', flexDirection: 'row', gap: 9 },
   metricIcon: {
     alignItems: 'center',
     backgroundColor: SURFACE.iconBg,
@@ -1145,8 +1289,23 @@ const s = StyleSheet.create({
     textAlign: 'center',
     width: 25,
   },
-  refresh: { alignItems: 'center', flexDirection: 'row', gap: 5, paddingVertical: 8 },
-  refreshText: { color: GREEN, fontSize: 10 },
+  refreshOverlay: {
+    alignItems: 'center',
+    alignSelf: 'center',
+    backgroundColor: SURFACE.refreshOverlayBg,
+    borderColor: GREEN,
+    borderRadius: 28,
+    borderWidth: 1,
+    flexDirection: 'row',
+    gap: 8,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    position: 'absolute',
+    top: 8,
+    zIndex: 2,
+  },
+  refreshOverlayText: { color: COLORS.text, fontFamily: 'Sora-SemiBold', fontSize: 10 },
+  refreshPercent: { color: GREEN, fontFamily: 'Sora-Bold', fontSize: 10, minWidth: 31 },
   root: { backgroundColor: INK, flex: 1 },
   rowClub: { color: COLORS.muted, fontSize: 10, lineHeight: 14, marginTop: 3 },
   rowMeta: { color: COLORS.muted, fontSize: 10, marginTop: 3 },

@@ -210,6 +210,14 @@ const copy: Record<string, Six> = {
   club: ['SQUADRA', 'TEAM', 'TEAM', 'ÉQUIPE', 'EQUIPO', 'EQUIPA'],
   refresh: ['Aggiorna', 'Refresh', 'Aktualisieren', 'Actualiser', 'Actualizar', 'Atualizar'],
   checking: ['Controllo…', 'Checking…', 'Prüfe…', 'Vérification…', 'Comprobando…', 'A verificar…'],
+  holdToRefresh: [
+    'Tieni per aggiornare',
+    'Hold to refresh',
+    'Zum Aktualisieren halten',
+    'Maintenir pour actualiser',
+    'Mantén para actualizar',
+    'Mantenha para atualizar',
+  ],
   refreshA11y: [
     'Aggiorna statistiche',
     'Refresh statistics',

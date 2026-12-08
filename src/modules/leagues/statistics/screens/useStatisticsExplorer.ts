@@ -18,7 +18,6 @@ import {
 export function useStatisticsExplorer(leagueId: string, seasonId: string) {
   const [area, setArea] = useState<StatisticsArea>('teams');
   const [metricId, setMetricId] = useState<string | null>(null);
-  const [catalogSearch, setCatalogSearch] = useState('');
   const [search, setSearch] = useState('');
   const [measure, setMeasure] = useState<StatisticsMeasure>('total');
   const [direction, setDirection] = useState<'asc' | 'desc'>('desc');
@@ -72,7 +71,6 @@ export function useStatisticsExplorer(leagueId: string, seasonId: string) {
     setArea('teams');
     setMetricId(null);
     setDetail(null);
-    setCatalogSearch('');
     setSearch('');
     setVenue('all');
     setClub('all');
@@ -237,8 +235,6 @@ export function useStatisticsExplorer(leagueId: string, seasonId: string) {
       setMetricId(null);
       setDetail(null);
     },
-    catalogSearch,
-    setCatalogSearch,
     search,
     setSearch: (value: string) => {
       setSearch(value);

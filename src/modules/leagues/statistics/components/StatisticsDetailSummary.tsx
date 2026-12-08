@@ -30,6 +30,7 @@ const tx = (key: string, params?: Record<string, unknown>) =>
 export function StatisticsDetailSummary({
   row,
   metric,
+  seasonLabel,
   measure,
   facts,
   loading,
@@ -39,6 +40,7 @@ export function StatisticsDetailSummary({
 }: {
   row: StatisticsRow;
   metric: StatisticsMetric;
+  seasonLabel: string;
   measure: StatisticsMeasure;
   facts: readonly StatisticsFact[];
   loading: boolean;
@@ -58,6 +60,9 @@ export function StatisticsDetailSummary({
   return (
     <>
       <LinearGradient colors={[C.fallback, '#10202F']} style={s.hero}>
+        <Text style={s.scope}>
+          {tx(`metrics.${metric.id}`)} · {seasonLabel}
+        </Text>
         <View style={s.heroTop}>
           <Text style={s.caption}>
             {comparable
@@ -234,7 +239,7 @@ const s = StyleSheet.create({
     borderRadius: 15,
     justifyContent: 'center',
   },
-  hero: { borderColor: C.border, borderRadius: 18, borderWidth: 1, marginBottom: 20, padding: 18 },
+  hero: { borderColor: C.border, borderRadius: 16, borderWidth: 1, marginBottom: 12, padding: 13 },
   heroTop: { alignItems: 'center', flexDirection: 'row', gap: 10, justifyContent: 'space-between' },
   link: { color: C.accent, fontSize: 12 },
   logo: { height: 30, width: 30 },
@@ -254,16 +259,17 @@ const s = StyleSheet.create({
   opponent: { color: C.text, fontFamily: 'Sora-SemiBold', fontSize: 12 },
   position: { color: C.accent, fontFamily: 'Sora-Bold', fontSize: 12 },
   retry: { alignItems: 'center', paddingVertical: 12 },
+  scope: { color: C.accent, fontFamily: 'Sora-SemiBold', fontSize: 10, marginBottom: 8 },
   section: { gap: 8 },
   tile: { flex: 1, gap: 3 },
-  tileValue: { color: C.text, fontFamily: 'Sora-SemiBold', fontSize: 18 },
+  tileValue: { color: C.text, fontFamily: 'Sora-SemiBold', fontSize: 15 },
   tiles: {
     borderTopColor: C.border,
     borderTopWidth: 1,
     flexDirection: 'row',
-    gap: 20,
-    paddingTop: 12,
+    gap: 10,
+    paddingTop: 9,
   },
   title: { color: C.text, fontFamily: 'Sora-Bold', fontSize: 15 },
-  value: { color: C.text, fontFamily: 'Sora-Bold', fontSize: 42, marginVertical: 8 },
+  value: { color: C.text, fontFamily: 'Sora-Bold', fontSize: 32, marginVertical: 5 },
 });

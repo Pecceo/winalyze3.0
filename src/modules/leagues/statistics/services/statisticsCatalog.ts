@@ -125,13 +125,6 @@ export const STATISTICS_CATALOG: readonly StatisticsMetric[] = [
     'attack',
     'shuffle-outline',
   ),
-  player(
-    'player_xa',
-    'Assist attesi (xA)',
-    'total_expected_assists',
-    'attack',
-    'trending-up-outline',
-  ),
   player('player_tackles', 'Contrasti', 'total_tackles', 'defense', 'shield-checkmark-outline'),
   player(
     'player_interceptions',

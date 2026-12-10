@@ -3,7 +3,7 @@
 
 import { ThemeProvider } from '@shopify/restyle';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen } from '@testing-library/react-native';
+import { fireEvent, render, screen } from '@testing-library/react-native';
 import React, { PropsWithChildren } from 'react';
 
 import * as flags from '@/core/flags';
@@ -11,6 +11,9 @@ import { baseTheme } from '@/core/theme/theme';
 
 import * as useTeamsDirectoryHook from '../hooks/useTeamsDirectory';
 import { TeamsScreen } from '../screens/TeamsScreen';
+
+const mockPush = jest.fn();
+jest.mock('expo-router', () => ({ useRouter: () => ({ push: mockPush }) }));
 
 jest.mock('@/core/i18n', () => ({
   getLocale: () => 'it',
@@ -54,7 +57,7 @@ describe('TeamsScreen flag behavior', () => {
 
     render(
       <Providers>
-        <TeamsScreen leagueId="10" />
+        <TeamsScreen leagueId="10" seasonId={2026} />
       </Providers>,
     );
 
@@ -86,7 +89,12 @@ describe('TeamsScreen flag behavior', () => {
 
     expect(useTeamsDirectoryHook.useTeamsDirectory).toHaveBeenCalledWith('10', 2026);
     expect(await screen.findByText('Team A')).toBeTruthy();
-    expect(screen.getByTestId('teams.carousel')).toBeTruthy();
+    expect(screen.getByTestId('teams.directory')).toBeTruthy();
+    fireEvent.press(screen.getByTestId('team-card-1'));
+    expect(mockPush).toHaveBeenCalledWith({
+      pathname: '/team/[id]',
+      params: { id: '1', leagueId: '10', seasonId: '2026' },
+    });
   });
 
   it('renders error state when fetch fails', async () => {
@@ -98,10 +106,24 @@ describe('TeamsScreen flag behavior', () => {
 
     render(
       <Providers>
-        <TeamsScreen leagueId="10" />
+        <TeamsScreen leagueId="10" seasonId={2026} />
       </Providers>,
     );
 
-    expect(await screen.findByText(/Network/i)).toBeTruthy();
+    expect(await screen.findByText(/Impossibile caricare le squadre/i)).toBeTruthy();
+  });
+
+  it('does not present an invalid context as an empty team list', () => {
+    jest.spyOn(flags, 'isLeaguesTeamsEnabled').mockReturnValue(true);
+    jest
+      .spyOn(useTeamsDirectoryHook, 'useTeamsDirectory')
+      .mockReturnValue(baseDirectory as unknown as DirectoryReturn);
+    render(
+      <Providers>
+        <TeamsScreen leagueId="invalid" seasonId={2026} />
+      </Providers>,
+    );
+    expect(screen.getByTestId('screen.league.teams.invalidScope')).toBeTruthy();
+    expect(screen.queryByTestId('screen.league.teams.empty')).toBeNull();
   });
 });

@@ -14,5 +14,22 @@
     "next": "Nächstes:",
     "nextHome": "heim vs {{opponent}}",
     "nextAway": "auswärts vs {{opponent}}"
-  }
+  },
+  "search": "Team suchen...",
+  "noResults": "Keine Mannschaft gefunden.",
+  "standingsError": "Tabelle nicht verfügbar. Erneut versuchen.",
+  "standingsPartial": "Einige Tabelleninformationen fehlen.",
+  "standingsLoading": "Tabelle wird geladen...",
+  "count": "{{count}} Teams",
+  "form": {
+    "winShort": "S",
+    "drawShort": "U",
+    "lossShort": "N",
+    "win": "Sieg",
+    "draw": "Unentschieden",
+    "loss": "Niederlage"
+  },
+  "clearSearch": "Suche löschen",
+  "invalidScope": "Ungültiger Liga- oder Saisonkontext.",
+  "loadError": "Teams konnten nicht geladen werden. Erneut versuchen."
 }

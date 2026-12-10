@@ -69,32 +69,36 @@ export async function fetchTeamsByLeague(
       return [];
     }
 
-    let query = supabase
-      .from('league_teams')
-      .select('team:teams(id, name, logo)')
-      .eq('league_id', leagueNumeric);
-    if (seasonNumeric !== null) {
-      query = query.eq('season_id', seasonNumeric);
+    if (
+      seasonNumeric === null ||
+      !Number.isSafeInteger(seasonNumeric) ||
+      seasonNumeric <= 0 ||
+      !Number.isSafeInteger(leagueNumeric) ||
+      leagueNumeric <= 0
+    ) {
+      throw new Error('Invalid league or season');
+    }
+    const rows: LeagueTeamRow[] = [];
+    const pageSize = 500;
+    for (let offset = 0; ; offset += pageSize) {
+      let query = supabase
+        .from('league_teams')
+        .select('team:teams(id, name, logo)')
+        .eq('league_id', leagueNumeric)
+        .eq('season_id', seasonNumeric)
+        .order('id', { ascending: true })
+        .range(offset, offset + pageSize - 1);
+      if (opts?.signal) query = query.abortSignal(opts.signal);
+      const { data, error } = await query;
+      if (error) throw error;
+      const page = (data ?? []) as LeagueTeamRow[];
+      rows.push(...page);
+      if (page.length < pageSize) break;
     }
 
-    const executedQuery =
-      opts?.signal && typeof (query as { abortSignal?: unknown }).abortSignal === 'function'
-        ? (
-            query as unknown as {
-              abortSignal: (s: AbortSignal) => Promise<{ data: TeamRow[]; error: unknown }>;
-            }
-          ).abortSignal(opts.signal)
-        : query;
-
-    const { data, error } = await executedQuery;
-
-    if (error) {
-      logger.error(`${SCOPE}: fetch error`, error);
-      throw error;
+    if (rows.some((row) => !row.team || (Array.isArray(row.team) && row.team.length !== 1))) {
+      throw new Error('Invalid teams data');
     }
-
-    const rows = (data ?? []) as LeagueTeamRow[];
-
     const seen = new Set<string>();
     const normalized: Team[] = rows
       .map((row) => (Array.isArray(row.team) ? row.team[0] : row.team))

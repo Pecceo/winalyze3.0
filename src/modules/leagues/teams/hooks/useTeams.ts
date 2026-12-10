@@ -12,6 +12,7 @@ import { track } from '@/core/analytics';
 import { logger } from '@/core/logger/logger';
 
 // Import componenti/moduli interni
+import { validScopeId } from '../services/directoryStandings';
 import { fetchTeamsByLeague } from '../services/queries';
 import { leaguesTeamsQueryKeys } from '../services/queryKeys';
 import type { Team } from '../services/schemas';
@@ -35,7 +36,7 @@ export function useTeams(leagueId: string | undefined, seasonId?: string | numbe
       : leaguesTeamsQueryKeys.teams.all,
     queryFn: (ctx: QueryFnCtx) =>
       fetchTeamsByLeague(leagueId as string, { seasonId, signal: ctx.signal }),
-    enabled: !!leagueId,
+    enabled: validScopeId(leagueId) && validScopeId(seasonId),
     // Cache strategy
     staleTime: DAY,
     gcTime: DAY,

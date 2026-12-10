@@ -24,6 +24,9 @@ jest.mock('@/core/i18n', () => ({
 jest.mock('react-native-safe-area-context', () => ({
   useSafeAreaInsets: () => ({ top: 0, left: 0, right: 0, bottom: 0 }),
 }));
+jest.mock('@/shared/media/rightsSafeRemoteMedia', () => ({
+  isRemoteImageSourceAllowed: () => true,
+}));
 
 const row = (over: Partial<TeamDirectoryRow> = {}): TeamDirectoryRow =>
   ({
@@ -74,16 +77,16 @@ describe('TeamList', () => {
       />,
     );
 
-    // Vetrina montata, squadra attiva = prima (A–Z)
-    expect(screen.getByTestId('teams.carousel')).toBeTruthy();
+    // Vetrina montata, squadra attiva = prima (Aâ€“Z)
+    expect(screen.getByTestId('teams.directory')).toBeTruthy();
     expect(screen.getByText('Team A')).toBeTruthy();
-    expect(screen.getByText('1°')).toBeTruthy();
+    expect(screen.getByText(/27 pt/)).toBeTruthy();
     expect(screen.getByText(/27 pt/)).toBeTruthy();
     expect(queryByText(/Prossima:/i)).toBeNull();
     expect(queryByText(/Sarpsborg 08/i)).toBeNull();
 
     // Tap sullo stemma grande naviga alla squadra
-    fireEvent.press(screen.getByTestId('team-hero-1'));
+    fireEvent.press(screen.getByTestId('team-card-1'));
     expect(onPress).toHaveBeenCalledWith('1');
   });
 
@@ -97,30 +100,54 @@ describe('TeamList', () => {
       />,
     );
 
-    fireEvent.press(screen.getByTestId('team-hero-2'));
+    fireEvent.press(screen.getByTestId('team-card-2'));
     expect(onPress).toHaveBeenCalledWith('2');
   });
 
-  it('settles the thumbnail strip promptly after a fling', () => {
-    renderWithTheme(<TeamList {...baseProps} rows={[row(), row({ id: '2', name: 'Team B' })]} />);
-
-    expect(screen.getByTestId('teams.carousel.thumbList').props.decelerationRate).toBe('fast');
+  it('filters locally without regard to accents or case', () => {
+    renderWithTheme(
+      <TeamList
+        {...baseProps}
+        rows={[row({ name: 'Montréal' }), row({ id: '2', name: 'Team B' })]}
+      />,
+    );
+    fireEvent.changeText(screen.getByLabelText('Cerca squadra...'), 'montreal');
+    expect(screen.getByText('Montréal')).toBeTruthy();
+    expect(screen.queryByText('Team B')).toBeNull();
   });
 
-  it('falls back to the first team when the active team disappears', () => {
-    const rows = [row(), row({ id: '2', name: 'Team B', position: 2, points: 25 })];
-    const view = renderWithTheme(<TeamList {...baseProps} rows={rows} />);
-
-    fireEvent.press(view.getByTestId('team-thumb-2'));
-    expect(view.getByText('Team B')).toBeTruthy();
-
-    view.rerender(
-      <ThemeProvider theme={baseTheme}>
-        <TeamList {...baseProps} rows={[rows[0]!]} />
-      </ThemeProvider>,
+  it('lets the user clear an empty search and retry a standings failure', () => {
+    const retry = jest.fn();
+    const membershipRetry = jest.fn();
+    renderWithTheme(
+      <TeamList
+        {...baseProps}
+        rows={[row()]}
+        standingsError
+        onRefresh={membershipRetry}
+        onStandingsRetry={retry}
+      />,
     );
+    fireEvent.press(screen.getByText('Classifica non disponibile. Tocca per riprovare.'));
+    expect(retry).toHaveBeenCalledTimes(1);
+    expect(membershipRetry).not.toHaveBeenCalled();
+    fireEvent.changeText(screen.getByLabelText('Cerca squadra...'), 'does-not-exist');
+    fireEvent.press(screen.getByText('Cancella ricerca'));
+    expect(screen.getByText('Team A')).toBeTruthy();
+  });
 
-    expect(view.queryByText('Team B')).toBeNull();
-    expect(view.getByText('Team A')).toBeTruthy();
+  it('describes recent results from oldest to newest without inventing unknown results', () => {
+    renderWithTheme(<TeamList {...baseProps} rows={[row({ form: 'W?DLW' })]} />);
+    expect(screen.getByTestId('team-card-1').props.accessibilityLabel).toContain(
+      'Vittoria, Sconfitta, Pareggio, Vittoria',
+    );
+  });
+
+  it('uses the neutral shield when a logo cannot be loaded', () => {
+    renderWithTheme(
+      <TeamList {...baseProps} rows={[row({ logo: 'https://cdn.sportmonks.com/team.png' })]} />,
+    );
+    fireEvent(screen.getByTestId('team.logo.image'), 'error');
+    expect(screen.getByTestId('team.logo.fallback')).toBeTruthy();
   });
 });

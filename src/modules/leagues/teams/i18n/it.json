@@ -14,5 +14,22 @@
     "next": "Prossima:",
     "nextHome": "in casa vs {{opponent}}",
     "nextAway": "in trasferta vs {{opponent}}"
-  }
+  },
+  "search": "Cerca squadra...",
+  "noResults": "Nessuna squadra corrisponde alla ricerca.",
+  "standingsError": "Classifica non disponibile. Tocca per riprovare.",
+  "standingsPartial": "Alcune informazioni di classifica non sono disponibili per questa stagione.",
+  "standingsLoading": "Caricamento classifica...",
+  "count": "{{count}} squadre",
+  "form": {
+    "winShort": "V",
+    "drawShort": "N",
+    "lossShort": "P",
+    "win": "Vittoria",
+    "draw": "Pareggio",
+    "loss": "Sconfitta"
+  },
+  "clearSearch": "Cancella ricerca",
+  "invalidScope": "Contesto di lega e stagione non valido.",
+  "loadError": "Impossibile caricare le squadre. Riprova."
 }

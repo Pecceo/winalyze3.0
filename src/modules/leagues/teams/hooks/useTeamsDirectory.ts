@@ -8,7 +8,13 @@ import { useQuery } from '@tanstack/react-query';
 import { useCallback, useMemo, useState } from 'react';
 
 import { track } from '@/core/analytics';
-import { getStandingsByLeague, standingsKeys, type Standing } from '@/modules/leagues/standings';
+
+import {
+  fetchDirectoryStandings,
+  resolveDirectoryStandings,
+  validScopeId,
+  type DirectoryStanding,
+} from '../services/directoryStandings';
 
 import { useTeams } from './useTeams';
 
@@ -22,6 +28,7 @@ export type TeamDirectoryRow = {
   points: number | null;
   form: string | null;
   formScore: number;
+  groupName?: string | null;
 };
 
 const SCOPE = 'leagues.teams';
@@ -40,15 +47,12 @@ export function useTeamsDirectory(leagueId: string, seasonId?: string | number |
   // Vetrina in stile MLS: ordine alfabetico di default (nessun controllo visibile).
   const [sort, setSortState] = useState<TeamsSort>('alpha');
 
-  const standingsQ = useQuery<Standing[], Error>({
-    queryKey: standingsKeys.league(leagueId, seasonId),
+  const scopeReady = validScopeId(leagueId) && validScopeId(seasonId);
+  const standingsQ = useQuery<DirectoryStanding[], Error>({
+    queryKey: ['leagues', 'teams', 'directoryStandings', String(leagueId), String(seasonId)],
     queryFn: ({ signal }: { signal?: AbortSignal }) =>
-      getStandingsByLeague({
-        leagueId,
-        ...(seasonId !== undefined ? { seasonId } : {}),
-        ...(signal ? { signal } : {}),
-      }),
-    enabled: Boolean(leagueId),
+      fetchDirectoryStandings(leagueId, seasonId as string | number, signal),
+    enabled: scopeReady,
     staleTime: 20 * 60 * 1000,
     gcTime: 60 * 60 * 1000,
     refetchOnWindowFocus: false,
@@ -61,17 +65,7 @@ export function useTeamsDirectory(leagueId: string, seasonId?: string | number |
   }, []);
 
   const rows = useMemo<TeamDirectoryRow[]>(() => {
-    const standingsByTeam = new Map<
-      string,
-      { position: number; points: number | null; form: string | null }
-    >();
-    (standingsQ.data ?? []).forEach((item, index) => {
-      standingsByTeam.set(String(item.team_id), {
-        position: item.position ?? index + 1,
-        points: item.points,
-        form: item.form ?? null,
-      });
-    });
+    const standingsByTeam = resolveDirectoryStandings(standingsQ.data ?? []).resolved;
     const list = teams.data.map((team) => {
       const standing = standingsByTeam.get(String(team.id)) ?? null;
       const form = standing?.form ?? null;
@@ -83,11 +77,15 @@ export function useTeamsDirectory(leagueId: string, seasonId?: string | number |
         points: standing?.points ?? null,
         form,
         formScore: computeFormScore(form),
+        groupName: standing?.groupName ?? null,
       };
     });
 
     list.sort((a, b) => {
-      if (sort === 'alpha') return a.name.localeCompare(b.name, 'it', { sensitivity: 'base' });
+      if (sort === 'alpha')
+        return (
+          a.name.localeCompare(b.name, 'it', { sensitivity: 'base' }) || a.id.localeCompare(b.id)
+        );
       if (sort === 'form') {
         if (b.formScore !== a.formScore) return b.formScore - a.formScore;
         return (a.position ?? 99) - (b.position ?? 99);
@@ -109,6 +107,15 @@ export function useTeamsDirectory(leagueId: string, seasonId?: string | number |
     hasStandings,
     loading: teams.loading,
     errorMessage: teams.errorMessage,
+    standingsLoading: scopeReady && standingsQ.isLoading,
+    standingsError: standingsQ.error ?? null,
+    ambiguousStandings:
+      scopeReady &&
+      !standingsQ.isLoading &&
+      !standingsQ.isError &&
+      (resolveDirectoryStandings(standingsQ.data ?? []).ambiguous.size > 0 ||
+        rows.some((row) => row.position === null || row.points === null || !row.form)),
+    refreshStandings: () => standingsQ.refetch(),
     refresh: () => {
       void teams.refresh();
       void standingsQ.refetch();

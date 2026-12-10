@@ -19,17 +19,34 @@ import { useLeaguePerfOpen } from '@/modules/leagues/utils/useLeaguePerfOpen';
 import { TeamList } from '../components/TeamList';
 import { useTeamsDirectory } from '../hooks/useTeamsDirectory';
 import { registerTeamsI18n, lt } from '../i18n/register';
+import { validScopeId } from '../services/directoryStandings';
 
-export type TeamsScreenProps = { leagueId: string; seasonId?: string | number | null };
+export type TeamsScreenProps = {
+  leagueId: string;
+  seasonId?: string | number | null;
+  seasonLoading?: boolean;
+};
 
-export function TeamsScreen({ leagueId, seasonId = null }: TeamsScreenProps) {
+export function TeamsScreen({
+  leagueId,
+  seasonId = null,
+  seasonLoading = false,
+}: TeamsScreenProps) {
   registerTeamsI18n();
   const router = useRouter();
   const theme = useAppTheme();
-  const { rows, sort, hasStandings, loading, errorMessage, refresh } = useTeamsDirectory(
-    leagueId,
-    seasonId,
-  );
+  const {
+    rows,
+    sort,
+    hasStandings,
+    loading,
+    errorMessage,
+    refresh,
+    standingsLoading,
+    standingsError,
+    ambiguousStandings,
+    refreshStandings,
+  } = useTeamsDirectory(leagueId, seasonId);
   const enabled = isLeaguesTeamsEnabled();
   const styles = useMemo(() => {
     const next: { disabledText: TextStyle; disabledWrap: ViewStyle; screen: ViewStyle } = {
@@ -87,12 +104,31 @@ export function TeamsScreen({ leagueId, seasonId = null }: TeamsScreenProps) {
     );
   }
 
+  if (
+    !validScopeId(leagueId) ||
+    (seasonId !== null && seasonId !== undefined && !validScopeId(seasonId))
+  ) {
+    return (
+      <View style={styles.disabledWrap} testID="screen.league.teams.invalidScope">
+        <Text style={styles.disabledText}>
+          {lt('invalidScope', 'Contesto di lega e stagione non valido.')}
+        </Text>
+      </View>
+    );
+  }
+
   return (
     <View testID="screen.league.teams" style={styles.screen}>
       <TeamList
         rows={rows}
-        loading={loading}
-        error={errorMessage}
+        loading={loading || seasonLoading || !seasonId}
+        error={errorMessage ? lt('loadError', 'Impossibile caricare le squadre. Riprova.') : null}
+        standingsLoading={standingsLoading}
+        standingsError={Boolean(standingsError)}
+        ambiguousStandings={ambiguousStandings}
+        onStandingsRetry={() => {
+          void refreshStandings();
+        }}
         onRefresh={() => {
           // Richiamato dal retry dello stato di errore
           track('Leagues.Teams.Refresh', { leagueId, seasonId });
@@ -100,7 +136,11 @@ export function TeamsScreen({ leagueId, seasonId = null }: TeamsScreenProps) {
         }}
         onTeamPress={(id) => {
           track('Leagues.Teams.Navigate.Team', { leagueId, seasonId, teamId: id });
-          router.push(`/team/${id}`);
+          if (seasonId)
+            router.push({
+              pathname: '/team/[id]',
+              params: { id, leagueId, seasonId: String(seasonId) },
+            });
         }}
       />
     </View>

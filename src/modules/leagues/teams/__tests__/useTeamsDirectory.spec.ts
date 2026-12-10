@@ -84,17 +84,25 @@ describe('useTeamsDirectory', () => {
       refresh: jest.fn(),
     });
     mockUseQuery.mockImplementation(({ queryKey }: { queryKey: readonly unknown[] }) => {
-      if (queryKey.includes('standings')) {
+      if (queryKey.includes('directoryStandings')) {
         return {
           data: [
             {
-              team_id: '2',
+              teamId: '2',
+              stageId: null,
+              groupId: null,
+              roundId: null,
+              groupName: null,
               points: 30,
               position: 1,
               form: 'WWWWW',
             },
             {
-              team_id: '1',
+              teamId: '1',
+              stageId: null,
+              groupId: null,
+              roundId: null,
+              groupName: null,
               points: 20,
               position: 2,
               form: 'LLLLL',
@@ -133,13 +141,45 @@ describe('useTeamsDirectory', () => {
 
   it('preserves missing standing points as null', () => {
     mockUseQuery.mockImplementationOnce(() => ({
-      data: [{ team_id: '1', points: null, position: 1, form: null }],
+      data: [
+        {
+          teamId: '1',
+          stageId: null,
+          groupId: null,
+          roundId: null,
+          groupName: null,
+          points: null,
+          position: 1,
+          form: null,
+        },
+      ],
       refetch: jest.fn(),
     }));
 
     const { result } = renderHook(() => useTeamsDirectory('444', 26781));
 
     expect(result.current.rows.find((row) => row.id === '1')?.points).toBeNull();
+  });
+
+  it('does not invent a position when a standing has no position', () => {
+    mockUseQuery.mockImplementationOnce(() => ({
+      data: [
+        {
+          teamId: '1',
+          stageId: null,
+          groupId: null,
+          roundId: null,
+          groupName: null,
+          points: 34,
+          position: null,
+          form: null,
+        },
+      ],
+      refetch: jest.fn(),
+    }));
+
+    const { result } = renderHook(() => useTeamsDirectory('384', 23746));
+    expect(result.current.rows.find((row) => row.id === '1')?.position).toBeNull();
   });
 
   it('sorts alphabetically and by form', () => {

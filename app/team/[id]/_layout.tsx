@@ -39,7 +39,11 @@ type Team = {
 export default function TeamDetailLayout() {
   registerTeamDetailI18n();
   const theme = useAppTheme();
-  const paramsRaw = useLocalSearchParams() as unknown as { id?: string | string[] };
+  const paramsRaw = useLocalSearchParams() as unknown as {
+    id?: string | string[];
+    leagueId?: string | string[];
+    seasonId?: string | string[];
+  };
   const idParam: string | undefined = Array.isArray(paramsRaw.id)
     ? paramsRaw.id?.[0]
     : paramsRaw.id;
@@ -50,6 +54,24 @@ export default function TeamDetailLayout() {
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
   const [loadAttempt, setLoadAttempt] = useState(0);
+  const [loadedTeamId, setLoadedTeamId] = useState<string | null>(null);
+  const [resolvedRequest, setResolvedRequest] = useState<string | null>(null);
+  const [releasedRequest, setReleasedRequest] = useState<string | null>(null);
+  const requested = paramsRaw.leagueId !== undefined || paramsRaw.seasonId !== undefined;
+  const leagueParam = typeof paramsRaw.leagueId === 'string' ? Number(paramsRaw.leagueId) : NaN;
+  const seasonParam = typeof paramsRaw.seasonId === 'string' ? Number(paramsRaw.seasonId) : NaN;
+  const validRequest =
+    Number.isSafeInteger(leagueParam) &&
+    leagueParam > 0 &&
+    Number.isSafeInteger(seasonParam) &&
+    seasonParam > 0;
+  const requestKey = JSON.stringify([idParam, paramsRaw.leagueId, paramsRaw.seasonId]);
+  const contextual = requested && releasedRequest !== requestKey;
+  const requestedOption = validRequest
+    ? competitionOptions.find(
+        (option) => option.leagueId === leagueParam && option.seasonId === seasonParam,
+      )
+    : undefined;
   const styles = useMemo(
     () =>
       ({
@@ -97,6 +119,17 @@ export default function TeamDetailLayout() {
 
     let active = true;
     const abortController = new AbortController();
+    const timeout = requested
+      ? setTimeout(() => {
+          if (!active) return;
+          active = false;
+          abortController.abort();
+          setError(
+            td('layout.loadDataError', 'Si è verificato un errore durante il caricamento dei dati'),
+          );
+          setLoading(false);
+        }, 15000)
+      : null;
 
     void getTeamHeaderReadModel(numericId, abortController.signal, supabase)
       .then((readModel) => {
@@ -117,6 +150,7 @@ export default function TeamDetailLayout() {
 
         setTeamData(readModel.teamData);
         setCompetitionOptions(readModel.competitionOptions);
+        setLoadedTeamId(String(idParam));
       })
       .catch(() => {
         if (!active) return;
@@ -129,6 +163,7 @@ export default function TeamDetailLayout() {
         setSelectedSeasonKey(null);
       })
       .finally(() => {
+        if (timeout) clearTimeout(timeout);
         if (active) {
           setLoading(false);
         }
@@ -136,11 +171,20 @@ export default function TeamDetailLayout() {
 
     return () => {
       active = false;
+      if (timeout) clearTimeout(timeout);
       abortController.abort();
     };
-  }, [idParam, loadAttempt]);
+  }, [idParam, loadAttempt, requested, requestKey]);
 
   useEffect(() => {
+    if (!contextual || loading || loadedTeamId !== idParam || !requestedOption) return;
+    setSelectedCompetitionId(leagueParam);
+    setSelectedSeasonKey(getTeamSeasonKey(requestedOption));
+    setResolvedRequest(requestKey);
+  }, [contextual, loading, loadedTeamId, idParam, requestedOption, leagueParam, requestKey]);
+
+  useEffect(() => {
+    if (contextual) return;
     const normalizedCompetitionId =
       selectedCompetitionId !== null &&
       !competitionOptions.some((option) => option.leagueId === selectedCompetitionId)
@@ -161,7 +205,7 @@ export default function TeamDetailLayout() {
     if (resolvedSeasonKey !== selectedSeasonKey) {
       setSelectedSeasonKey(resolvedSeasonKey);
     }
-  }, [competitionOptions, selectedCompetitionId, selectedSeasonKey]);
+  }, [competitionOptions, selectedCompetitionId, selectedSeasonKey, contextual]);
 
   const effectiveSeasonKey = useMemo(
     () =>
@@ -188,12 +232,26 @@ export default function TeamDetailLayout() {
 
   const competitionScope = useMemo(
     () =>
-      buildTeamCompetitionScope({
-        selectedCompetitionId,
-        selectedSeasonKey,
-        options: competitionOptions,
-      }),
-    [competitionOptions, selectedCompetitionId, selectedSeasonKey],
+      contextual && validRequest
+        ? {
+            mode: 'single' as const,
+            pairs: [{ leagueId: leagueParam, seasonId: seasonParam }],
+            cacheKey: `single:${leagueParam}:${seasonParam}`,
+          }
+        : buildTeamCompetitionScope({
+            selectedCompetitionId,
+            selectedSeasonKey,
+            options: competitionOptions,
+          }),
+    [
+      competitionOptions,
+      selectedCompetitionId,
+      selectedSeasonKey,
+      contextual,
+      validRequest,
+      leagueParam,
+      seasonParam,
+    ],
   );
 
   const teamDataWithCompetition = useMemo(() => {
@@ -202,9 +260,9 @@ export default function TeamDetailLayout() {
       ...teamData,
       leagueName: rankReferenceOption?.leagueName ?? null,
       leaguePosition: rankReferenceOption?.leaguePosition ?? null,
-      showLeagueRank: rankReferenceOption !== null,
+      showLeagueRank: !requested && rankReferenceOption !== null,
     };
-  }, [rankReferenceOption, teamData]);
+  }, [rankReferenceOption, teamData, requested]);
 
   if (loading) {
     return (
@@ -226,6 +284,26 @@ export default function TeamDetailLayout() {
         >
           <Text style={styles.primaryBtnText}>{td('layout.retry', 'Riprova')}</Text>
         </TouchableOpacity>
+      </View>
+    );
+  }
+
+  if (contextual && teamData && loadedTeamId === idParam && (!validRequest || !requestedOption)) {
+    return (
+      <View style={[styles.root, styles.centered]} testID="team.context.unavailable">
+        <Text style={styles.mutedText}>
+          {td('layout.contextUnavailable', 'Contesto di lega e stagione non disponibile.')}
+        </Text>
+        <TouchableOpacity style={styles.primaryBtn} onPress={() => setReleasedRequest(requestKey)}>
+          <Text style={styles.primaryBtnText}>{td('layout.changeContext', 'Cambia contesto')}</Text>
+        </TouchableOpacity>
+      </View>
+    );
+  }
+  if (contextual && teamData && (loadedTeamId !== idParam || resolvedRequest !== requestKey)) {
+    return (
+      <View style={[styles.root, styles.centered]} testID="team.context.loading">
+        <ActivityIndicator color={theme.colors.info} />
       </View>
     );
   }
@@ -256,9 +334,15 @@ export default function TeamDetailLayout() {
           teamData: teamDataWithCompetition,
           competitionOptions,
           selectedCompetitionId,
-          setSelectedCompetitionId,
+          setSelectedCompetitionId: (value) => {
+            if (contextual) setReleasedRequest(requestKey);
+            setSelectedCompetitionId(value);
+          },
           selectedSeasonKey,
-          setSelectedSeasonKey,
+          setSelectedSeasonKey: (value) => {
+            if (contextual) setReleasedRequest(requestKey);
+            setSelectedSeasonKey(value);
+          },
           competitionScope,
         }}
       >

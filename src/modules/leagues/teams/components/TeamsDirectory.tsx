@@ -199,9 +199,9 @@ const colors = {
   notice: '#132c3d',
   noticeText: '#b8cbd8',
   searchBorder: '#334d5c',
-  win: '#164d3e',
-  draw: '#5d4a20',
-  loss: '#5c2935',
+  win: '#183b35',
+  draw: '#443b2b',
+  loss: '#442e36',
 };
 
 const styles = StyleSheet.create({
@@ -220,15 +220,15 @@ const styles = StyleSheet.create({
   chip: {
     borderRadius: 3,
     color: colors.text,
-    fontSize: 11,
-    fontWeight: '700',
-    paddingHorizontal: 4,
+    fontSize: 10,
+    fontWeight: '600',
+    paddingHorizontal: 3,
   },
   container: { flex: 1, paddingHorizontal: 12 },
   count: { color: colors.muted, marginVertical: 8 },
   draw: { backgroundColor: colors.draw },
   empty: { color: colors.secondary, marginTop: 30, textAlign: 'center' },
-  form: { flexDirection: 'row', flexWrap: 'wrap', gap: 3, marginTop: 4 },
+  form: { flexDirection: 'row', flexWrap: 'wrap', gap: 2, marginTop: 3 },
   half: { flex: 0, width: '48%' },
   info: { flex: 1 },
   list: { paddingBottom: 20 },

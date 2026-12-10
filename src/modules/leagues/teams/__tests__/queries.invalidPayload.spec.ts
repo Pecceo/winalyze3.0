@@ -5,18 +5,28 @@ import { fetchTeamsByLeague } from '../services/queries';
 
 // Mock del client Supabase per restituire payload non conforme
 jest.mock('@/core/supabase', () => ({
-  getSupabaseClient: () => ({
-    from: () => ({
-      select: () => ({
-        eq: () =>
-          Promise.resolve({
-            // payload non valido: id vuoto, name solo spazi (diventa stringa vuota dopo trim)
-            data: [{ team: { id: '', name: '   ', logo: 42 } }],
-            error: null,
-          }),
-      }),
-    }),
-  }),
+  getSupabaseClient: () => {
+    const response = Promise.resolve({
+      data: [{ team: { id: '', name: '   ', logo: 42 } }],
+      error: null,
+    });
+    const query = {
+      select() {
+        return this;
+      },
+      eq() {
+        return this;
+      },
+      order() {
+        return this;
+      },
+      range() {
+        return this;
+      },
+      then: response.then.bind(response),
+    };
+    return { from: () => query };
+  },
 }));
 
 jest.mock('@/core/logger/logger', () => ({
@@ -25,6 +35,8 @@ jest.mock('@/core/logger/logger', () => ({
 
 describe('queries: invalid payload handling', () => {
   it('throws on invalid payload', async () => {
-    await expect(fetchTeamsByLeague('10')).rejects.toBeTruthy();
+    await expect(fetchTeamsByLeague('10', { seasonId: 2026 })).rejects.toThrow(
+      'Invalid teams data',
+    );
   });
 });

@@ -16,7 +16,11 @@ export default function TeamsRoute() {
   return (
     <LeagueTabFrame>
       {leagueId ? (
-        <TeamsScreen leagueId={leagueId} seasonId={seasonId} />
+        <TeamsScreen
+          leagueId={leagueId}
+          seasonId={league?.seasonLoading ? null : seasonId}
+          seasonLoading={league?.seasonLoading ?? false}
+        />
       ) : (
         <View style={ui.wrap}>
           <Text style={ui.text}>Lega non disponibile</Text>

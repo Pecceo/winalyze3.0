@@ -14,5 +14,22 @@
     "next": "Próximo:",
     "nextHome": "em casa vs {{opponent}}",
     "nextAway": "fora vs {{opponent}}"
-  }
+  },
+  "search": "Procurar equipa...",
+  "noResults": "Nenhuma equipa encontrada.",
+  "standingsError": "Classificação indisponível. Tentar novamente.",
+  "standingsPartial": "Algumas informações da classificação não estão disponíveis.",
+  "standingsLoading": "A carregar classificação...",
+  "count": "{{count}} equipas",
+  "form": {
+    "winShort": "V",
+    "drawShort": "E",
+    "lossShort": "D",
+    "win": "Vitória",
+    "draw": "Empate",
+    "loss": "Derrota"
+  },
+  "clearSearch": "Limpar pesquisa",
+  "invalidScope": "Contexto de liga ou época inválido.",
+  "loadError": "Não foi possível carregar as equipas. Tente novamente."
 }

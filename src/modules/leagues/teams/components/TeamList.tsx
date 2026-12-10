@@ -14,7 +14,7 @@ import type { TeamDirectoryRow } from '../hooks/useTeamsDirectory';
 import { lt } from '../i18n/register';
 
 import { LoadingState } from './LoadingState';
-import { TeamsCarousel } from './TeamsCarousel';
+import { TeamsDirectory } from './TeamsDirectory';
 
 export type TeamListProps = {
   rows: TeamDirectoryRow[];
@@ -22,9 +22,23 @@ export type TeamListProps = {
   error: string | null;
   onTeamPress: (id: string) => void;
   onRefresh?: () => void;
+  onStandingsRetry?: () => void;
+  standingsLoading?: boolean;
+  standingsError?: boolean;
+  ambiguousStandings?: boolean;
 };
 
-export function TeamList({ rows, loading, error, onTeamPress, onRefresh }: TeamListProps) {
+export function TeamList({
+  rows,
+  loading,
+  error,
+  onTeamPress,
+  onRefresh,
+  onStandingsRetry,
+  standingsLoading,
+  standingsError,
+  ambiguousStandings,
+}: TeamListProps) {
   const theme = useAppTheme();
   const styles = useMemo(() => {
     const next: { container: ViewStyle; emptyWrap: ViewStyle } = {
@@ -66,7 +80,14 @@ export function TeamList({ rows, loading, error, onTeamPress, onRefresh }: TeamL
       )}
     >
       <View style={styles.container} testID="teams.list">
-        <TeamsCarousel rows={rows} onTeamPress={onTeamPress} />
+        <TeamsDirectory
+          rows={rows}
+          onTeamPress={onTeamPress}
+          standingsLoading={standingsLoading}
+          standingsError={standingsError}
+          ambiguous={ambiguousStandings}
+          onRetry={onStandingsRetry ?? onRefresh}
+        />
       </View>
     </QueryState>
   );

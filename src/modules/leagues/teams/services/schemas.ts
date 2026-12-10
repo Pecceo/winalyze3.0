@@ -7,7 +7,10 @@ import { z } from 'zod';
 import type { infer as ZInfer } from 'zod';
 
 export const TeamSchema = z.object({
-  id: z.coerce.string().min(1),
+  id: z.coerce
+    .string()
+    .min(1)
+    .refine((id) => Number.isSafeInteger(Number(id)) && Number(id) > 0),
   // Trim e validazione non-vuoto post-trim
   name: z.coerce
     .string()

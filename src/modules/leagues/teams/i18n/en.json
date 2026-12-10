@@ -14,5 +14,22 @@
     "next": "Next:",
     "nextHome": "home vs {{opponent}}",
     "nextAway": "away vs {{opponent}}"
-  }
+  },
+  "search": "Search team...",
+  "noResults": "No teams match your search.",
+  "standingsError": "Standings unavailable. Tap to retry.",
+  "standingsPartial": "Some standings information is unavailable for this season.",
+  "standingsLoading": "Loading standings...",
+  "count": "{{count}} teams",
+  "form": {
+    "winShort": "W",
+    "drawShort": "D",
+    "lossShort": "L",
+    "win": "Win",
+    "draw": "Draw",
+    "loss": "Loss"
+  },
+  "clearSearch": "Clear search",
+  "invalidScope": "Invalid league or season context.",
+  "loadError": "Unable to load teams. Please retry."
 }

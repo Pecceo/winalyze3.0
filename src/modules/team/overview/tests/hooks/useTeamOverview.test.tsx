@@ -3,6 +3,7 @@ import { renderHook, waitFor } from '@testing-library/react-native';
 import React from 'react';
 
 import { useTeamOverview } from '@/modules/team/overview/hooks/useTeamOverview';
+import { queryKeys } from '@/modules/team/overview/services/queryKeys';
 
 const mockGetTeamMatches = jest.fn();
 
@@ -80,6 +81,31 @@ function wrapper({ children }: any) {
 }
 
 describe('useTeamOverview', () => {
+  test('does not expose a warm cache from a different season', async () => {
+    const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    qc.setQueryData(queryKeys.overview('10', 'single:99:2025', 5), {
+      recentMatches: [{ ...createFinishedMatch(99), score_home: 0, score_away: 4 }],
+      performanceHighlights: [],
+      leaders: [],
+      insights: [],
+      usedSeasonFallback: false,
+    });
+    const scopedWrapper = ({ children }: React.PropsWithChildren) => (
+      <QueryClientProvider client={qc}>{children}</QueryClientProvider>
+    );
+    const requested = {
+      mode: 'single' as const,
+      pairs: [{ leagueId: 99, seasonId: 2024 }],
+      cacheKey: 'single:99:2024',
+    };
+    const { result } = renderHook(() => useTeamOverview('10', 'Team X', requested), {
+      wrapper: scopedWrapper,
+    });
+    expect(result.current.form.results).toEqual([]);
+    await waitFor(() => expect(result.current.form.results).toEqual(['W']));
+    expect(mockGetTeamMatches).toHaveBeenCalledWith('10', requested, 5);
+    qc.clear();
+  });
   test('aggregates queries and returns data', async () => {
     const { result } = renderHook(
       () =>

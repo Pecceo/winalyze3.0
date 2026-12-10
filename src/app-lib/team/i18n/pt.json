@@ -24,6 +24,8 @@
     "loadingTeam": "Loading team...",
     "noData": "No data available for this team",
     "retry": "Retry",
-    "goBack": "Go back"
+    "goBack": "Go back",
+    "contextUnavailable": "Contexto de liga e época indisponível.",
+    "changeContext": "Alterar contexto"
   }
 }

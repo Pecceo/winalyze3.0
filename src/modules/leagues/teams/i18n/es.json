@@ -14,5 +14,22 @@
     "next": "Próximo:",
     "nextHome": "en casa vs {{opponent}}",
     "nextAway": "fuera vs {{opponent}}"
-  }
+  },
+  "search": "Buscar equipo...",
+  "noResults": "Ningún equipo coincide.",
+  "standingsError": "Clasificación no disponible. Reintentar.",
+  "standingsPartial": "Faltan datos de la clasificación.",
+  "standingsLoading": "Cargando clasificación...",
+  "count": "{{count}} equipos",
+  "form": {
+    "winShort": "V",
+    "drawShort": "E",
+    "lossShort": "D",
+    "win": "Victoria",
+    "draw": "Empate",
+    "loss": "Derrota"
+  },
+  "clearSearch": "Borrar búsqueda",
+  "invalidScope": "Contexto de liga o temporada no válido.",
+  "loadError": "No se pueden cargar los equipos. Inténtalo de nuevo."
 }
